@@ -6,7 +6,7 @@
 | Mathematical figure preview.1 (`0.2.0-preview.1`, `7ef9366`) | Changes requested | Question graphs and grid disclose answers before calculation; design not approved |
 | Mathematical figure preview.2 (`0.2.0-preview.2`, `294f86d`) | Changes requested | Graph disclosure corrected; solution shows a vertical scrollbar and crowded mathematical lines |
 | Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Visually approved by owner (2026-12-05); verified | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
-| Adaptive lesson (stage 2; initial preview.4) | Implemented; final verification and visual approval pending | From signs to derivatives; independently authored finite variants, sticky assistance, recall/method observations, bounded repair, delayed review; unscored. See [ADAPTIVE_LESSON.md](ADAPTIVE_LESSON.md) |
+| Adaptive lesson (stage 2; preview.4, `35139aa`) | Implemented; verified and opened on Linux; CI and visual approval pending | From signs to derivatives; independently authored finite variants, sticky assistance, recall/method observations, bounded repair, delayed review; unscored. See [ADAPTIVE_LESSON.md](ADAPTIVE_LESSON.md) |
 | Course selection and exam mode | Not yet implemented or approved | Follow the iterative roadmap after the adaptive lesson review |
 | Multi-part exercises (stage 3A) | Requirement accepted; implementation and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
 

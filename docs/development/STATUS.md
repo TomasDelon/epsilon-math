@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Current correction candidate: `0.2.0-preview.3`, source `4b03a3607bdcc72af80492e103f227a006aeb450`, verified and visually approved on 2026-12-05; stage 2 authorized.
+Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Approved figure candidate: `0.2.0-preview.3`, source `4b03a3607bdcc72af80492e103f227a006aeb450`, verified and visually approved on 2026-12-05; stage 2 authorized.
 
 [Published preview.3](https://github.com/TomasDelon/epsilon-math/releases/tag/v0.2.0-preview.3) includes the Linux AppImage, Apple Silicon DMG/ZIP, exact build records and verification evidence. All six uploaded assets matched their local SHA-256 digests. It is a prerelease; GitHub's latest stable release remains v0.1.2.
 
@@ -49,3 +49,12 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 ## Next checkpoint
 
 Verify and present preview.4 stage 2 in the actual app for visual review. Do not advance to stage 3 or 3A until the lesson design is reviewed. Keep stable unchanged.
+
+## Stage 2 local review delivery (2026-12-05)
+
+- Candidate: 0.2.0-preview.4, exact clean build source 35139aa831415639c2bdb6b2a544004302ce7bad.
+- Linux x64 AppImage: 127189742 bytes; SHA-256 881c0781633f1d93e87fbcb86ac25e17d4cc11a0f76a11a2d2c1a491db4c4f10.
+- Typecheck and 53 unit tests passed (48 baseline + 5 new). Stable development E2E passed all 107 authored MathLive round trips; figure and adaptive development E2E passed. Exact packaged Linux AppImage passed both figure and adaptive E2E, with zero renderer errors and zero remote practice requests. The adaptive test uses isolated fixtures and simulated elapsed time for delayed eligibility. The initial keyboard timing/focus failure was corrected and the new development and packaged checks passed. Correction screenshot at 360 px inspected. Test evidence is in test-results/e2e.json, preview-e2e-{development,packaged}.json, adaptive-e2e-{development,packaged}.json and the packaged record in release-preview/preview-record-linux-x64.json.
+- Installed a separate review copy at ~/Applications/epsilon-math-preview.4-review/epsilon-math-preview.4.AppImage; launcher is ε-math Preview.4 (Adaptive lesson review). Actual process and renderer confirmed running in ~/.config/epsilon-math-preview-reviews/0.2.0-preview.4/preview. Existing approved preview.3 binary digest remains 81d811cd56d536c479caa856760dd696e29704924f3c94ac488f660a532538d1. Stable checkout main remains d765fbd. No existing study profile was opened by the review copy.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47563447196 (Linux and macOS in progress at local delivery; no Mac pass claimed). No new GitHub release or stable promotion.
+- Review instructions: open the separate review app, complete its own first-run Open preview if needed, select Home > Adaptive lesson > Open lesson. Try guided and independent interactions, input, feedback, and support. This is the actual installed Linux app, not an image or visual approval. Stage 2 visual review is pending. Stage 3 and 3A remain planned.

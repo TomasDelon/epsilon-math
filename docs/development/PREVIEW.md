@@ -48,6 +48,10 @@ Its source `4b03a36` passed Linux and macOS verification in
 [run 47541301141](https://github.com/TomasDelon/epsilon-math/actions/runs/47541301141).
 The exact packaged Linux build was installed and opened for review. Owner visually approved the exact preview.3 candidate on 2026-12-05; subsequent adaptive designs require separate approval. Automated checks do not replace review.
 
+## Local stage 2 review
+
+The verified Linux preview.4 is available as a separate review copy, with its own profile, preserving the approved preview.3 installation. Select Home > Adaptive lesson > Open lesson after first-run setup. See STATUS.md for exact candidate and evidence. Mac CI is a separate gate; no public preview.4 release has been created.
+
 ## Install on Linux
 
 ```sh
