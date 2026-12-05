@@ -41,6 +41,7 @@ let page;
 let successful = false;
 let processLog = '';
 const report = { ok: false, expectedVersion, checks: [], rendererErrors: [] };
+const knownFixtureProcesses = new Map();
 
 async function hashFile(file) {
   const hash = createHash('sha512');
@@ -51,18 +52,42 @@ async function hashFile(file) {
 async function matchingProcesses() {
   const directories = (await readdir('/proc', { withFileTypes: true }))
     .filter(entry => entry.isDirectory() && /^\d+$/.test(entry.name));
-  const found = await Promise.all(directories.map(async entry => {
+  const inspected = await Promise.all(directories.map(async entry => {
     try {
       const directory = join('/proc', entry.name);
+      const stat = await readFile(join(directory, 'stat'), 'utf8');
+      const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      const pid = Number(entry.name);
+      const identity = fields[19]; // Kernel start time prevents matching a reused PID.
       const values = (await readFile(join(directory, 'environ'), 'utf8')).split('\0');
-      if (!values.includes(`EPSILON_PROFILE_DIR=${profile}`)) return null;
-      const executable = await readlink(join(directory, 'exe'));
-      const command = (await readFile(join(directory, 'cmdline'), 'utf8')).split('\0').filter(Boolean);
-      return { pid: Number(entry.name), executable, command };
+      return { pid, identity, parentPid: Number(fields[1]),
+        selected: values.includes(`EPSILON_PROFILE_DIR=${profile}`) || knownFixtureProcesses.get(pid) === identity };
     } catch {
       // Processes can exit while /proc is being inspected.
       return null;
     }
+  }));
+  const processes = inspected.filter(Boolean);
+  // Chromium can erase its /proc environment. Its marker-bearing AppImage parent
+  // still establishes ownership; retain verified descendants if they are reparented.
+  for (let changed = true; changed;) {
+    changed = false;
+    const parents = new Set(processes.filter(process => process.selected).map(process => process.pid));
+    for (const process of processes) {
+      if (!process.selected && parents.has(process.parentPid)) {
+        process.selected = true;
+        changed = true;
+      }
+    }
+  }
+  const found = await Promise.all(processes.filter(process => process.selected).map(async process => {
+    knownFixtureProcesses.set(process.pid, process.identity);
+    try {
+      const directory = join('/proc', String(process.pid));
+      const executable = await readlink(join(directory, 'exe'));
+      const command = (await readFile(join(directory, 'cmdline'), 'utf8')).split('\0').filter(Boolean);
+      return { ...process, executable, command };
+    } catch { return null; }
   }));
   return found.filter(Boolean);
 }
@@ -76,14 +101,14 @@ async function stopFixtureProcesses() {
     if (!(await matchingProcesses()).length) return;
     await sleep(250);
   }
-  // Every remaining process is reselected using this run's unique profile marker.
+  // Each remaining identity belongs to this run's uniquely marked process family.
   for (const process of await matchingProcesses()) {
     try { globalThis.process.kill(process.pid, 'SIGKILL'); } catch { /* Already exited. */ }
   }
 }
 
 async function waitForRespawn(previousPids) {
-  const deadline = Date.now() + 60000;
+  const deadline = Date.now() + 360000;
   while (Date.now() < deadline) {
     const processes = await matchingProcesses();
     const main = processes.find(process => !previousPids.has(process.pid)
@@ -115,6 +140,16 @@ async function launch() {
 
 async function snapshot() {
   return page.evaluate(() => window.epsilon.bootstrap());
+}
+
+async function waitForSnapshot(predicate, description) {
+  const deadline = Date.now() + 45000;
+  while (Date.now() < deadline) {
+    const saved = await snapshot();
+    if (predicate(saved)) return saved;
+    await sleep(100);
+  }
+  throw new Error(`Timed out waiting for ${description}.`);
 }
 
 async function click(action) {
@@ -155,23 +190,43 @@ try {
   assert.equal(first.configured, false);
   assert.equal(first.suggestedDirectory, join(profile, 'data'));
   await click('setup-directory');
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
+  await waitForSnapshot(saved => saved.state !== null, 'the first saved state');
   await waitWritable();
   await click('recommended');
   await page.waitForFunction(() => document.querySelector('#answer')?.tagName === 'MATH-FIELD');
   assert.equal(await page.locator('#given .math-typeset').first().getAttribute('aria-label'), 'b=1-x');
   assert.equal(await page.locator('#prompt .math-typeset').first().getAttribute('aria-label'), '-b=');
+  report.initialEditorFocus = await page.locator('#answer').evaluate(field => ({
+    documentFocused: document.hasFocus(), active: document.activeElement?.tagName,
+    innerActive: field.shadowRoot?.activeElement?.tagName, readOnly: field.readOnly,
+    inert: document.querySelector('#main').inert,
+  }));
+  console.log('Initial editor focus:', JSON.stringify(report.initialEditorFocus));
+  // Xvfb has no desktop window manager to focus the newly shown BrowserWindow.
+  await application.evaluate(({ BrowserWindow }) => {
+    const window = BrowserWindow.getAllWindows()[0];
+    window.focus();
+    window.webContents.focus();
+  });
   await page.locator('#answer').click();
+  await page.locator('#answer').evaluate(field => field.focus());
+  await page.waitForFunction(() => document.hasFocus() && document.activeElement === document.querySelector('#answer'));
   await page.keyboard.type('x-1');
+  report.enteredAnswer = await page.locator('#answer').evaluate(field => field.getValue('latex'));
+  console.log('MathLive answer:', report.enteredAnswer);
   await page.locator('#submit').click();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state?.wins === 1);
+  await page.waitForFunction(() => !document.querySelector('#feedback').hidden || !document.querySelector('#form-feedback').hidden);
+  if (await page.locator('#form-feedback').isVisible()) {
+    throw new Error(`MathLive validation: ${await page.locator('#form-feedback').textContent()}`);
+  }
+  await waitForSnapshot(saved => saved.state?.wins === 1, 'one committed victory');
   await waitWritable();
   await page.locator('[data-nav="settings"]').click();
   await page.locator('#sound-effects').uncheck();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state?.settings.sound === false);
+  await waitForSnapshot(saved => saved.state?.settings.sound === false, 'the sound preference');
   await waitWritable();
   await page.locator('#daily-goal').selectOption('10');
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state?.settings.dailyGoal === 10);
+  await waitForSnapshot(saved => saved.state?.settings.dailyGoal === 10, 'the daily goal');
   await waitWritable();
   const before = await snapshot();
   assert.equal(before.state.wins, 1);
@@ -189,20 +244,31 @@ try {
   const statuses = [];
   let rejectUpdate;
   await page.exposeFunction('recordUpdateState', state => {
-    if (statuses.at(-1) !== state.status) statuses.push(state.status);
+    if (statuses.at(-1) !== state.status) {
+      statuses.push(state.status);
+      console.log('Update status:', state.status);
+    }
     if (state.status === 'error') rejectUpdate?.(new Error(state.message || 'Update failed.'));
   });
   await page.evaluate(() => {
     window.epsilon.onUpdate(state => { void window.recordUpdateState(state).catch(() => {}); });
   });
-  const previousPids = new Set((await matchingProcesses()).map(process => process.pid));
-  const closed = application.waitForEvent('close', { timeout: 360000 });
+  const previousProcesses = await matchingProcesses();
+  const previousPids = new Set(previousProcesses.map(process => process.pid));
+  const previousMain = previousProcesses.filter(process => /^(?:epsilon-math|ε-math|electron)$/.test(basename(process.executable))
+    && !process.command.some(argument => argument.startsWith('--type=')));
+  assert.ok(previousMain.length, 'The fixture main process must be traceable to its isolated profile.');
+  // AppImage restart can retain the debug transport. Observe OS process replacement
+  // rather than requiring Playwright's application-close notification to arrive.
+  void page.waitForEvent('close', { timeout: 360000 }).then(() => { report.oldWindowClosed = true; }).catch(() => {});
   const updateFailed = new Promise((_resolve, reject) => { rejectUpdate = reject; });
-  const installation = Promise.race([closed, updateFailed]);
+  const installation = Promise.race([waitForRespawn(previousPids), updateFailed]);
   const updateClick = page.locator('[data-action="download-update"]').click().catch(error => {
     if (!/closed|Target page/i.test(error.message)) throw error;
   });
-  await Promise.all([installation, updateClick]);
+  const [restarted] = await Promise.all([installation, updateClick]);
+  assert.ok(!(await matchingProcesses()).some(process => previousMain.some(previous => previous.pid === process.pid && previous.identity === process.identity)),
+    'The previous Electron main process must exit during installation.');
   application = undefined;
   assert.ok(statuses.includes('downloading'), 'The single update action must report download progress.');
   assert.ok(statuses.includes('ready'), 'The updater must verify the download before installation.');
@@ -210,7 +276,6 @@ try {
   report.updateStatuses = statuses;
   report.checks.push('One Update now click downloaded the public release and began installation.');
 
-  const restarted = await waitForRespawn(previousPids);
   report.restartedPid = restarted.pid;
   report.checks.push('The installer replaced the executable and automatically started the new application.');
   await stopFixtureProcesses();

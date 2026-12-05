@@ -7,7 +7,7 @@ Offline algebra practice with a yellow, minimal interface, MathLive input, optio
 The first release targets Linux x64. Download the AppImage from GitHub Releases and keep it at a stable path such as `~/Applications/epsilon-math.AppImage`. Give it executable permission and launch it. On first run, choose the folder where you want your progress stored. [Releases](https://github.com/TomasDelon/epsilon-math/releases)
 
 ```bash
-install -Dm755 epsilon-math-0.1.0-linux-x64.AppImage "$HOME/Applications/epsilon-math.AppImage"
+install -Dm755 epsilon-math-0.1.0-linux-x86_64.AppImage "$HOME/Applications/epsilon-math.AppImage"
 "$HOME/Applications/epsilon-math.AppImage"
 ```
 
