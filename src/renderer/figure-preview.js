@@ -254,7 +254,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     panel.hidden = false;
     // Calculation comes first. Do not mount any graph or its accessible description
     // until a valid answer is checked or the learner explicitly reveals the solution.
-    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-solution">${q.steps.map(step => tex(step, true)).join('')}</div>
+    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-solution">${q.steps.map(step => `<div class="figure-solution-step">${tex(step, true)}</div>`).join('')}</div>
       <figure class="math-figure" id="correction-figure">
         <img class="figure-light" width="420" height="240" alt="${escapeHTML(q.correctionAlt)}" src="./assets/figures/${q.id}-correction-light.svg">
         <img class="figure-dark" width="420" height="240" alt="${escapeHTML(q.correctionAlt)}" src="./assets/figures/${q.id}-correction-dark.svg">

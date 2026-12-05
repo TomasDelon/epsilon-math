@@ -18,8 +18,10 @@
 .figure-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
 .figure-navigation > span { font-size: 12px; }
 .figure-review .feedback p { margin-top: 6px; font-size: 14px; }
-.figure-solution { font-size: 17px; overflow-x: auto; }
-.figure-solution .katex-display { margin: 12px 0 0; text-align: left; }
+.figure-solution { display: grid; gap: 16px; margin-top: 16px; min-width: 0; font-size: 17px; overflow: visible; }
+.figure-solution-step { min-width: 0; padding-block: 3px; }
+.figure-solution-step .katex { display: block; }
+.figure-solution-step math { margin-block: 0; }
 .figure-review .question-head { margin-bottom: 16px; }
 @media (max-width: 800px) {
   .preview-badge { display: none; }

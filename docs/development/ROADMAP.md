@@ -8,7 +8,9 @@ The original four-tab shell, yellow palette, input, 107 exercises, rewards and p
 
 ## Current review feedback
 
-`0.2.0-preview.1` (`7ef9366`) requires changes. Its question graphs and grid allow answers, such as a vertex coordinate, to be read before calculation. For all three calculation fixtures, show the expression and answer input first. Reveal the graph only after Check produces feedback or the learner explicitly chooses Show solution. Removing answer labels alone does not satisfy this requirement. `0.2.0-preview.2` is the correction candidate and remains pending verification and owner review.
+`0.2.0-preview.1` (`7ef9366`) required changes because its question graphs and grid allowed answers, such as a vertex coordinate, to be read before calculation. For all three calculation fixtures, show the expression and answer input first. Reveal the graph only after Check produces feedback or the learner explicitly chooses Show solution. Removing answer labels alone does not satisfy this requirement.
+
+After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of the solution's vertical scrollbar and crowded mathematical lines. `0.2.0-preview.3` targets separate block steps, 16 px spacing and natural content height. It must retain the graph disclosure rule and pass narrow-layout checks before review. Tests and owner approval for preview.3 are pending.
 
 ## Stages
 

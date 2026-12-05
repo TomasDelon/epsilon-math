@@ -63,6 +63,41 @@ async function correctionReady(id) {
   for (const mode of ['light', 'dark']) {
     assert.ok((await page.locator('.figure-' + mode).getAttribute('src')).endsWith(`${id}-correction-${mode}.svg`));
   }
+  await solutionFits();
+}
+async function solutionFits() {
+  const layout = await page.locator('.figure-solution').evaluate(block => {
+    const style = getComputedStyle(block);
+    const bounds = block.getBoundingClientRect();
+    const steps = [...block.querySelectorAll('.figure-solution-step math')].map(math => {
+      const rect = math.getBoundingClientRect();
+      const step = math.closest('.figure-solution-step');
+      const stepRect = step.getBoundingClientRect();
+      const content = [...math.querySelectorAll('mfrac, semantics > mrow')].map(node => {
+        const inner = node.getBoundingClientRect();
+        return { top: inner.top, bottom: inner.bottom, left: inner.left, right: inner.right };
+      });
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right,
+        stepTop: stepRect.top, stepBottom: stepRect.bottom, content };
+    });
+    return { x: style.overflowX, y: style.overflowY, width: block.clientWidth, height: block.clientHeight,
+      scrollWidth: block.scrollWidth, scrollHeight: block.scrollHeight,
+      top: bounds.top, bottom: bounds.bottom, left: bounds.left, right: bounds.right, steps };
+  });
+  assert.equal(layout.x, 'visible', 'Calculation must not create an inner horizontal scroll container');
+  assert.equal(layout.y, 'visible', 'Calculation must not create an inner vertical scroll container');
+  assert.ok(layout.scrollWidth <= layout.width + 1, 'All calculation steps fit the card width');
+  assert.ok(layout.scrollHeight <= layout.height + 1, 'Calculation height grows to fit all steps');
+  assert.ok(layout.steps.length > 0);
+  for (const [index, step] of layout.steps.entries()) {
+    assert.ok(step.top >= layout.top - 1 && step.bottom <= layout.bottom + 1, 'Math stays inside its naturally sized calculation block');
+    assert.ok(step.left >= layout.left - 1 && step.right <= layout.right + 1, 'Math stays inside the card width');
+    for (const content of step.content) {
+      assert.ok(content.top >= step.stepTop - 1 && content.bottom <= step.stepBottom + 1, 'Fractions and mathematical content fit their step height');
+      assert.ok(content.left >= layout.left - 1 && content.right <= layout.right + 1, 'Mathematical content fits, not just its outer block');
+    }
+    if (index) assert.ok(step.top - layout.steps[index - 1].bottom >= 15, 'Separate calculation steps have at least 15px of clear space');
+  }
 }
 async function setAnswer(value) {
   await page.locator('#figure-answer').evaluate((field, value) => { field.value = value; field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
@@ -107,7 +142,8 @@ try {
   await questionHasNoGraph('parabola');
   await setAnswer('');
   await page.locator('#figure-keyboard').click();
-  await page.waitForFunction(() => window.mathVirtualKeyboard?.visible);
+  // The keyboard becomes visible before its asynchronous geometry notification.
+  await page.waitForFunction(() => window.mathVirtualKeyboard?.visible && document.querySelector('#figure-keyboard')?.getAttribute('aria-expanded') === 'true');
   assert.equal(await page.locator('#figure-keyboard').getAttribute('aria-expanded'), 'true');
   await page.locator('.MLK__keycap[data-keycap-value="2"]').first().click();
   await page.waitForFunction(() => document.querySelector('#figure-answer').getValue('latex') === '2');
@@ -135,6 +171,7 @@ try {
       await page.setViewportSize({ width, height: 840 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${mode} correction fits ${width}`);
       assert.equal(await page.locator('.figure-' + mode).isVisible(), true);
+      await solutionFits();
     }
     await page.screenshot({ path: join(results, `preview-parabola-correction-${mode}-narrow.png`), fullPage: true });
   }
@@ -144,6 +181,7 @@ try {
   await page.screenshot({ path: join(results, 'preview-parabola-correct.png'), fullPage: true });
   checks.push('Calculation questions have no graph, labels or figure requests before a valid check; empty and unfinished input reveal nothing.');
   checks.push('Correction graphs follow the worked calculation and render offline in both themes at four widths; checks are unscored.');
+  checks.push('Calculation steps have separate block layout, clear vertical gaps and natural height without an inner scrollbar.');
 
   await page.locator('[data-figure="next"]').click();
   await ready('sequence');
@@ -165,6 +203,15 @@ try {
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('#figure-feedback.correct').waitFor();
   await correctionReady('sequence');
+  for (const mode of ['light', 'dark']) {
+    await theme(mode);
+    for (const width of [1180, 800, 640, 360]) {
+      await page.setViewportSize({ width, height: 840 });
+      await solutionFits();
+    }
+  }
+  await theme('light');
+  await page.setViewportSize({ width: 1180, height: 840 });
   await page.screenshot({ path: join(results, 'preview-sequence-correct.png'), fullPage: true });
   checks.push('MathLive retains typing focus and navigation drafts; a real LaTeX fraction round trip checks correctly.');
 
@@ -176,6 +223,16 @@ try {
   await page.keyboard.press('Enter');
   await page.locator('#figure-feedback.correct').waitFor();
   await correctionReady('tangent');
+  for (const mode of ['light', 'dark']) {
+    await theme(mode);
+    for (const width of [1180, 800, 640, 360]) {
+      await page.setViewportSize({ width, height: 840 });
+      await solutionFits();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${mode} tangent correction fits ${width}`);
+    }
+  }
+  await theme('light');
+  await page.setViewportSize({ width: 1180, height: 840 });
   assert.deepEqual((await snapshot()).state, initial);
   assert.equal(await page.locator('.katex-error').count(), 0);
   assert.equal(await page.evaluate(() => localStorage.length), 0);

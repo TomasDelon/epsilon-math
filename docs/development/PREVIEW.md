@@ -25,8 +25,8 @@ produce a DMG and ZIP; Linux builds produce an x64 AppImage. The package script
 uses the immutable preview build channel and checks `dist/build-info.json`
 before packaging. It never rewrites the stable `package.json`.
 
-The current correction candidate is `0.2.0-preview.2`. Select that exact version
-with `EPSILON_PREVIEW_VERSION=0.2.0-preview.2` when packaging. To identify a later
+The current correction candidate is `0.2.0-preview.3`. Select that exact version
+with `EPSILON_PREVIEW_VERSION=0.2.0-preview.3` when packaging. To identify a later
 candidate, use a new `major.minor.patch-preview.N` version.
 Keep the workflow version in sync. Each platform writes a
 `release-preview/preview-record-*.json` with source commit, dirty-source flag,
@@ -36,11 +36,16 @@ artifact and source commit. Build a clean committed tree for a final candidate.
 ## Current design checkpoint
 
 The owner requested changes to `0.2.0-preview.1` (`7ef9366`): its question graphs
-allow answers to be read before calculation. Preview.2 must show only the
-expression, task and input before submission. Graphs belong to the correction
-stage, after Check feedback or explicit Show solution. Verification and design
-approval for preview.2 are pending; earlier test results are not approval of this
-revision.
+allowed answers to be read before calculation. Preview.2 (`294f86d`) corrected
+this by showing the expression, task and input first, with graphs only after
+Check feedback or explicit Show solution. Its Linux development and packaged
+tests passed; Mac CI run 47540644518 has not yet been checked.
+
+After trying preview.2, the owner requested removal of the solution's vertical
+scrollbar and more space between mathematical lines. Preview.3 targets separate
+block steps with 16 px gaps and natural height, preserving the graph constraint.
+Its tests and design approval are pending. Earlier test results do not establish
+that the new revision passes.
 
 ## Install on Linux
 
