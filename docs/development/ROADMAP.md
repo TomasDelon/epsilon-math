@@ -6,6 +6,10 @@ The owner reviews a working Electron preview before a material visual or interac
 
 The original four-tab shell, yellow palette, input, 107 exercises, rewards and persistence remain the baseline. Private photos, learner data, source course documents and reference books stay outside public Git and installers. New public exercises and figures are independently authored. The application remains offline, with local progress and no new service dependency.
 
+## Current review feedback
+
+`0.2.0-preview.1` (`7ef9366`) requires changes. Its question graphs and grid allow answers, such as a vertex coordinate, to be read before calculation. For all three calculation fixtures, show the expression and answer input first. Reveal the graph only after Check produces feedback or the learner explicitly chooses Show solution. Removing answer labels alone does not satisfy this requirement. `0.2.0-preview.2` is the correction candidate and remains pending verification and owner review.
+
 ## Stages
 
 | Stage | Deliverable | Review gate |

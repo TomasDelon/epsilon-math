@@ -25,12 +25,22 @@ produce a DMG and ZIP; Linux builds produce an x64 AppImage. The package script
 uses the immutable preview build channel and checks `dist/build-info.json`
 before packaging. It never rewrites the stable `package.json`.
 
-The default candidate version is `0.2.0-preview.1`. To identify a later candidate,
-set `EPSILON_PREVIEW_VERSION` to a new `major.minor.patch-preview.N` version.
+The current correction candidate is `0.2.0-preview.2`. Select that exact version
+with `EPSILON_PREVIEW_VERSION=0.2.0-preview.2` when packaging. To identify a later
+candidate, use a new `major.minor.patch-preview.N` version.
 Keep the workflow version in sync. Each platform writes a
 `release-preview/preview-record-*.json` with source commit, dirty-source flag,
 artifact filename, size and SHA-256. A review delivery must identify the exact
 artifact and source commit. Build a clean committed tree for a final candidate.
+
+## Current design checkpoint
+
+The owner requested changes to `0.2.0-preview.1` (`7ef9366`): its question graphs
+allow answers to be read before calculation. Preview.2 must show only the
+expression, task and input before submission. Graphs belong to the correction
+stage, after Check feedback or explicit Show solution. Verification and design
+approval for preview.2 are pending; earlier test results are not approval of this
+revision.
 
 ## Install on Linux
 

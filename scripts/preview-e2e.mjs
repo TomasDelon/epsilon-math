@@ -15,12 +15,13 @@ await mkdir(results, { recursive: true });
 const stableConfig = JSON.stringify({ version: 1, directory: stableDirectory });
 await writeFile(join(container, 'config.json'), stableConfig);
 await writeFile(join(stableDirectory, 'progress.sqlite'), 'untouched-stable-progress');
-const errors = [], requests = [], checks = [];
+const errors = [], requests = [], figureRequests = [], checks = [];
 let application, page;
 const executablePath = process.env.EPSILON_TEST_EXECUTABLE;
 const kind = executablePath ? 'packaged' : 'development';
 
 async function launch() {
+  figureRequests.length = 0;
   application = await electron.launch({
     ...(executablePath ? { executablePath } : {}),
     args: [...(executablePath ? [] : [root]), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
@@ -37,7 +38,10 @@ async function launch() {
   page = await application.firstWindow();
   page.setDefaultTimeout(15000);
   page.on('pageerror', error => errors.push(error.message));
-  page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
+  page.on('request', request => {
+    if (/^https?:/.test(request.url())) requests.push(request.url());
+    if (request.url().includes('/assets/figures/')) figureRequests.push(request.url());
+  });
   await page.waitForLoadState('domcontentloaded');
   await application.evaluate(({ session }) => session.defaultSession.enableNetworkEmulation({ offline: true }));
 }
@@ -45,8 +49,20 @@ async function snapshot() { return page.evaluate(() => window.epsilon.bootstrap(
 async function ready(id) {
   await page.locator(`[data-figure-id="${id}"]`).waitFor();
   await page.waitForFunction(() => document.querySelector('#figure-answer')?.tagName === 'MATH-FIELD');
-  await page.waitForFunction(() => [...document.querySelectorAll('.math-figure img')].every(img => img.complete && img.naturalWidth > 0));
   await page.waitForFunction(() => document.fonts.status === 'loaded');
+}
+async function questionHasNoGraph(id) {
+  assert.equal(await page.locator('.math-figure, .figure-light, .figure-dark').count(), 0, `${id}: no graph or accessible graph description before checking`);
+  assert.equal(await page.locator('#figure-feedback').isVisible(), false);
+  assert.equal(figureRequests.some(url => url.includes(`/assets/figures/${id}-`)), false, `${id}: no figure asset is requested before checking`);
+}
+async function correctionReady(id) {
+  assert.equal(await page.locator('#figure-feedback .figure-solution + #correction-figure').count(), 1, 'The calculation precedes the graph');
+  assert.equal(await page.locator('#correction-figure img').count(), 2);
+  await page.waitForFunction(() => [...document.querySelectorAll('#correction-figure img')].every(img => img.complete && img.naturalWidth > 0));
+  for (const mode of ['light', 'dark']) {
+    assert.ok((await page.locator('.figure-' + mode).getAttribute('src')).endsWith(`${id}-correction-${mode}.svg`));
+  }
 }
 async function setAnswer(value) {
   await page.locator('#figure-answer').evaluate((field, value) => { field.value = value; field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
@@ -71,6 +87,7 @@ try {
   assert.equal(await page.evaluate(() => window.epsilon.chooseDataDirectory()), fresh.suggestedDirectory);
   await page.locator('[data-action="setup-directory"]').click();
   await ready('parabola');
+  await questionHasNoGraph('parabola');
   await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
   const initial = (await snapshot()).state;
   checks.push('Separate profile, Chromium session and fixed SQLite directory; stable folder redirection refused.');
@@ -85,6 +102,10 @@ try {
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   assert.match(await page.locator('#figure-input-feedback').textContent(), /Enter an answer/);
   assert.equal(await page.locator('#figure-feedback').isVisible(), false);
+  await setAnswer(String.raw`\frac{2}{}`);
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await questionHasNoGraph('parabola');
+  await setAnswer('');
   await page.locator('#figure-keyboard').click();
   await page.waitForFunction(() => window.mathVirtualKeyboard?.visible);
   assert.equal(await page.locator('#figure-keyboard').getAttribute('aria-expanded'), 'true');
@@ -97,7 +118,7 @@ try {
     for (const width of [1180, 800, 640, 360]) {
       await page.setViewportSize({ width, height: 840 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${mode} layout fits ${width}`);
-      assert.equal(await page.locator('.figure-' + mode).isVisible(), true);
+      await questionHasNoGraph('parabola');
     }
     await page.screenshot({ path: join(results, `preview-parabola-${mode}-narrow.png`), fullPage: true });
     await page.setViewportSize({ width: 1180, height: 840 });
@@ -107,13 +128,26 @@ try {
   await setAnswer('2');
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('#figure-feedback.correct').waitFor();
-  await page.waitForFunction(() => document.querySelector('.figure-light').getAttribute('src').includes('correction'));
+  await correctionReady('parabola');
+  for (const mode of ['light', 'dark']) {
+    await theme(mode);
+    for (const width of [1180, 800, 640, 360]) {
+      await page.setViewportSize({ width, height: 840 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${mode} correction fits ${width}`);
+      assert.equal(await page.locator('.figure-' + mode).isVisible(), true);
+    }
+    await page.screenshot({ path: join(results, `preview-parabola-correction-${mode}-narrow.png`), fullPage: true });
+  }
+  await theme('light');
+  await page.setViewportSize({ width: 1180, height: 840 });
   assert.deepEqual((await snapshot()).state, initial);
   await page.screenshot({ path: join(results, 'preview-parabola-correct.png'), fullPage: true });
-  checks.push('Question and correction SVGs render offline in both themes at four widths; checks are unscored.');
+  checks.push('Calculation questions have no graph, labels or figure requests before a valid check; empty and unfinished input reveal nothing.');
+  checks.push('Correction graphs follow the worked calculation and render offline in both themes at four widths; checks are unscored.');
 
   await page.locator('[data-figure="next"]').click();
   await ready('sequence');
+  await questionHasNoGraph('sequence');
   await page.waitForFunction(() => document.activeElement?.id === 'figure-answer');
   await page.keyboard.type('3/16');
   assert.equal(await page.evaluate(async () => {
@@ -126,18 +160,22 @@ try {
   assert.equal(await page.locator('[data-action="check-updates"]').count(), 0);
   await page.locator('[data-nav="train"]').click();
   await ready('sequence');
+  await questionHasNoGraph('sequence');
   assert.equal(await page.locator('#figure-answer').evaluate(field => field.getValue('latex')), draft);
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('#figure-feedback.correct').waitFor();
+  await correctionReady('sequence');
   await page.screenshot({ path: join(results, 'preview-sequence-correct.png'), fullPage: true });
   checks.push('MathLive retains typing focus and navigation drafts; a real LaTeX fraction round trip checks correctly.');
 
   await page.locator('[data-figure="next"]').click();
   await ready('tangent');
+  await questionHasNoGraph('tangent');
   await page.waitForFunction(() => document.activeElement?.id === 'figure-answer');
   await setAnswer('2(x-1)+1');
   await page.keyboard.press('Enter');
   await page.locator('#figure-feedback.correct').waitFor();
+  await correctionReady('tangent');
   assert.deepEqual((await snapshot()).state, initial);
   assert.equal(await page.locator('.katex-error').count(), 0);
   assert.equal(await page.evaluate(() => localStorage.length), 0);
@@ -147,18 +185,22 @@ try {
   await application.close(); application = undefined;
   await launch();
   await ready('parabola');
+  await questionHasNoGraph('parabola');
   assert.deepEqual((await snapshot()).state, initial);
   await setAnswer('-1');
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('#figure-feedback.wrong').waitFor();
+  await correctionReady('parabola');
   await page.screenshot({ path: join(results, 'preview-parabola-wrong.png'), fullPage: true });
   await page.locator('[data-figure="next"]').click();
   await ready('sequence');
+  await questionHasNoGraph('sequence');
   await page.locator('#figure-keyboard').click();
   await page.waitForFunction(() => window.mathVirtualKeyboard?.visible);
   await page.locator('[data-figure="reveal"]').click();
   await page.waitForFunction(() => !window.mathVirtualKeyboard.visible);
   await page.locator('#figure-feedback.assisted').waitFor();
+  await correctionReady('sequence');
   assert.deepEqual((await snapshot()).state, initial);
   await page.locator('[data-figure="exit"]').click();
   await page.locator('[data-action="category"][data-cat="negative"]').click();

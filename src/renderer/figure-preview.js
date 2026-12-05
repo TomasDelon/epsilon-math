@@ -5,23 +5,20 @@ export const FIGURE_EXERCISES = [
   {
     id: 'parabola', title: 'Quadratics', given: String.raw`f(x)=(x-1)(x-3)`,
     instruction: 'Find the x-coordinate of the vertex.', prompt: 'x_V=', answer: '2',
-    alt: 'A parabola on coordinate axes. The curve opens upward.',
     correctionAlt: 'The parabola with roots 1 and 3 and vertex at (2, −1).',
     rule: 'The vertex lies halfway between the two roots.',
-    steps: [String.raw`x_V=\frac{1+3}{2}=2`, String.raw`f(2)=(2-1)(2-3)=-1`],
+    steps: [String.raw`x_1=1,\quad x_2=3`, String.raw`x_V=\frac{1+3}{2}=2`, String.raw`f(2)=(2-1)(2-3)=-1`],
   },
   {
     id: 'sequence', title: 'Sequences', given: String.raw`u_n=3\left(\frac12\right)^n,\quad n\geq0`,
     instruction: 'Find the term with index 4.', prompt: 'u_4=', answer: '3/16',
-    alt: 'Discrete points of a positive geometric sequence with index starting at zero.',
-    correctionAlt: 'The geometric sequence with each term halved and its limit at zero.',
+    correctionAlt: 'The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16.',
     rule: 'Use the requested index as the exponent. The first term has index 0.',
     steps: [String.raw`u_4=3\left(\frac12\right)^4=\frac3{16}`],
   },
   {
     id: 'tangent', title: 'Tangents', given: String.raw`f(x)=x^2,\quad a=1`,
     instruction: 'Find the tangent line at x = 1.', prompt: 'y=', answer: '2x-1',
-    alt: 'The curve y equals x squared, with a point marked at x equals 1.',
     correctionAlt: 'The tangent y equals 2x minus 1 touches the parabola at (1, 1).',
     rule: 'Use the derivative for the slope and the point on the curve.',
     steps: [String.raw`f'(1)=2,\quad f(1)=1`, String.raw`y=f'(1)(x-1)+f(1)=2x-1`],
@@ -96,10 +93,6 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
       <section class="panel question">
         <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Preview · Unscored</span></div>
         <div class="given figure-given">${tex(q.given)}</div>
-        <figure class="math-figure" id="practice-figure">
-          <img class="figure-light" width="420" height="240" alt="${escapeHTML(q.alt)}" src="./assets/figures/${q.id}-question-light.svg">
-          <img class="figure-dark" width="420" height="240" alt="${escapeHTML(q.alt)}" src="./assets/figures/${q.id}-question-dark.svg">
-        </figure>
         <p class="figure-instruction" id="figure-instruction">${q.id === 'tangent' ? 'Find the tangent line at ' + tex('x=1') + '.' : q.instruction}</p>
         <form class="answer-form figure-answer-form" autocomplete="off">
           <span class="figure-answer-prefix" aria-hidden="true">${tex(q.prompt)}</span>
@@ -256,15 +249,16 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     root.querySelector('[data-figure="reveal"]').disabled = true;
     root.querySelector('#figure-keyboard').disabled = true;
     root.querySelector('#figure-input-feedback').hidden = true;
-    for (const theme of ['light', 'dark']) {
-      const image = root.querySelector('.figure-' + theme);
-      image.src = `./assets/figures/${q.id}-correction-${theme}.svg`;
-      image.alt = q.correctionAlt;
-    }
     const panel = root.querySelector('#figure-feedback');
     panel.className = 'feedback ' + (correct ? 'correct' : result === 'wrong' ? 'wrong' : 'assisted');
     panel.hidden = false;
-    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-solution">${q.steps.map(step => tex(step, true)).join('')}</div>`;
+    // Calculation comes first. Do not mount any graph or its accessible description
+    // until a valid answer is checked or the learner explicitly reveals the solution.
+    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-solution">${q.steps.map(step => tex(step, true)).join('')}</div>
+      <figure class="math-figure" id="correction-figure">
+        <img class="figure-light" width="420" height="240" alt="${escapeHTML(q.correctionAlt)}" src="./assets/figures/${q.id}-correction-light.svg">
+        <img class="figure-dark" width="420" height="240" alt="${escapeHTML(q.correctionAlt)}" src="./assets/figures/${q.id}-correction-dark.svg">
+      </figure>`;
     root.querySelector('[data-figure="next"]:not(:disabled)')?.focus({ preventScroll: true });
   }
 
