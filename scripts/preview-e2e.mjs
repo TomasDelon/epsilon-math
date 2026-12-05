@@ -35,6 +35,7 @@ async function launch() {
     assert.equal(runtime.version, process.env.EPSILON_TEST_VERSION);
   }
   page = await application.firstWindow();
+  page.setDefaultTimeout(15000);
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
   await page.waitForLoadState('domcontentloaded');
@@ -87,7 +88,10 @@ try {
   await page.locator('#figure-keyboard').click();
   await page.waitForFunction(() => window.mathVirtualKeyboard?.visible);
   assert.equal(await page.locator('#figure-keyboard').getAttribute('aria-expanded'), 'true');
+  await page.locator('.MLK__keycap[data-keycap-value="2"]').first().click();
+  await page.waitForFunction(() => document.querySelector('#figure-answer').getValue('latex') === '2');
   await page.evaluate(() => window.mathVirtualKeyboard.hide());
+  await setAnswer('');
   for (const mode of ['light', 'dark']) {
     await theme(mode);
     for (const width of [1180, 800, 640, 360]) {
@@ -110,9 +114,12 @@ try {
 
   await page.locator('[data-figure="next"]').click();
   await ready('sequence');
-  assert.equal(await page.locator('#figure-answer').evaluate(field => document.activeElement === field), true);
+  await page.waitForFunction(() => document.activeElement?.id === 'figure-answer');
   await page.keyboard.type('3/16');
-  assert.ok((await page.locator('#figure-answer').evaluate(field => field.getValue('latex'))).includes('3'));
+  assert.equal(await page.evaluate(async () => {
+    const { FIGURE_EXERCISES, checkFigureAnswer } = await import('./figure-preview.js');
+    return checkFigureAnswer(document.querySelector('#figure-answer').getValue('latex'), FIGURE_EXERCISES[1]).correct;
+  }), true, 'Typing immediately after Next enters the correct fraction in MathLive');
   await setAnswer(String.raw`\frac{3}{16}`);
   const draft = await page.locator('#figure-answer').evaluate(field => field.getValue('latex'));
   await page.locator('[data-nav="settings"]').click();
@@ -127,6 +134,7 @@ try {
 
   await page.locator('[data-figure="next"]').click();
   await ready('tangent');
+  await page.waitForFunction(() => document.activeElement?.id === 'figure-answer');
   await setAnswer('2(x-1)+1');
   await page.keyboard.press('Enter');
   await page.locator('#figure-feedback.correct').waitFor();

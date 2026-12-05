@@ -19,7 +19,9 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 protocol.registerSchemesAsPrivileged([{ scheme: 'epsilon', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 app.setName(previewBuild ? 'epsilon-math-preview' : 'epsilon-math');
 // The stable profile path is independent of the installed binary and its version.
-app.setPath('userData', profileDirectory(app.getPath('appData'), previewBuild, process.env.EPSILON_PROFILE_DIR));
+const profilePath = profileDirectory(app.getPath('appData'), previewBuild, process.env.EPSILON_PROFILE_DIR);
+if (previewBuild) requirePreviewDirectory(profilePath, join(profilePath, 'data'));
+app.setPath('userData', profilePath);
 if (previewBuild) app.setPath('sessionData', app.getPath('userData'));
 
 let window: BrowserWindow | null = null;

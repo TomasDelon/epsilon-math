@@ -114,6 +114,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
       <div class="figure-navigation"><button type="button" class="btn secondary" data-figure="previous" ${index === 0 ? 'disabled' : ''}>Previous</button><span class="muted">${index + 1} of ${FIGURE_EXERCISES.length}</span><button type="button" class="btn secondary" data-figure="next" ${index === FIGURE_EXERCISES.length - 1 ? 'disabled' : ''}>Next</button></div>
     </div>`;
     let active = true;
+    let keyboardFocusFrame = 0;
     const onSubmit = event => { event.preventDefault(); submit(); };
     const onClick = event => {
       const action = event.target.closest('[data-figure]')?.dataset.figure;
@@ -128,9 +129,19 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
         field()?.focus({ preventScroll: true });
       } else if (action === 'keyboard') {
         const keyboard = configureKeyboard();
-        field()?.focus({ preventScroll: true });
         if (keyboard?.visible) keyboard.hide();
-        else keyboard?.show();
+        else {
+          const target = field();
+          target?.focus({ preventScroll: true });
+          cancelAnimationFrame(keyboardFocusFrame);
+          const started = performance.now();
+          const showWhenFocused = () => {
+            if (!active || !target?.isConnected || attempt.result) return;
+            if (document.activeElement === target) { keyboard?.show(); return; }
+            if (performance.now() - started < 1000) keyboardFocusFrame = requestAnimationFrame(showWhenFocused);
+          };
+          showWhenFocused();
+        }
       } else if (action === 'reveal' && !attempt.result) {
         attempt.draft = value();
         attempt.result = 'revealed';
@@ -142,6 +153,10 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     const onInput = () => {
       attempt.draft = value();
       root.querySelector('#figure-input-feedback').hidden = true;
+    };
+    const onPointerDown = event => {
+      // Keep MathLive's keyboard sink focused while using its companion controls.
+      if (event.target.closest('.figure-editor-tools button')) event.preventDefault();
     };
     const onKey = event => {
       if (event.key === 'Enter' && !event.isComposing && event.target.closest('#figure-answer')) {
@@ -165,6 +180,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     root.addEventListener('submit', onSubmit);
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
+    root.addEventListener('pointerdown', onPointerDown);
     root.addEventListener('keydown', onKey, true);
     keyboard?.addEventListener('geometrychange', geometry);
     field().value = attempt.draft;
@@ -186,16 +202,24 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
         }
       });
       const focused = document.activeElement === old;
+      // MathLive creates its keyboard sink during mount. Focusing before that
+      // can paint a caret while the browser still routes keystrokes to body.
+      mf.addEventListener('mount', () => {
+        if (active && focused && !attempt.result) requestAnimationFrame(() => {
+          if (active && mf.isConnected) { mf.blur(); mf.focus({ preventScroll: true }); }
+        });
+      }, { once: true });
       old.replaceWith(mf);
-      if (focused) mf.focus({ preventScroll: true });
       if (attempt.result) feedback();
     });
     if (attempt.result) feedback();
     disposeListeners = () => {
       active = false;
+      cancelAnimationFrame(keyboardFocusFrame);
       container.removeEventListener('submit', onSubmit);
       container.removeEventListener('click', onClick);
       container.removeEventListener('input', onInput);
+      container.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('keydown', onKey, true);
       keyboard?.removeEventListener('geometrychange', geometry);
     };
