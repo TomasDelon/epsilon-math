@@ -7,7 +7,7 @@
 | Mathematical figure preview.2 (`0.2.0-preview.2`, `294f86d`) | Changes requested | Graph disclosure corrected; solution shows a vertical scrollbar and crowded mathematical lines |
 | Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Visually approved by owner (2026-12-05); verified | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
 | Adaptive lesson (stage 2; preview.4, `35139aa`) | Linux/Mac CI passed; changes requested by owner | From signs to derivatives; independently authored finite variants, sticky assistance, recall/method observations, bounded repair, delayed review; unscored. See [ADAPTIVE_LESSON.md](ADAPTIVE_LESSON.md) |
-| Adaptive lesson (stage 2; preview.5) | Correction candidate; visual approval pending | Compact short equations; automatically adjusted support per skill without toggles; test skills inside normal Skills grid, no special feature panels. |
+| Adaptive lesson (stage 2; preview.5, `d84d5b5`) | Linux verified and opened; macOS CI and visual approval pending | Compact short equations; automatically adjusted support per skill without toggles; test skills inside normal Skills grid, no special feature panels. |
 | Course selection and exam mode | Not yet implemented or approved | Follow the iterative roadmap after the adaptive lesson review |
 | Multi-part exercises (stage 3A) | Requirement accepted; implementation and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
 
