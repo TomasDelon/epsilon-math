@@ -38,7 +38,10 @@ const config = {
   extends: null,
   appId: 'com.tomasdelon.epsilonmath.preview',
   productName: 'ε-math Preview',
-  artifactName: 'epsilon-math-preview-${version}-${os}-${arch}.${ext}',
+  // AppImage expands ${arch} to x86_64; keep a single explicit artifact contract.
+  artifactName: target === 'mac'
+    ? 'epsilon-math-preview-${version}-mac-arm64.${ext}'
+    : 'epsilon-math-preview-${version}-linux-x64.${ext}',
   directories: { ...manifest.build.directories, output },
   publish: null,
   extraMetadata: {
