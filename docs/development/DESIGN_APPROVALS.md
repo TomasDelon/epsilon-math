@@ -7,6 +7,7 @@
 | Mathematical figure preview.2 (`0.2.0-preview.2`, `294f86d`) | Changes requested | Graph disclosure corrected; solution shows a vertical scrollbar and crowded mathematical lines |
 | Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Verified; awaiting owner review | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
 | Adaptive lesson, course selection and exam mode | Not yet designed or approved | Follow the iterative roadmap after the figure review |
+| Multi-part exercises (stage 3A) | Requirement accepted; implementation and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
 
 The instruction to proceed authorizes building and testing the candidate. It does not record approval of a visual design the owner has not tried. Record approval against a precise candidate version and source commit, including its scope and any requested changes.
 

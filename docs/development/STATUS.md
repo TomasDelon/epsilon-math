@@ -36,6 +36,12 @@ A private authoring audit confirms 62 skills and 195 source items, all initially
 
 Fresh distribution and quotient-rule variants have been prepared and independently checked for the next stage. They are not yet shipped or treated as learner evidence.
 
+## Accepted planning supplement (2026-12-05)
+
+The context calibration clarified that the Mac upgrade was exercised with two real packaged apps, an ephemeral signing key and a local test server; the public production channel and signed manifest were verified separately. This was not an upgrade on the intended learner’s physical Mac. The renderer has reusable modules, but much learning logic is still in app.js; do not assume a fully separated pedagogical engine.
+
+A multi-part examination exercise requirement is now recorded as stage 3A, before broad curriculum import and after the current figure review and adaptive foundations. See [MULTIPART.md](MULTIPART.md). One active subquestion, independently authored detailed correction, Continue-controlled expandable history, correct intermediate facts with provenance, semantic table/unit inputs, explicit written self-check and resumable separate evidence are required. No implementation, testing, scoring approval or visual approval of this new surface has occurred. The private source example remains outside public Git.
+
 ## Next checkpoint
 
 The verified preview.3 is open on Linux for owner review. Record approval or requested changes against source `4b03a36` before establishing the next lesson component design. Keep the stable installation and its automatic update channel separate throughout review.

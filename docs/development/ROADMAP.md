@@ -20,6 +20,7 @@ After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of th
 | 1 | Mathematical SVG figures in the real practice card | Owner reviews figures, placement, themes, input and feedback |
 | 2 | Negative distribution lesson and quotient-rule bridge; support fading, recall and fresh repair | Owner reviews the actual lesson screen |
 | 3 | Minimal course navigation, diagnostics and recall queue | Owner reviews selection and evidence presentation |
+| 3A | One complete multi-part examination-style exercise; reusable semantic inputs, correction history, carry-forward facts and resumable state | Owner reviews the actual five-part Electron flow; see [multi-part milestone](MULTIPART.md) |
 | 4 | Sequences, quadratics, reference functions and domains | Validate new answer types; review new interactions |
 | 5 | Derivatives and tangents | Verify method selection, domain and sign handling |
 | 6 | Variation, optimization, two-variable domains and partial derivatives | Verify reasoning and structured answers |
@@ -31,6 +32,10 @@ After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of th
 Use an optional analogous worked example, rule-only support and fresh independent practice. Keep the highest support viewed even after it is hidden. Hints, exact solution reveals, self-checks and exact retries are not independent mastery evidence. Keep atomic recall observations separate from execution, method choice and delayed checks. Use short prerequisite probes before diagnosing a misconception, bounded repairs, and a return to a fresh parent problem. Starting heuristics such as two successful variants or a short repair time limit are product choices, not validated universal thresholds.
 
 Existing rank and reward meanings must remain comparable. Source items marked manual do not become automatically graded by being imported. Unsupported valid mathematics must have an explicit supported route, never a false incorrect grade. Do not equate rational expressions' common-domain equality with equality of their domains. Preserve new and unassessed skills as distinct from failure. Reserved fresh variants must not appear in examples or earlier practice.
+
+## Multi-part milestone before curriculum import
+
+Stage 3A follows the figure review and adaptive lesson/navigation foundations, before broad curriculum import. The private proposal is accepted as a requirement, not a visual design. Begin with an unscored, independently authored public fixture; preserve a private source-based example and detailed corrections separately. See [the interaction, evidence, privacy and acceptance contract](MULTIPART.md).
 
 ## Release rule
 
