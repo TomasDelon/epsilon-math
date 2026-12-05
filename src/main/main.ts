@@ -22,6 +22,7 @@ let directory = '';
 let chosenDirectory: string | null = null;
 let updater: UpdateController | undefined;
 let closePermitted = false;
+let quitRequested = false;
 let closeAttempt: Promise<boolean> | undefined;
 let closeReply: { token: string; resolve: (ready: boolean) => void } | undefined;
 const configFile = join(app.getPath('userData'), 'config.json');
@@ -177,6 +178,7 @@ function registerIpc(): void {
 
 function createWindow(): void {
   closePermitted = false;
+  quitRequested = false;
   window = new BrowserWindow({
     title: 'ε-math', width: 1180, height: 840, minWidth: 360, minHeight: 540,
     backgroundColor: '#fafaf7', show: false, autoHideMenuBar: true,
@@ -211,12 +213,14 @@ function createWindow(): void {
           buttons: ['Keep app open', 'Quit without saving'], defaultId: 0, cancelId: 0,
         });
         if (answer.response !== 1) {
+          quitRequested = false;
           window.webContents.send('lifecycle:close-cancelled');
           return;
         }
       }
       closePermitted = true;
-      window.close();
+      if (quitRequested) app.quit();
+      else window.close();
     });
   });
   window.on('closed', () => { updater?.dispose(); updater = undefined; window = null; });
@@ -259,6 +263,9 @@ if (!app.requestSingleInstanceLock()) {
     dailyCheck.unref();
   }).catch(error => { dialog.showErrorBox('ε-math could not start', String(error)); app.quit(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-  app.on('before-quit', event => { if (window && !closePermitted) { event.preventDefault(); window.close(); } });
+  app.on('before-quit', event => {
+    quitRequested = true;
+    if (window && !closePermitted) { event.preventDefault(); window.close(); }
+  });
   app.on('will-quit', () => { updater?.dispose(); store?.close(); });
 }
