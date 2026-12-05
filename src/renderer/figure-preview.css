@@ -21,6 +21,9 @@
 .figure-solution { font-size: 17px; overflow-x: auto; }
 .figure-solution .katex-display { margin: 12px 0 0; text-align: left; }
 .figure-review .question-head { margin-bottom: 16px; }
+@media (max-width: 800px) {
+  .preview-badge { display: none; }
+}
 @media (max-width: 450px) {
   .figure-review .practice-head { flex-wrap: wrap; gap: 8px; }
   .figure-answer-form { gap: 7px; }
@@ -28,5 +31,4 @@
   .figure-answer-form .check-button { padding-inline: 12px; }
   .figure-preview-link { padding: 14px; gap: 10px; }
   .figure-preview-link .btn { flex: none; }
-  .preview-badge { display: none; }
 }
