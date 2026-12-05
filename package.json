@@ -1,6 +1,7 @@
 {
   "name": "epsilon-math",
   "productName": "ε-math",
+  "desktopName": "epsilon-math.desktop",
   "version": "0.1.0",
   "description": "Offline algebra practice, with spaced repetition and local progress.",
   "private": true,
@@ -60,6 +61,7 @@
       "releaseType": "release"
     },
     "linux": {
+      "syncDesktopName": true,
       "target": [
         "AppImage"
       ],
