@@ -48,7 +48,7 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 
 ## Next checkpoint
 
-Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Prepare and review preview.6 before stage 3A. Keep stable unchanged.
+Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Preview.6 approved; proceed with stage 3A. Keep stable unchanged.
 
 ## Stage 2 local review delivery (2026-12-05)
 
@@ -86,5 +86,9 @@ Preview.6 adds a minimal course selection, 44 independently authored items for t
 - Linux x64 AppImage: 127197919 bytes; SHA-256 c382eb484635fb05c48349b6678b8b5bcfa5c34edcae36fd18f261690d6a3084.
 - Typecheck and all 62 unit tests passed (48 baseline, 7 adaptive and 7 course tests). Original stable development Electron E2E passed all 107 authored MathLive round trips. Figure/adaptive/course E2E passed in development and the exact packaged Linux AppImage. Course tests verified normal selection and Skills layout, diagnostic passed/failed/skipped states without premature disclosure, direct access without prerequisite completion, automatic support, switching and restart of saved feedback, separate formula and condition recall, due fresh variants using simulated elapsed time, two themes/four widths, unique observations, unchanged original progress, no renderer errors or remote practice requests. A real narrow dark course screenshot was inspected. Full test results in test-results/*-e2e-{development,packaged}.json, original e2e.json and release-preview/preview-record-linux-x64.json.
 - Separate local review install: ~/Applications/epsilon-math-preview.6-review/epsilon-math-preview.6.AppImage; launcher ε-math Preview.6 (Course review); isolated profile ~/.config/epsilon-math-preview-reviews/0.2.0-preview.6/preview. Approved preview.5 digest unchanged; stable checkout main remains d765fbd. No existing learner data was copied.
-- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47580350620 (Linux and macOS checks started; final status pending at local delivery). No new public preview release, stable publication or visual approval claimed.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47580350620 (Linux and macOS subsequently confirmed successful). No new public preview release, stable publication or visual approval claimed.
 - To review: complete first-run setup if needed, select Sciences Po from the Home course selector, then Start diagnostic, Choose or a skill. Course progress distinguishes objective diagnostic, execution, atomic recall, method choice, and delayed checks. The 44-item course slice has only three adaptive skills and separate earlier review fixtures; it does not cover the complete examination curriculum. Review stage 3 before beginning stage 3A.
+
+## Stage 3 approval and stage 3A authorization (2026-12-06)
+
+Owner approved preview.6 (`e4987de`). Live CI 47580350620 passed Ubuntu 24.04 and macOS 15 at the exact source commit; Linux installed SHA-256 confirmed. Reopened the private multipart proposal. Implement one independently authored analogous function-study problem; keep original worksheet private. No physical Mac acceptance or stable promotion claimed.

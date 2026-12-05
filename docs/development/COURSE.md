@@ -1,6 +1,6 @@
 # Stage 3: course selection, diagnostic and recall
 
-Status: initial preview.6 candidate; visual approval and final platform checks pending. Preview.5 automatic support and navigation were approved on 2026-12-05; its behavior remains available.
+Status: preview.6 verified on Linux/macOS and visually approved on 2026-12-06. Preview.5 automatic support and navigation were approved on 2026-12-05; its behavior remains available.
 
 ## User flow
 - Use the existing Home or Train setup to select Algebra or Sciences Po. No fifth tab or feature launcher. Algebra retains the original bank, rewards, counters and settings. Sciences Po uses the same shell and normal Skills grid, with 3 adaptive skills (F.sign, F.dist, D.quot), the approved distribution-to-derivative bridge and the three existing unscored figure fixtures.

@@ -14,6 +14,8 @@ After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of th
 
 Owner visually approved the corrected automatic-help and Skills-grid candidate preview.5 (`d84d5b5`) on 2026-12-05; Linux and macOS CI 47568651213 passed. Stage 3 is authorized. The next design requires independent review.
 
+Owner visually approved preview.6 (`e4987de`) on 2026-12-06. CI 47580350620 passed Linux and macOS. Stage 3A is authorized, with its own visual review gate.
+
 ## Stages
 
 | Stage | Deliverable | Review gate |
