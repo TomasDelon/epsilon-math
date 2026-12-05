@@ -26,7 +26,8 @@ export interface UpdateDriver extends EventEmitter {
   allowDowngrade: boolean;
   checkForUpdates(): Promise<unknown>;
   downloadUpdate(): Promise<string[]>;
-  quitAndInstall(isSilent?: boolean, isForceRunAfter?: boolean): void;
+  quitAndInstall(isSilent?: boolean, isForceRunAfter?: boolean): void | Promise<void>;
+  dispose?(): void;
 }
 
 interface UpdateRuntime {
@@ -38,6 +39,7 @@ interface UpdateRuntime {
 export interface UpdateDependencies {
   runtime(): UpdateRuntime | Promise<UpdateRuntime>;
   updater(): UpdateDriver | Promise<UpdateDriver>;
+  macUpdater?(): UpdateDriver | Promise<UpdateDriver>;
 }
 
 const productionDependencies: UpdateDependencies = {
@@ -53,6 +55,11 @@ const productionDependencies: UpdateDependencies = {
     // electron-updater is CommonJS. Its default export works in Electron's ESM loader.
     const { default: electronUpdater } = await import('electron-updater');
     return electronUpdater.autoUpdater;
+  },
+  async macUpdater() {
+    const { app } = await import('electron');
+    const { MacUpdateDriver } = await import('./mac-updater.ts');
+    return new MacUpdateDriver({version: app.getVersion(), executable: app.getPath('exe'), resources: process.resourcesPath, quit: () => app.quit()});
   },
 };
 
@@ -128,7 +135,7 @@ export class UpdateController {
       this.publish({ status: 'installing', version: this.downloadedVersion, percent: 100 });
       // Flush pending saves and finish the backup before the updater can close the app.
       await this.beforeInstall();
-      this.driver.quitAndInstall(true, true);
+      await this.driver.quitAndInstall(true, true);
     });
   }
 
@@ -136,6 +143,7 @@ export class UpdateController {
     this.disposed = true;
     for (const [event, listener] of this.listeners) this.driver?.removeListener(event, listener);
     this.listeners = [];
+    this.driver?.dispose?.();
   }
 
   private run(action: () => Promise<void>): Promise<UpdateState> {
@@ -152,23 +160,17 @@ export class UpdateController {
   private async initialize(): Promise<UpdateDriver | undefined> {
     if (this.driver) return this.driver;
     const runtime = await this.dependencies.runtime();
-    if (runtime.platform === 'darwin') {
-      this.publish({
-        status: 'error',
-        message: 'This macOS release requires a manual update. Automatic updates need a signed application.',
-      });
-      return;
-    }
     if (!runtime.packaged) {
-      this.publish({ status: 'error', message: 'Updates are available from the installed Linux AppImage.' });
+      this.publish({ status: 'error', message: runtime.platform === 'darwin' ? 'Updates are available from the installed Mac application.' : 'Updates are available from the installed Linux AppImage.' });
       return;
     }
-    if (runtime.platform !== 'linux' || !runtime.appImage) {
-      this.publish({ status: 'error', message: 'Launch the installed Linux AppImage to use automatic updates.' });
+    const mac = runtime.platform === 'darwin';
+    if (mac ? !this.dependencies.macUpdater : (runtime.platform !== 'linux' || !runtime.appImage)) {
+      this.publish({ status: 'error', message: 'Automatic updates are unavailable in this installation.' });
       return;
     }
 
-    const driver = await this.dependencies.updater();
+    const driver = mac ? await this.dependencies.macUpdater!() : await this.dependencies.updater();
     if (this.disposed) return;
     driver.autoDownload = false;
     driver.autoInstallOnAppQuit = false;

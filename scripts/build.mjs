@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -19,4 +20,8 @@ await build({
   sourcemap: false,
 });
 await cp(join(root, 'src/renderer'), join(root, 'dist/renderer'), { recursive: true });
+if (process.platform === 'darwin') {
+  await mkdir(join(root, 'dist', 'native'), { recursive: true });
+  execFileSync('/usr/bin/clang', ['-std=c11', '-D_DARWIN_C_SOURCE', '-Wall', '-Wextra', '-Werror', '-O2', '-arch', process.arch, '-mmacosx-version-min=13.0', 'src/native/mac-install-helper.c', '-o', 'dist/native/mac-install-helper'], { cwd: root, stdio: 'inherit' });
+}
 console.log('Built desktop runtime and offline renderer.');

@@ -18,11 +18,18 @@ const errors = [];
 const requests = [];
 const checks = [];
 async function launch() {
+  const executablePath = process.env.EPSILON_TEST_EXECUTABLE;
   application = await electron.launch({
-    args: [root, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+    ...(executablePath ? { executablePath } : {}),
+    args: [...(executablePath ? [] : [root]), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
     env: { ...process.env, EPSILON_PROFILE_DIR: profile, EPSILON_DISABLE_UPDATE_CHECK: '1' },
     timeout: 45000,
   });
+  if (executablePath) {
+    const native = await application.evaluate(({ app }) => ({ packaged: app.isPackaged, version: app.getVersion() }));
+    assert.equal(native.packaged, true);
+    assert.equal(native.version, process.env.EPSILON_TEST_VERSION);
+  }
   page = await application.firstWindow();
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
@@ -163,10 +170,12 @@ try {
   assert.deepEqual((await snapshot()).state, before);
   checks.push('Restart preserves the complete state without browser storage.');
   await navigate('settings');
-  await click('check-updates');
-  if (process.platform === 'darwin') await page.getByText(/macOS release requires a manual update/).waitFor();
-  else await page.getByText('Updates are available from the installed Linux AppImage.').waitFor();
-  checks.push('Development builds explain update availability without downloading.');
+  if (!process.env.EPSILON_TEST_EXECUTABLE) {
+    await click('check-updates');
+    if (process.platform === 'darwin') await page.getByText('Updates are available from the installed Mac application.').waitFor();
+    else await page.getByText('Updates are available from the installed Linux AppImage.').waitFor();
+    checks.push('Development builds explain update availability without downloading.');
+  }
   await navigate('overview');
   await page.screenshot({ path: join(resultDirectory, 'desktop-home.png') });
   assert.deepEqual(errors, [], 'No renderer exceptions');

@@ -2143,6 +2143,7 @@ async function activateDesktop(snapshot) {
   loadMathLive();
   if (!snapshot.state)
     await commitProgress(state, () => navTo("overview"), "initialization");
+  await desktop.confirmUpdateBoot?.();
 }
 
 async function initializeDesktop() {

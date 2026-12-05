@@ -2,7 +2,7 @@
   "name": "epsilon-math",
   "productName": "ε-math",
   "desktopName": "epsilon-math.desktop",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Offline algebra practice, with spaced repetition and local progress.",
   "private": true,
   "type": "module",
@@ -48,6 +48,7 @@
     },
     "files": [
       "dist/**/*",
+      "!dist/native/**",
       "package.json",
       "THIRD_PARTY_NOTICES.md",
       "LICENSE"
@@ -82,7 +83,12 @@
       ],
       "category": "public.app-category.education",
       "icon": "resources/icon.png",
-      "hardenedRuntime": true
+      "hardenedRuntime": true,
+      "identity": "-",
+      "notarize": false,
+      "extraResources": [
+        { "from": "dist/native/mac-install-helper", "to": "mac-install-helper" }
+      ]
     }
   }
 }

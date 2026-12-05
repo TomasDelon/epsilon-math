@@ -198,3 +198,20 @@ test('the current version, closed window and disposal are handled safely', async
   await controller.check();
   assert.equal(driver.checkCalls, 1);
 });
+
+test('a packaged Mac uses its dedicated driver and awaits the native handoff', async () => {
+  const driver = new FakeUpdater();
+  let called = 0, finished = false;
+  driver.quitAndInstall = async () => { await Promise.resolve(); finished = true; };
+  const window = { isDestroyed: () => false, webContents: { isDestroyed: () => false, send() {} } } as unknown as BrowserWindow;
+  const controller = new UpdateController(window, () => {}, {
+    runtime: () => ({platform:'darwin', packaged:true}),
+    updater: () => { throw new Error('Linux updater must not run on Mac'); },
+    macUpdater: () => { called++; return driver; },
+  });
+  assert.equal((await controller.check()).status, 'available');
+  assert.equal((await controller.download()).status, 'ready');
+  assert.equal((await controller.install()).status, 'installing');
+  assert.equal(called,1);
+  assert.equal(finished,true);
+});

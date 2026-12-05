@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('epsilon', {
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   downloadUpdate: () => ipcRenderer.invoke('update:download'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
+  confirmUpdateBoot: () => ipcRenderer.invoke('update:confirm-boot'),
   onUpdate: (callback: (state: unknown) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, state: unknown) => callback(state);
     ipcRenderer.on('update:state', listener);

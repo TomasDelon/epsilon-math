@@ -3,9 +3,11 @@ import type { IpcMainInvokeEvent } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { MAX_SNAPSHOT_BYTES, ProgressStore } from './storage.ts';
 import { UpdateController } from './updates.ts';
+import { confirmMacUpdate } from './mac-updater.ts';
 
 const APP_URL = 'epsilon://app/index.html';
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'";
@@ -159,6 +161,10 @@ function registerIpc(): void {
     return current.load();
   });
   handle('update:state', () => updater?.getState() ?? { status: 'idle' });
+  handle('update:confirm-boot', async () => {
+    if (app.isPackaged && process.platform === 'darwin' && store?.load().state)
+      await confirmMacUpdate(app.getPath('exe'), app.getVersion(), process.argv);
+  });
   handle('update:check', () => updater!.check());
   handle('update:download', () => updater!.download());
   handle('update:install', async () => {
@@ -195,6 +201,12 @@ function createWindow(): void {
   window.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   window.webContents.session.setPermissionCheckHandler(() => false);
   updater = new UpdateController(window, async () => {
+    if (process.platform === 'darwin' && app.isPackaged && directory) {
+      const bundle = realpathSync(dirname(dirname(dirname(app.getPath('exe')))));
+      const data = realpathSync(directory);
+      if (data === bundle || data.startsWith(bundle + sep))
+        throw new Error('Move your progress folder outside the application before updating.');
+    }
     if (!await prepareClose()) throw new Error('Save the pending answer before installing the update.');
     if (store?.load().state) store.backup();
     closePermitted = true;
@@ -226,7 +238,7 @@ function createWindow(): void {
   window.on('closed', () => { updater?.dispose(); updater = undefined; window = null; });
   void window.loadURL(APP_URL);
   // Metadata checks never download or install an update and never block offline study.
-  if (app.isPackaged && process.platform === 'linux' && !process.env.EPSILON_DISABLE_UPDATE_CHECK) {
+  if (app.isPackaged && ['linux', 'darwin'].includes(process.platform) && !process.env.EPSILON_DISABLE_UPDATE_CHECK) {
     const firstCheck = setTimeout(() => { void updater?.check(); }, 12000);
     firstCheck.unref();
   }
@@ -259,7 +271,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc();
     createWindow();
     app.on('activate', () => { if (!window) createWindow(); });
-    const dailyCheck = setInterval(() => { if (app.isPackaged && process.platform === 'linux' && !process.env.EPSILON_DISABLE_UPDATE_CHECK) void updater?.check(); }, 24 * 60 * 60 * 1000);
+    const dailyCheck = setInterval(() => { if (app.isPackaged && ['linux', 'darwin'].includes(process.platform) && !process.env.EPSILON_DISABLE_UPDATE_CHECK) void updater?.check(); }, 24 * 60 * 60 * 1000);
     dailyCheck.unref();
   }).catch(error => { dialog.showErrorBox('ε-math could not start', String(error)); app.quit(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
