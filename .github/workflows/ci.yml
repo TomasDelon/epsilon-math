@@ -1,10 +1,10 @@
-name: Verify published Mac installer candidate
+name: Build and verify Mac installer
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -21,15 +21,20 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Download exact tested Mac installer
+      - name: Build ad-hoc signed Apple silicon installer
         shell: bash
         run: |
           set -euo pipefail
-          test "$(gh run view 47522354213 --json conclusion --jq .conclusion)" = success
-          test "$(gh run view 47522354213 --json headSha --jq .headSha)" = 316095a318ab8d30bae8d4c4c2244824f45cd215
+          git fetch --depth=1 origin tag v0.1.1
+          test "$(git rev-parse 'v0.1.1^{commit}')" = 316095a318ab8d30bae8d4c4c2244824f45cd215
+          git diff --exit-code v0.1.1 -- src resources package-lock.json scripts/build.mjs
+          node -e 'const a=require("./package.json");const b=JSON.parse(require("node:child_process").execFileSync("git",["show","v0.1.1:package.json"],{encoding:"utf8"}));delete a.build.mac.identity;delete a.build.mac.notarize;require("node:assert/strict").deepEqual(a,b);'
+          npm run typecheck
+          npm test
+          npm run build
+          npx electron-builder --mac dmg --arm64 --publish never
           mkdir -p "$RUNNER_TEMP/epsilon-dmg"
-          gh run download 47522354213 --name epsilon-math-macOS --dir "$RUNNER_TEMP/epsilon-dmg"
-          find "$RUNNER_TEMP/epsilon-dmg" -maxdepth 1 -type f -print
+          cp release/epsilon-math-0.1.1-mac-arm64.dmg "$RUNNER_TEMP/epsilon-dmg/"
       - name: Verify the disk image and install to a temporary Applications folder
         shell: bash
         run: |
@@ -80,3 +85,14 @@ jobs:
             ${{ runner.temp }}/epsilon-mac-architecture.txt
             ${{ runner.temp }}/epsilon-mac-signing.txt
             ${{ runner.temp }}/epsilon-mac-gatekeeper.txt
+      - name: Attach the verified DMG to release 0.1.1
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/epsilon-dmg"
+          dmg=epsilon-math-0.1.1-mac-arm64.dmg
+          shasum -a 256 "$dmg" > SHA256SUMS-macOS
+          shasum -a 256 -c SHA256SUMS-macOS
+          gh release upload v0.1.1 "$dmg" SHA256SUMS-macOS --repo TomasDelon/epsilon-math
+          gh release view v0.1.1 --repo TomasDelon/epsilon-math --json assets --jq '.assets[] | {name,size,url}'

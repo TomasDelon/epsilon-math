@@ -82,7 +82,9 @@
       ],
       "category": "public.app-category.education",
       "icon": "resources/icon.png",
-      "hardenedRuntime": true
+      "hardenedRuntime": true,
+      "identity": "-",
+      "notarize": false
     }
   }
 }
