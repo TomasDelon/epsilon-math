@@ -42,6 +42,10 @@ The context calibration clarified that the Mac upgrade was exercised with two re
 
 A multi-part examination exercise requirement is now recorded as stage 3A, before broad curriculum import and after the current figure review and adaptive foundations. See [MULTIPART.md](MULTIPART.md). One active subquestion, independently authored detailed correction, Continue-controlled expandable history, correct intermediate facts with provenance, semantic table/unit inputs, explicit written self-check and resumable separate evidence are required. No implementation, testing, scoring approval or visual approval of this new surface has occurred. The private source example remains outside public Git.
 
+## Stage 2 implementation checkpoint
+
+Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized stage 2. A finite stage 2 lesson is implemented in the review branch; [ADAPTIVE_LESSON.md](ADAPTIVE_LESSON.md) describes the scope and limitations. Initial Linux development testing passed the 48 existing plus 5 new unit tests, original stable Electron test (107 MathLive round trips), figure preview and adaptive preview interaction suite. Initial adaptive E2E exposed a keyboard focus/timing failure; preserving MathLive focus on pointerdown and reattaching the keyboard geometry listener corrected it. Delayed review was tested using simulated elapsed time. The new candidate must pass final local and packaged verification; Mac CI and new visual approval are pending. No new stable publication.
+
 ## Next checkpoint
 
-Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized stage 2. Next: implement and verify the smallest distributivity and quotient-rule lesson in the isolated preview, then present the actual new interaction for a separate visual review. Keep stable unchanged.
+Verify and present preview.4 stage 2 in the actual app for visual review. Do not advance to stage 3 or 3A until the lesson design is reviewed. Keep stable unchanged.

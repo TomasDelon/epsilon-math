@@ -1,6 +1,7 @@
 import { createProgressStore } from "./progress-store.js";
 import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
 import { createFigurePreview } from "./figure-preview.js";
+import { createAdaptiveLesson } from "./adaptive-lesson.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
 import { CATEGORIES, BANK } from "./content.js";
@@ -1149,7 +1150,10 @@ function renderOverview() {
     l = levelInfo(),
     available = o.due + o.new;
   root.innerHTML = `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}</div>${warning()}`;
-  if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", figurePreviewLink());
+  if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", adaptiveLessonLink() + figurePreviewLink());
+}
+function adaptiveLessonLink() {
+  return `<section class="panel figure-preview-link"><div><h2>Adaptive lesson</h2><p>From signs to derivatives · ${state.previewAdaptive ? "Resume" : "New lesson"}</p></div>${btn("Open lesson", "adaptive-lesson", "secondary")}</section>`;
 }
 function figurePreviewLink() {
   return `<section class="panel figure-preview-link"><div><h2>Mathematical figures</h2><p>3 exercises to try</p></div>${btn("Open preview", "figure-preview", "secondary")}</section>`;
@@ -1656,8 +1660,21 @@ const figurePreview = createFigurePreview({
   configureKeyboard: configureNativeKeyboard,
   onExit: setup,
 });
+const adaptiveLesson = createAdaptiveLesson({
+  getState: () => state.previewAdaptive ?? null,
+  save: (lesson, after) => {
+    if (appInfo.channel !== "preview") return;
+    const candidate = structuredClone(state);
+    candidate.previewAdaptive = lesson;
+    return commitProgress(candidate, () => { render(); after?.(); }, "adaptive");
+  },
+  playSound: name => gameSound.play(name),
+  configureKeyboard: configureNativeKeyboard,
+  onExit: setup,
+});
 function render() {
   figurePreview.capture();
+  adaptiveLesson.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1668,12 +1685,13 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
+      if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
+      else if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
       else if (screenMode === "practice" && session) renderPractice();
       else if (screenMode === "summary" && session) renderSummary();
       else {
         renderSetup();
-        if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", figurePreviewLink());
+        if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", adaptiveLessonLink() + figurePreviewLink());
       }
       break;
     case "rewards":
@@ -1717,6 +1735,12 @@ document.addEventListener("click", async (ev) => {
     return;
   }
   switch (action) {
+    case "adaptive-lesson":
+      if (appInfo.channel === "preview") {
+        screenMode = "adaptive-lesson";
+        navTo("train");
+      }
+      break;
     case "figure-preview":
       if (appInfo.channel === "preview") {
         screenMode = "figure-preview";

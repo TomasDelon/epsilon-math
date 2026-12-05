@@ -25,8 +25,7 @@ produce a DMG and ZIP; Linux builds produce an x64 AppImage. The package script
 uses the immutable preview build channel and checks `dist/build-info.json`
 before packaging. It never rewrites the stable `package.json`.
 
-The current correction candidate is `0.2.0-preview.3`. Select that exact version
-with `EPSILON_PREVIEW_VERSION=0.2.0-preview.3` when packaging. To identify a later
+The approved figure candidate is `0.2.0-preview.3`. The initial stage 2 review candidate is `0.2.0-preview.4`; select its exact version with `EPSILON_PREVIEW_VERSION=0.2.0-preview.4` when packaging. To identify a later
 candidate, use a new `major.minor.patch-preview.N` version.
 Keep the workflow version in sync. Each platform writes a
 `release-preview/preview-record-*.json` with source commit, dirty-source flag,
