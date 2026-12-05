@@ -10,7 +10,7 @@
 | Adaptive lesson (stage 2; preview.5, `d84d5b5`) | Linux/macOS verified; visually approved by owner (2026-12-05) | Compact short equations; automatically adjusted support per skill without toggles; test skills inside normal Skills grid, no special feature panels. |
 | Course selection, diagnostics and recall queue (stage 3; preview.6, `e4987de`) | Linux/macOS verified; visually approved by owner (2026-12-06) | Select Algebra/Sciences Po in original shell; 3 adaptive skills, short diagnostic, atomic recall, deterministic review queue, separate evidence, resumable sessions. See [COURSE.md](COURSE.md). |
 | Exam mode | Not yet implemented or approved | After stage 3A and curriculum expansion |
-| Multi-part exercises (stage 3A) | Requirement accepted; implementation and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
+| Multi-part exercises (stage 3A; preview.7) | Implemented; final packaged verification and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
 
 The instruction to proceed authorizes building and testing the candidate. It does not record approval of a visual design the owner has not tried. Record approval against a precise candidate version and source commit, including its scope and any requested changes.
 

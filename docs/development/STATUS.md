@@ -48,7 +48,7 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 
 ## Next checkpoint
 
-Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Preview.6 approved; proceed with stage 3A. Keep stable unchanged.
+Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Preview.6 approved. Stage 3A first multipart function-study exercise is implemented; see MULTIPART.md. Review preview.7 before broad course import. Keep stable unchanged.
 
 ## Stage 2 local review delivery (2026-12-05)
 
@@ -92,3 +92,7 @@ Preview.6 adds a minimal course selection, 44 independently authored items for t
 ## Stage 3 approval and stage 3A authorization (2026-12-06)
 
 Owner approved preview.6 (`e4987de`). Live CI 47580350620 passed Ubuntu 24.04 and macOS 15 at the exact source commit; Linux installed SHA-256 confirmed. Reopened the private multipart proposal. Implement one independently authored analogous function-study problem; keep original worksheet private. No physical Mac acceptance or stable promotion claimed.
+
+## Stage 3A implementation checkpoint
+
+Preview.7 implements one unscored independently authored five-question function-study exercise. Exact semantic grading, detailed corrections, Continue-controlled expandable history, correct facts with provenance, manual written self-check and transactional resume. The original professor exercise remains private. All 69 unit tests, typecheck and local development interaction checks passed. Initial layout and multi-field keyboard issues found by tests were corrected. Fresh follow-up variants, full course import, stable scoring and visual approval remain separate gates. See MULTIPART.md.

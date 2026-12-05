@@ -127,7 +127,7 @@ try {
   await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await selectSciencesPo();
-  assert.equal(await page.locator('.category-grid .category-card').count(),7);
+  assert.equal(await page.locator('.category-grid .category-card').count(),8);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
   await openSkill('test-sequences');await ready('sequence');await questionHasNoGraph('sequence');
   await openSkill('test-tangents');await ready('tangent');await questionHasNoGraph('tangent');
@@ -271,7 +271,7 @@ try {
   await correctionReady('sequence');
   assert.deepEqual((await snapshot()).state, initial);
   await page.locator('[data-figure="exit"]').click();
-  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),4);
+  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),5);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   await page.locator('[data-course="algebra"]').click();
   await page.locator('[data-course="algebra"][aria-pressed="true"]').waitFor();

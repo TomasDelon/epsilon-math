@@ -25,7 +25,7 @@ produce a DMG and ZIP; Linux builds produce an x64 AppImage. The package script
 uses the immutable preview build channel and checks `dist/build-info.json`
 before packaging. It never rewrites the stable `package.json`.
 
-The approved figure candidate is `0.2.0-preview.3`. The approved stage 2 candidate is `0.2.0-preview.5`. The stage 3 course-navigation review candidate is `0.2.0-preview.6`; select its exact version with `EPSILON_PREVIEW_VERSION=0.2.0-preview.6` when packaging. To identify a later
+The approved figure candidate is `0.2.0-preview.3`. The approved stage 2 candidate is `0.2.0-preview.5`. The approved stage 3 candidate is `0.2.0-preview.6`. The stage 3A review candidate is `0.2.0-preview.7`; select its exact version with `EPSILON_PREVIEW_VERSION=0.2.0-preview.7` when packaging. To identify a later
 candidate, use a new `major.minor.patch-preview.N` version.
 Keep the workflow version in sync. Each platform writes a
 `release-preview/preview-record-*.json` with source commit, dirty-source flag,
@@ -109,3 +109,7 @@ including `extraMetadata`, explicit `publish: null`, and `--publish never`.
 ## Stage 3 review
 
 Preview.6 uses the original Home/Train shell. Select Sciences Po in the course picker, then Start diagnostic, Choose or a skill. The approved stage 2 bridge and figure fixtures remain accessible in the Skills grid. Algebra is selectable separately and unchanged. See COURSE.md and STATUS.md.
+
+## Stage 3A review
+
+Preview.6 has explicit visual approval and successful Linux/macOS CI. Preview.7 adds Function study (test skill) under Home > Sciences Po > Skills. Review the real five-part exercise, editable charts, manual written rubric, intermediate fact provenance, history and resume. No original private worksheet material is shipped. See MULTIPART.md and STATUS.md.

@@ -5,6 +5,8 @@ import { createAdaptiveLesson } from "./adaptive-lesson.js";
 import { newLesson } from "./adaptive-lesson-model.js";
 import { COURSE_ITEMS, SKILL_MAP } from "./course-items.js";
 import * as courseEngine from "./course-model.js";
+import * as multipartEngine from "./multipart-model.js";
+import { createMultipartPractice } from "./multipart-view.js";
 import { coursePicker, renderCourseHome, renderCourseSetup } from "./course-view.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
@@ -1171,6 +1173,7 @@ function testSkillCards() {
     ["test-quadratics","Quadratics","x²","1 exercise"],
     ["test-sequences","Geometric sequences","uₙ","1 exercise"],
     ["test-tangents","Tangents","y′","1 exercise"],
+    ["test-function-study","Function study","C′",state.previewMultipart ? (multipartEngine.validMultipart(state.previewMultipart) ? (state.previewMultipart.phase==="done" ? "Review complete" : "Resume · "+(state.previewMultipart.index+1)+"/5") : "Saved record") : "5 questions"],
   ];
   return skills.map(([id,name,icon,detail]) => `<button class="category-card" data-action="category" data-cat="${id}" aria-label="Train ${e(name)}, test skill"><div class="cat-top"><span class="cat-icon" aria-hidden="true">${e(icon)}</span><span class="cat-title">${e(name)}</span></div><div class="cat-foot"><span>Test skill</span><span>${e(detail)}</span></div></button>`).join("");
 }
@@ -1705,6 +1708,15 @@ const coursePractice = createAdaptiveLesson({
     advanceLesson: lesson => courseEngine.advanceCourse(lesson,courseEngine.archivedObservations(courseRecord(),state.previewAdaptive)),
   },
 });
+const multipartPractice = createMultipartPractice({
+  getState: () => state.previewMultipart ?? null,
+  save: (exercise,after) => {
+    if (!sciencesPoSelected()||!multipartEngine.validMultipart(exercise)) return;
+    const candidate=structuredClone(state);candidate.previewMultipart=exercise;
+    return commitProgress(candidate,()=>{render();after?.();},"multipart");
+  },
+  playSound: name => gameSound.play(name), configureKeyboard: configureNativeKeyboard, onExit: setup,
+});
 async function openCourseActivity(kind,skill=null) {
   if (!sciencesPoSelected()) return;
   const c=courseRecord();
@@ -1727,6 +1739,7 @@ function render() {
   figurePreview.capture();
   adaptiveLesson.capture();
   coursePractice.capture();
+  multipartPractice.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1737,7 +1750,8 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (sciencesPoSelected() && screenMode === "course-practice") coursePractice.render(root);
+      if (sciencesPoSelected() && screenMode === "multipart-practice") multipartPractice.render(root);
+      else if (sciencesPoSelected() && screenMode === "course-practice") coursePractice.render(root);
       else if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
       else if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
       else if (screenMode === "practice" && session) renderPractice();
@@ -1785,6 +1799,10 @@ document.addEventListener("click", async (ev) => {
   }
   if (!appInfo.configured || !canWrite()) return;
   if (nav) {
+    try {
+      const draft=multipartPractice.pendingDraft();
+      if(draft){const candidate=structuredClone(state);candidate.previewMultipart=draft;await commitProgress(candidate,()=>navTo(nav),"multipart-draft");return;}
+    }catch(error){toast(error.message);return;}
     navTo(nav);
     return;
   }
@@ -1845,7 +1863,11 @@ document.addEventListener("click", async (ev) => {
       if(sciencesPoSelected()&&typeof cat==="string"&&cat.startsWith("course-")&&Object.hasOwn(SKILL_MAP,cat.slice(7))){
         await openCourseActivity("skill",cat.slice(7));break;
       }
-      if (appInfo.channel === "preview" && cat === "test-distribution-derivative") {
+      if (sciencesPoSelected() && cat === "test-function-study") {
+        const open=()=>{screenMode="multipart-practice";navTo("train");};
+        if(state.previewMultipart!==undefined)open();
+        else{const candidate=structuredClone(state);candidate.previewMultipart=multipartEngine.newMultipart();await commitProgress(candidate,open,"multipart");}
+      } else if (appInfo.channel === "preview" && cat === "test-distribution-derivative") {
         const open = () => { screenMode = "adaptive-lesson"; navTo("train"); };
         if (state.previewAdaptive) open();
         else {
@@ -2384,8 +2406,15 @@ if (desktop) {
     setBusy();
     await nativeOperation;
     await inFlightSave;
+    let draftSaved=true;
+    if(!pendingSave&&!writing&&appInfo.channel==="preview") {
+      try {
+        const draft=multipartPractice.pendingDraft();
+        if(draft){const candidate=structuredClone(state);candidate.previewMultipart=draft;await progressStore.save(candidate);state=candidate;}
+      }catch(error){draftSaved=false;toast("Could not save your exercise draft. "+error.message);}
+    }
     await progressStore.flush();
-    const ready = !pendingSave && !writing;
+    const ready = draftSaved && !pendingSave && !writing;
     if (!ready) {
       preparingClose = false;
       setBusy();
