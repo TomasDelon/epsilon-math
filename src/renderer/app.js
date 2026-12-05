@@ -2,6 +2,7 @@ import { createProgressStore } from "./progress-store.js";
 import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
 import { createFigurePreview } from "./figure-preview.js";
 import { createAdaptiveLesson } from "./adaptive-lesson.js";
+import { newLesson } from "./adaptive-lesson-model.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
 import { CATEGORIES, BANK } from "./content.js";
@@ -1149,14 +1150,20 @@ function renderOverview() {
   let o = overall(),
     l = levelInfo(),
     available = o.due + o.new;
-  root.innerHTML = `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}</div>${warning()}`;
-  if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", adaptiveLessonLink() + figurePreviewLink());
+  root.innerHTML = `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories${appInfo.channel === "preview" ? " · 4 test skills" : ""}</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}${testSkillCards()}</div>${warning()}`;
 }
-function adaptiveLessonLink() {
-  return `<section class="panel figure-preview-link"><div><h2>Adaptive lesson</h2><p>From signs to derivatives · ${state.previewAdaptive ? "Resume" : "New lesson"}</p></div>${btn("Open lesson", "adaptive-lesson", "secondary")}</section>`;
-}
-function figurePreviewLink() {
-  return `<section class="panel figure-preview-link"><div><h2>Mathematical figures</h2><p>3 exercises to try</p></div>${btn("Open preview", "figure-preview", "secondary")}</section>`;
+const TEST_FIGURE_SKILLS = Object.freeze({"test-quadratics":"parabola","test-sequences":"sequence","test-tangents":"tangent"});
+function testSkillCards() {
+  if (appInfo.channel !== "preview") return "";
+  const lesson = state.previewAdaptive;
+  const status = !lesson ? "New" : lesson.phase === "done" ? "Review complete" : lesson.phase === "waiting" ? (Date.now() >= lesson.dueAt ? "Review due" : "Review later") : "Resume";
+  const skills = [
+    ["test-distribution-derivative","Distribution & derivatives","f′",status],
+    ["test-quadratics","Quadratics","x²","1 exercise"],
+    ["test-sequences","Geometric sequences","uₙ","1 exercise"],
+    ["test-tangents","Tangents","y′","1 exercise"],
+  ];
+  return skills.map(([id,name,icon,detail]) => `<button class="category-card" data-action="category" data-cat="${id}" aria-label="Train ${e(name)}, test skill"><div class="cat-top"><span class="cat-icon" aria-hidden="true">${e(icon)}</span><span class="cat-title">${e(name)}</span></div><div class="cat-foot"><span>Test skill</span><span>${e(detail)}</span></div></button>`).join("");
 }
 function shuffle(a) {
   a = [...a];
@@ -1389,7 +1396,7 @@ function renderSetup() {
   let o = overall();
   root.innerHTML =
     pageTitle("Practice") +
-    `<div class="train-wrap"><section class="panel" style="display:grid;gap:15px"><div><label class="field-label" for="session-size">Session length</label><select id="session-size" class="select"><option value="6" ${state.settings.size === 6 ? "selected" : ""}>6 exercises</option><option value="12" ${state.settings.size === 12 ? "selected" : ""}>12 exercises</option><option value="20" ${state.settings.size === 20 ? "selected" : ""}>20 exercises</option></select></div><div class="divider"></div><div class="summary-line"><div><h3>Recommended</h3><small>${o.due} due · ${o.new} new</small></div>${btn("Start", "recommended", "primary", o.due + o.new ? "" : "disabled")}</div><div class="summary-line"><div><h3>Relearn mistakes</h3><small>${o.mistakes} to relearn</small></div>${btn("Start", "mistakes", "secondary", o.mistakes ? "" : "disabled")}</div><div class="summary-line"><div><h3>Mixed practice</h3><small>All exercises</small></div>${btn("Start", "all", "secondary")}</div><div class="summary-line" style="border:0"><div><h3>Early review</h3><small>No XP or mastery</small></div>${btn("Start", "early", "secondary", o.seen - o.due ? "" : "disabled")}</div>${session && session.index < session.queue.length ? btn("Resume", "resume", "secondary") : ""}</section><div class="section-head" style="margin-top:23px"><h2>Skills</h2></div><div class="category-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${CATEGORIES.map(categoryHTML).join("")}</div></div>${warning()}`;
+    `<div class="train-wrap"><section class="panel" style="display:grid;gap:15px"><div><label class="field-label" for="session-size">Session length</label><select id="session-size" class="select"><option value="6" ${state.settings.size === 6 ? "selected" : ""}>6 exercises</option><option value="12" ${state.settings.size === 12 ? "selected" : ""}>12 exercises</option><option value="20" ${state.settings.size === 20 ? "selected" : ""}>20 exercises</option></select></div><div class="divider"></div><div class="summary-line"><div><h3>Recommended</h3><small>${o.due} due · ${o.new} new</small></div>${btn("Start", "recommended", "primary", o.due + o.new ? "" : "disabled")}</div><div class="summary-line"><div><h3>Relearn mistakes</h3><small>${o.mistakes} to relearn</small></div>${btn("Start", "mistakes", "secondary", o.mistakes ? "" : "disabled")}</div><div class="summary-line"><div><h3>Mixed practice</h3><small>All exercises</small></div>${btn("Start", "all", "secondary")}</div><div class="summary-line" style="border:0"><div><h3>Early review</h3><small>No XP or mastery</small></div>${btn("Start", "early", "secondary", o.seen - o.due ? "" : "disabled")}</div>${session && session.index < session.queue.length ? btn("Resume", "resume", "secondary") : ""}</section><div class="section-head" style="margin-top:23px"><h2>Skills</h2></div><div class="category-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${CATEGORIES.map(categoryHTML).join("")}${testSkillCards()}</div></div>${warning()}`;
 }
 function currentQ() {
   return session && QMAP[session.queue[session.index]];
@@ -1689,10 +1696,7 @@ function render() {
       else if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
       else if (screenMode === "practice" && session) renderPractice();
       else if (screenMode === "summary" && session) renderSummary();
-      else {
-        renderSetup();
-        if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", adaptiveLessonLink() + figurePreviewLink());
-      }
+      else renderSetup();
       break;
     case "rewards":
       renderRewards();
@@ -1735,18 +1739,6 @@ document.addEventListener("click", async (ev) => {
     return;
   }
   switch (action) {
-    case "adaptive-lesson":
-      if (appInfo.channel === "preview") {
-        screenMode = "adaptive-lesson";
-        navTo("train");
-      }
-      break;
-    case "figure-preview":
-      if (appInfo.channel === "preview") {
-        screenMode = "figure-preview";
-        navTo("train");
-      }
-      break;
     case "overview":
       navTo("overview");
       break;
@@ -1779,9 +1771,21 @@ document.addEventListener("click", async (ev) => {
     case "all":
       start(action);
       break;
-    case "category":
-      start("category", target.dataset.cat);
+    case "category": {
+      const cat = target.dataset.cat;
+      if (appInfo.channel === "preview" && cat === "test-distribution-derivative") {
+        const open = () => { screenMode = "adaptive-lesson"; navTo("train"); };
+        if (state.previewAdaptive) open();
+        else {
+          const candidate = structuredClone(state);
+          candidate.previewAdaptive = newLesson();
+          await commitProgress(candidate, open, "adaptive");
+        }
+      } else if (appInfo.channel === "preview" && Object.hasOwn(TEST_FIGURE_SKILLS, cat)) {
+        if (figurePreview.select(TEST_FIGURE_SKILLS[cat])) { screenMode = "figure-preview"; navTo("train"); }
+      } else if (Object.hasOwn(CMAP, cat)) start("category", cat);
       break;
+    }
     case "hint":
       if (session && !session.answered) {
         hinted = true;
@@ -2190,8 +2194,7 @@ async function activateDesktop(snapshot) {
   document.body.classList.remove("desktop-setup");
   applyTheme();
   const openLanding = () => {
-    if (snapshot.channel === "preview") { screenMode = "figure-preview"; navTo("train"); }
-    else navTo("overview");
+    navTo("overview");
   };
   openLanding();
   loadMathLive();

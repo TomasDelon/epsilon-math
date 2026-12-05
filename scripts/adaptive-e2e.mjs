@@ -17,7 +17,7 @@ async function launch(){
 }
 const snapshot=()=>page.evaluate(()=>window.epsilon.bootstrap());
 const click=a=>page.locator('[data-lesson="'+a+'"]').click();
-async function open(){await page.locator('[data-nav="overview"]').click();await page.locator('[data-action="adaptive-lesson"]').click();}
+async function open(){await page.locator('[data-nav="overview"]').click();await page.locator('[data-action="category"][data-cat="test-distribution-derivative"]').click();}
 async function ready(id,phase='question'){
   await page.locator('[data-lesson-item="'+id+'"]').waitFor();
   if(phase==='question'&&id!=='quot-method')await page.waitForFunction(()=>document.querySelector('#lesson-answer')?.tagName==='MATH-FIELD');
@@ -37,13 +37,29 @@ async function fits(){
 try{
   await launch();
   await page.locator('[data-action="setup-directory"]').click();
-  await page.locator('[data-figure-id="parabola"]').waitFor();
+  await page.locator('.dashboard-grid').waitFor();
+  assert.equal(await page.locator('.category-grid .category-card').count(),16);
+  assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
+  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),4);
   await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
   baseline=(await snapshot()).state;
-  await open();await click('guided');await ready('dist-guided');
+  await open();await ready('dist-guided');
   assert.equal(await page.locator('.lesson-help').isVisible(),true);assert.equal(await page.locator('#lesson-feedback').count(),0);
-  await click('hide');await ready('dist-guided');assert.equal(await page.locator('.lesson-help').count(),0);
+  assert.equal(await page.locator('.lesson-support-controls,[data-lesson="rule"],[data-lesson="example"],[data-lesson="hide"],[data-lesson="guided"],[data-lesson="independent"]').count(),0);
   assert.equal((await unchanged()).maxSupport,2);
+  assert.equal(await page.locator('.lesson-help .lesson-steps').count(),2);
+  assert.equal(await page.locator('.lesson-help .lesson-steps').last().locator('math').count(),1);
+  assert.match(await page.locator('.lesson-help .lesson-steps').last().locator('math annotation').textContent(),/^-\(2x-7\)=-2x\+7$/);
+  for(const theme of ['light','dark']){
+    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+    for(const width of [1180,800,640,360]){
+      await page.setViewportSize({width,height:840});
+      assert.ok(await page.locator('.lesson-help').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+    await page.screenshot({path:join(results,'adaptive-help-'+theme+'-'+kind+'.png'),fullPage:true});
+  }
+  await page.setViewportSize({width:1180,height:840});
   await page.locator('#lesson-check').click();assert.equal(await page.locator('#lesson-feedback').count(),0);
   await setAnswer('\\frac{2}{}');await page.locator('#lesson-check').click();assert.equal(await page.locator('#lesson-feedback').count(),0);
   await setAnswer('');await page.locator('#lesson-keyboard').click();
@@ -53,10 +69,17 @@ try{
   await page.evaluate(()=>window.mathVirtualKeyboard.hide());
   await check('dist-guided','-3x-4');assert.match(await page.locator('#lesson-feedback h3').textContent(),/with help/);
   assert.equal((await unchanged()).observations[0].maxSupport,2);
-  checks.push('Real MathLive keyboard; incomplete input reveals nothing; hidden help stays assisted.');
-  await next('dist-rule');assert.equal((await unchanged()).visible,1);
+  checks.push('Normal Skills grid with no debug panels or help-selection controls; compact one-line worked example; real MathLive keyboard; incomplete input reveals nothing.');
+  await next('dist-rule');assert.equal((await unchanged()).visible,1);assert.equal(await page.locator('.lesson-help .lesson-example-title').count(),0);
   await check('dist-rule','-5x+2');await next('dist-independent');assert.equal(await page.locator('.lesson-help').count(),0);
-  await check('dist-independent','-7x-6');assert.match(await page.locator('#lesson-feedback h3').textContent(),/independently/);
+  await check('dist-independent','7x-6');await next('probe-sign');await check('probe-sign','8');await next('repair-dist');assert.equal(await page.locator('.lesson-help').count(),0);
+  await check('repair-dist','6x-8');await next('dist-extra-1');assert.equal((await unchanged()).visible,1);assert.equal(await page.locator('.lesson-help .lesson-example-title').count(),0);
+  await check('dist-extra-1','4x-11');await next('dist-extra-2');assert.equal((await unchanged()).visible,1);
+  await check('dist-extra-2','9x-2');await next('dist-extra-3');assert.equal((await unchanged()).visible,2);assert.equal(await page.locator('.lesson-help .lesson-example-title').count(),1);
+  await check('dist-extra-3','-5x+12');await next('dist-extra-4');assert.equal((await unchanged()).visible,1);
+  await check('dist-extra-4','-7x+13');await next('dist-extra-5');assert.equal(await page.locator('.lesson-help').count(),0);
+  await check('dist-extra-5','-11x-4');assert.match(await page.locator('#lesson-feedback h3').textContent(),/independently/);
+  checks.push('Actual question flow fades 2→1→0, restores 0→1→2 after repeated errors in that skill, then fades 2→1→0 on fresh variants.');
   await next('dist-recall');await click('reveal');await ready('dist-recall','feedback');
   assert.equal((await unchanged()).observations.at(-1).grading,'reveal');
   await next('quot-method');await page.locator('input[value="quotient"]').check();await page.locator('#lesson-check').click();await ready('quot-method','feedback');
@@ -64,7 +87,7 @@ try{
   await page.waitForFunction(async()=>(await window.epsilon.bootstrap()).state.previewAdaptive.phase==='feedback');
   assert.equal((await unchanged()).observations.at(-1).grading,'manual');
   checks.push('Rule-only to fresh independent practice, recall, method choice and explicit self-check.');
-  await next('quot-guided');await check('quot-guided','-14/(x-4)^2');await next('quot-independent');
+  await next('quot-guided');assert.equal((await unchanged()).visible,2);await check('quot-guided','-14/(x-4)^2');await next('quot-rule');assert.equal((await unchanged()).visible,1);await check('quot-rule','-23/(x-5)^2');await next('quot-independent');assert.equal(await page.locator('.lesson-help').count(),0);
   await setAnswer('-13(x-1)/((x-2)^2*(x-1))');await page.locator('#lesson-check').click();
   assert.match(await page.locator('#lesson-notice').textContent(),/domain restrictions/);
   assert.equal(await page.locator('#lesson-feedback').count(),0);
@@ -77,7 +100,7 @@ try{
   await page.setViewportSize({width:1180,height:840});
   await application.close();application=null;await launch();await open();await ready('quot-independent','feedback');
   assert.equal((await unchanged()).observations.at(-1).outcome,'wrong');
-  await next('probe-dist');await check('probe-dist','-4x-9');await next('probe-sign');await check('probe-sign','8');await next('repair-dist');await check('repair-dist','-6x-8');await next('quot-return');await check('quot-return','-19/(x-3)^2');
+  await next('probe-dist');assert.equal(await page.locator('.lesson-help').count(),0);await check('probe-dist','-4x-9');await next('dist-repair-b');assert.equal((await unchanged()).visible,1);await check('dist-repair-b','-8x+3');await next('quot-return');assert.equal(await page.locator('.lesson-help').count(),0);await check('quot-return','-19/(x-3)^2');
   await click('continue');await page.getByRole('heading',{name:'Practice complete for now'}).waitFor();
   let s=await unchanged();assert.equal(s.phase,'waiting');assert.equal(await page.locator('[data-lesson="delayed"]').isDisabled(),true);
   checks.push('Domain holes rejected without a wrong grade; detailed correction fits four widths and two themes; restart resumes exact feedback; bounded prerequisite probes and fresh parent exercise.');

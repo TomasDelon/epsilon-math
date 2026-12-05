@@ -81,15 +81,23 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
   function capture() {
     if (field()) attempts[index].draft = value();
     disposeListeners();
+    disposeListeners = () => {};
+    root = null;
   }
-
+  function select(id) {
+    const selected = FIGURE_EXERCISES.findIndex(q => q.id === id);
+    if (selected < 0) return false;
+    capture();
+    index = selected;
+    return true;
+  }
   function render(container) {
     capture();
     root = container;
     const q = current();
     const attempt = attempts[index];
     root.innerHTML = `<div class="train-wrap figure-review" data-figure-id="${q.id}">
-      <div class="practice-head"><span class="eyebrow">Figure preview</span><span class="session-counter">${index + 1} / ${FIGURE_EXERCISES.length}</span><button type="button" class="btn ghost" data-figure="exit">Algebra practice</button></div>
+      <div class="practice-head"><span class="eyebrow">Practice</span><span class="session-counter">${index + 1} / ${FIGURE_EXERCISES.length}</span><button type="button" class="btn ghost" data-figure="exit">Finish</button></div>
       <section class="panel question">
         <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Preview · Unscored</span></div>
         <div class="given figure-given">${tex(q.given)}</div>
@@ -262,5 +270,5 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     root.querySelector('[data-figure="next"]:not(:disabled)')?.focus({ preventScroll: true });
   }
 
-  return { render, capture };
+  return { render, capture, select };
 }

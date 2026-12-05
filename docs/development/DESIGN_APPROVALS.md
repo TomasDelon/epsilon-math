@@ -6,7 +6,8 @@
 | Mathematical figure preview.1 (`0.2.0-preview.1`, `7ef9366`) | Changes requested | Question graphs and grid disclose answers before calculation; design not approved |
 | Mathematical figure preview.2 (`0.2.0-preview.2`, `294f86d`) | Changes requested | Graph disclosure corrected; solution shows a vertical scrollbar and crowded mathematical lines |
 | Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Visually approved by owner (2026-12-05); verified | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
-| Adaptive lesson (stage 2; preview.4, `35139aa`) | Implemented; verified and opened on Linux; CI and visual approval pending | From signs to derivatives; independently authored finite variants, sticky assistance, recall/method observations, bounded repair, delayed review; unscored. See [ADAPTIVE_LESSON.md](ADAPTIVE_LESSON.md) |
+| Adaptive lesson (stage 2; preview.4, `35139aa`) | Linux/Mac CI passed; changes requested by owner | From signs to derivatives; independently authored finite variants, sticky assistance, recall/method observations, bounded repair, delayed review; unscored. See [ADAPTIVE_LESSON.md](ADAPTIVE_LESSON.md) |
+| Adaptive lesson (stage 2; preview.5) | Correction candidate; visual approval pending | Compact short equations; automatically adjusted support per skill without toggles; test skills inside normal Skills grid, no special feature panels. |
 | Course selection and exam mode | Not yet implemented or approved | Follow the iterative roadmap after the adaptive lesson review |
 | Multi-part exercises (stage 3A) | Requirement accepted; implementation and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
 
@@ -17,3 +18,5 @@ The requested teaching constraint applies to calculation exercises: a graph must
 The requested presentation correction is readable spacing between mathematical steps without an internal vertical scrollbar. Passing automated layout checks will support, but not replace, review of the actual candidate.
 
 2026-12-05: owner explicitly stated “Apruebo visualmente preview.3. Registra la aprobación y comienza la etapa 2.” Approval applies to the actual verified figure candidate `4b03a3607bdcc72af80492e103f227a006aeb450`, including calculation-first disclosure, spacing and natural solution height. It authorizes stage 2, not its future design or stable publication.
+
+2026-12-05: owner reviewed preview.4. The interior capabilities and general behavior were accepted as a basis, not as full design approval. Requested: short equalities on a single line, automatic per-skill support that fades and returns according to difficulties, no manual help-level buttons, and no separate feature cards at the top of Home or Train. Test skills in the normal grid are permitted. Preview.5 must be reviewed in the actual app.

@@ -48,7 +48,7 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 
 ## Next checkpoint
 
-Verify and present preview.4 stage 2 in the actual app for visual review. Do not advance to stage 3 or 3A until the lesson design is reviewed. Keep stable unchanged.
+Verify and present corrected preview.5 stage 2 in the actual app for visual review. Do not advance to stage 3 or 3A until the lesson design is reviewed. Keep stable unchanged.
 
 ## Stage 2 local review delivery (2026-12-05)
 
@@ -56,5 +56,9 @@ Verify and present preview.4 stage 2 in the actual app for visual review. Do not
 - Linux x64 AppImage: 127189742 bytes; SHA-256 881c0781633f1d93e87fbcb86ac25e17d4cc11a0f76a11a2d2c1a491db4c4f10.
 - Typecheck and 53 unit tests passed (48 baseline + 5 new). Stable development E2E passed all 107 authored MathLive round trips; figure and adaptive development E2E passed. Exact packaged Linux AppImage passed both figure and adaptive E2E, with zero renderer errors and zero remote practice requests. The adaptive test uses isolated fixtures and simulated elapsed time for delayed eligibility. The initial keyboard timing/focus failure was corrected and the new development and packaged checks passed. Correction screenshot at 360 px inspected. Test evidence is in test-results/e2e.json, preview-e2e-{development,packaged}.json, adaptive-e2e-{development,packaged}.json and the packaged record in release-preview/preview-record-linux-x64.json.
 - Installed a separate review copy at ~/Applications/epsilon-math-preview.4-review/epsilon-math-preview.4.AppImage; launcher is ε-math Preview.4 (Adaptive lesson review). Actual process and renderer confirmed running in ~/.config/epsilon-math-preview-reviews/0.2.0-preview.4/preview. Existing approved preview.3 binary digest remains 81d811cd56d536c479caa856760dd696e29704924f3c94ac488f660a532538d1. Stable checkout main remains d765fbd. No existing study profile was opened by the review copy.
-- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47563447196 (Linux and macOS in progress at local delivery; no Mac pass claimed). No new GitHub release or stable promotion.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47563447196 (Linux and macOS subsequently confirmed successful for source 35139aa). No new GitHub release or stable promotion.
 - Review instructions: open the separate review app, complete its own first-run Open preview if needed, select Home > Adaptive lesson > Open lesson. Try guided and independent interactions, input, feedback, and support. This is the actual installed Linux app, not an image or visual approval. Stage 2 visual review is pending. Stage 3 and 3A remain planned.
+
+## Stage 2 review feedback and preview.5 implementation (2026-12-05)
+
+Owner requested the three changes recorded in DESIGN_APPROVALS.md. Preview.4 CI passed on Linux/macOS, but its design was not approved. Preview.5 implements automatic per-skill rule/example support (2→1→0, escalating after repeated difficulties), compact short equalities and normal Skills-grid navigation. New adaptive test items are independently authored and unscored. Existing 107-item bank, progress and figures remain intact. Initial local checks passed 55 unit tests, typecheck, adaptive Electron development E2E and figure Electron development E2E; packaged verification and owner review are separate gates. See ADAPTIVE_LESSON.md for policy and limits.

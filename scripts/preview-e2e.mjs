@@ -46,6 +46,7 @@ async function launch() {
   await application.evaluate(({ session }) => session.defaultSession.enableNetworkEmulation({ offline: true }));
 }
 async function snapshot() { return page.evaluate(() => window.epsilon.bootstrap()); }
+async function openSkill(id) { await page.locator('[data-nav="overview"]').click(); await page.locator('[data-action="category"][data-cat="'+id+'"]').click(); }
 async function ready(id) {
   await page.locator(`[data-figure-id="${id}"]`).waitFor();
   await page.waitForFunction(() => document.querySelector('#figure-answer')?.tagName === 'MATH-FIELD');
@@ -121,7 +122,13 @@ try {
   await application.evaluate(({ dialog }) => { dialog.showOpenDialog = async () => { throw new Error('Preview opened a folder picker'); }; });
   assert.equal(await page.evaluate(() => window.epsilon.chooseDataDirectory()), fresh.suggestedDirectory);
   await page.locator('[data-action="setup-directory"]').click();
-  await ready('parabola');
+  await page.locator('.dashboard-grid').waitFor();
+  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
+  assert.equal(await page.locator('.category-grid .category-card').count(),16);
+  assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
+  await openSkill('test-sequences');await ready('sequence');await questionHasNoGraph('sequence');
+  await openSkill('test-tangents');await ready('tangent');await questionHasNoGraph('tangent');
+  await openSkill('test-quadratics');await ready('parabola');
   await questionHasNoGraph('parabola');
   await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
   const initial = (await snapshot()).state;
@@ -241,7 +248,8 @@ try {
 
   await application.close(); application = undefined;
   await launch();
-  await ready('parabola');
+  await page.locator('.dashboard-grid').waitFor();
+  await openSkill('test-quadratics');await ready('parabola');
   await questionHasNoGraph('parabola');
   assert.deepEqual((await snapshot()).state, initial);
   await setAnswer('-1');
@@ -260,6 +268,8 @@ try {
   await correctionReady('sequence');
   assert.deepEqual((await snapshot()).state, initial);
   await page.locator('[data-figure="exit"]').click();
+  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),4);
+  assert.equal(await page.locator('.figure-preview-link').count(),0);
   await page.locator('[data-action="category"][data-cat="negative"]').click();
   await page.waitForFunction(() => document.querySelector('#answer')?.tagName === 'MATH-FIELD');
   checks.push('Restart preserves SQLite state; wrong and revealed answers stay unscored; existing algebra practice remains accessible.');

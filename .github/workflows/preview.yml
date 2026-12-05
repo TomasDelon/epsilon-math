@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 40
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      EPSILON_PREVIEW_VERSION: '0.2.0-preview.4'
+      EPSILON_PREVIEW_VERSION: '0.2.0-preview.5'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0

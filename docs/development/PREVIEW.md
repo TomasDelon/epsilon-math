@@ -25,7 +25,7 @@ produce a DMG and ZIP; Linux builds produce an x64 AppImage. The package script
 uses the immutable preview build channel and checks `dist/build-info.json`
 before packaging. It never rewrites the stable `package.json`.
 
-The approved figure candidate is `0.2.0-preview.3`. The initial stage 2 review candidate is `0.2.0-preview.4`; select its exact version with `EPSILON_PREVIEW_VERSION=0.2.0-preview.4` when packaging. To identify a later
+The approved figure candidate is `0.2.0-preview.3`. The corrected stage 2 review candidate is `0.2.0-preview.5`; select its exact version with `EPSILON_PREVIEW_VERSION=0.2.0-preview.5` when packaging. To identify a later
 candidate, use a new `major.minor.patch-preview.N` version.
 Keep the workflow version in sync. Each platform writes a
 `release-preview/preview-record-*.json` with source commit, dirty-source flag,
@@ -50,7 +50,7 @@ The exact packaged Linux build was installed and opened for review. Owner visual
 
 ## Local stage 2 review
 
-The verified Linux preview.4 is available as a separate review copy, with its own profile, preserving the approved preview.3 installation. Select Home > Adaptive lesson > Open lesson after first-run setup. See STATUS.md for exact candidate and evidence. Mac CI is a separate gate; no public preview.4 release has been created.
+Preview.4 is a historical separate review copy; its Linux and Mac CI passed but the owner requested design corrections. Preview.5 is the next review candidate. After first-run setup, select Home > Skills > Distribution & derivatives (Test skill). The figure fixtures are under Quadratics, Geometric sequences and Tangents. See STATUS.md for exact candidate and evidence. Neither stable publication nor new visual approval is implied.
 
 ## Install on Linux
 

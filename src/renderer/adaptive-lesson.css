@@ -1,10 +1,11 @@
 .lesson-intro{display:grid;gap:16px;text-align:left}
 .lesson-intro p{line-height:1.55}
 .lesson-start-actions{display:flex;flex-wrap:wrap;gap:10px}
-.lesson-support-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0}
-.lesson-help{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 18px;text-align:left;background:var(--surface2)}
+.lesson-help{border:1px solid var(--line);border-radius:12px;padding:14px;margin:18px 0;text-align:left;background:var(--surface2)}
 .lesson-help h3{margin:0 0 8px;font-size:15px}
 .lesson-help p{margin:8px 0;font-size:14px;line-height:1.5}
+.lesson-help .lesson-example-title{margin:18px 0 0}
+.lesson-help .lesson-steps{margin-top:10px}
 .lesson-help .lesson-steps{font-size:clamp(14px,3.8vw,17px)}
 .lesson-given{font-size:clamp(16px,4vw,22px);margin:18px 0;min-width:0}
 .lesson-answer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:18px}
@@ -21,4 +22,4 @@
 .lesson-steps{font-size:clamp(14px,3.8vw,17px)}
 .adaptive-lesson .feedback p{line-height:1.5;margin:8px 0}
 .adaptive-lesson .feedback .btn{margin-top:12px}
-@media(max-width:450px){.adaptive-lesson .practice-head{flex-wrap:wrap;gap:8px}.lesson-start-actions .btn{width:100%}.lesson-answer-row{gap:6px}.lesson-support-controls{gap:5px}}
+@media(max-width:450px){.adaptive-lesson .practice-head{flex-wrap:wrap;gap:8px}.lesson-start-actions .btn{width:100%}.lesson-answer-row{gap:6px}}

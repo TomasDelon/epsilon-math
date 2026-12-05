@@ -1,5 +1,5 @@
 import { math } from './math.js';
-import { LESSON_ITEMS, validLesson, newLesson, setLessonSupport, submitLesson, revealLesson, openSelfCheck, finishSelfCheck, advanceLesson, startDelayed, independentEvidence } from './adaptive-lesson-model.js';
+import { LESSON_ITEMS, validLesson, newLesson, submitLesson, revealLesson, openSelfCheck, finishSelfCheck, advanceLesson, startDelayed, independentEvidence } from './adaptive-lesson-model.js';
 const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tex = (v,displayMode=false) => window.katex.renderToString(v,{displayMode,throwOnError:true,trust:false,output:'mathml'});
 const btn = (a,t,style='secondary',disabled=false) => '<button type="button" class="btn '+style+'" data-lesson="'+a+'"'+(disabled?' disabled':'')+'>'+t+'</button>';
@@ -37,13 +37,13 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
     capture();root=container;
     const s=getState();renderedState=s;
     let active=true,focusFrame=0,timer=null;
-    const title='<div class="practice-head"><span class="eyebrow">Adaptive lesson</span><span class="review-tag">Preview · Unscored</span>'+btn('exit','Algebra practice','ghost')+'</div>';
+    const title='<div class="practice-head"><span class="eyebrow">Practice</span><span class="review-tag">Preview · Unscored</span>'+btn('exit','Finish','ghost')+'</div>';
     const wrap=html=>'<div class="train-wrap adaptive-lesson">'+title+html+'</div>';
     const notice=message=>{const el=root?.querySelector('#lesson-notice');if(el){el.textContent=message;el.hidden=!message;}};
     const persist=(next,sound)=>{if(active)save(next,()=>{if(sound)playSound(sound);});};
     if(!s){
       draftCache.clear();
-      root.innerHTML=wrap('<section class="panel question lesson-intro"><h1>From signs to derivatives</h1><p>Practise negative distribution, then use it to differentiate a quotient. Try a short example first, or start without help.</p><div class="lesson-start-actions">'+btn('guided','Start with an example','primary')+btn('independent','Start independently')+'</div><p class="muted">Answers are recorded separately from algebra wins and rewards. A later check uses new exercises.</p></section>');
+      root.innerHTML=wrap('<section class="panel question lesson-intro"><h1>From signs to derivatives</h1><p>Practise negative distribution, then use it to differentiate a quotient.</p><div class="lesson-start-actions">'+btn('start','Start practice','primary')+'</div><p class="muted">Answers are recorded separately from algebra wins and rewards. A later check uses new exercises.</p></section>');
     }else if(!validLesson(s)){
       root.innerHTML=wrap('<section class="panel"><h2>Lesson record unavailable</h2><p>This record is not compatible with this preview. Your original algebra progress has not changed.</p></section>');
     }else if(s.phase==='waiting'||s.phase==='done'){
@@ -58,8 +58,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       const cached=draftCache.get(q.id);
       const draft=answering&&cached?.state===s?cached.value:s.draft;
       const o=s.phase==='feedback'?s.observations.at(-1):null;
-      const support=answering&&q.rule?'<div class="lesson-support-controls" aria-label="Optional help">'+btn('rule','Rule',s.visible===1?'primary':'secondary')+btn('example','Example',s.visible===2?'primary':'secondary')+btn('hide','Hide help','ghost',s.visible===0)+'</div>':'';
-      const shown=answering&&q.rule&&s.visible?'<aside class="lesson-help"><h3>'+(s.visible===2?'Worked example':'Rule')+'</h3><p>'+esc(q.rule.text)+'</p>'+steps([q.rule.math])+(s.visible===2?'<p>Different example:</p>'+steps(q.rule.example):'')+'</aside>':'';
+      const shown=answering&&q.rule&&s.visible?'<aside class="lesson-help" aria-label="Learning support"><h3>Rule</h3><p>'+esc(q.rule.text)+'</p>'+steps([q.rule.math])+(s.visible===2?'<h3 class="lesson-example-title">Example</h3>'+steps(q.rule.example):'')+'</aside>':'';
       let input;
       if(answering&&q.options){
         input='<fieldset class="lesson-choices"><legend class="visually-hidden">Choose one rule</legend>'+q.options.map(([key,label])=>'<label><input type="radio" name="lesson-choice" value="'+key+'"'+(draft===key?' checked':'')+'><span>'+label+'</span></label>').join('')+'</fieldset><button type="submit" class="btn primary" id="lesson-check">Check</button>';
@@ -71,7 +70,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       }
       const feedback=!answering?'<section class="feedback '+(o&&independentEvidence(o)?'correct':o?.outcome==='wrong'?'wrong':'assisted')+'" id="lesson-feedback" aria-live="polite"><h3>'+(o?feedbackLabel(o):'Compare your answer')+'</h3><p>'+esc(q.explanation)+'</p>'+steps(q.steps)+(s.phase==='selfcheck'?'<p>Does your answer match the result, reasoning required, and domain?</p><div class="lesson-start-actions">'+btn('self-correct','My answer matches','primary')+btn('self-practice','I need more practice')+'</div>':'<p class="muted">'+(q.activity==='diagnostic'?'This probe is evidence about one prerequisite, not a diagnosis of every error.':o?.maxSupport?'Help was viewed or the solution was supplied. This is not independent evidence.':'This is one observation, not a mastery claim.')+'</p>'+btn('continue','Continue','primary'))+'</section>':'';
       const tools=answering?'<div class="lesson-extra">'+btn('reveal','Show solution','ghost')+(!q.options?btn('selfcheck','Self-check','ghost'):'')+'</div>':'';
-      root.innerHTML=wrap('<section class="panel question" data-lesson-item="'+q.id+'"><div class="question-head"><span class="category-pill">'+esc(q.title)+'</span><span class="review-tag">'+(q.delayed?'Fresh delayed check':q.activity==='diagnostic'?'Prerequisite probe':q.activity==='recall'?'Recall':q.activity==='method'?'Method choice':'Practice')+'</span></div><div class="lesson-given given">'+tex(q.given,true)+'</div><p id="lesson-prompt" class="figure-instruction">'+esc(q.prompt)+'</p>'+support+shown+'<form id="lesson-form" autocomplete="off">'+input+'</form>'+tools+'<p id="lesson-notice" class="form-feedback" role="status" hidden></p>'+feedback+'</section>');
+      root.innerHTML=wrap('<section class="panel question" data-lesson-item="'+q.id+'"><div class="question-head"><span class="category-pill">'+esc(q.title)+'</span><span class="review-tag">'+(q.delayed?'Fresh delayed check':q.activity==='diagnostic'?'Prerequisite probe':q.activity==='recall'?'Recall':q.activity==='method'?'Method choice':'Practice')+'</span></div><div class="lesson-given given">'+tex(q.given,true)+'</div><p id="lesson-prompt" class="figure-instruction">'+esc(q.prompt)+'</p>'+shown+'<form id="lesson-form" autocomplete="off">'+input+'</form>'+tools+'<p id="lesson-notice" class="form-feedback" role="status" hidden></p>'+feedback+'</section>');
       if(answering&&!q.options){
         const fallback=root.querySelector('#lesson-answer');fallback.value=draft;fallback.focus({preventScroll:true});
         customElements.whenDefined('math-field').then(()=>{
@@ -107,15 +106,14 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       if(!action||!active)return;
       try{
         if(action==='exit'){capture();onExit();return;}
-        if(action==='guided'||action==='independent'){if(!s)persist(newLesson(action));return;}
+        if(action==='start'){if(!s)persist(newLesson());return;}
         if(!validLesson(s))return;
         if(action==='keyboard'){
           const current=configureKeyboard();
           if(current!==keyboard){keyboard?.removeEventListener('geometrychange',geometry);keyboard=current;keyboard?.addEventListener('geometrychange',geometry);}
           if(keyboard?.visible)keyboard.hide();
           else{const field=root.querySelector('#lesson-answer');field?.focus({preventScroll:true});const start=performance.now();cancelAnimationFrame(focusFrame);const show=()=>{if(!active||!field?.isConnected)return;if(document.activeElement===field)keyboard?.show();else if(performance.now()-start<1000)focusFrame=requestAnimationFrame(show);};show();}
-        }else if(['rule','example','hide'].includes(action))persist(setLessonSupport(s,{rule:1,example:2,hide:0}[action],raw()));
-        else if(action==='reveal')persist(revealLesson(s,raw()),'assisted');
+        }else if(action==='reveal')persist(revealLesson(s,raw()),'assisted');
         else if(action==='selfcheck')persist(openSelfCheck(s,raw()));
         else if(action==='self-correct'||action==='self-practice')persist(finishSelfCheck(s,action==='self-correct'),'assisted');
         else if(action==='continue')persist(advanceLesson(s));
