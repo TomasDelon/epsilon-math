@@ -5,15 +5,15 @@ import { parse, value, grade, checkAnswer } from './math.js';
 const RULE_DIST = { text: 'Multiplying a sum by -1 changes every term’s sign. Keep the whole expression grouped until you distribute.', math: '-(a+b)=-a-b', example: ['-(2x-7)=-2x+7'] };
 const RULE_QUOT = { text: 'For differentiable numerator u and denominator v, use the quotient rule where v is nonzero. Subtract the entire product uv′.', math: '\\left(\\frac{u}{v}\\right)^{\\prime}=\\frac{u^{\\prime}v-uv^{\\prime}}{v^2}', example: ['g(x)=\\frac{2x+1}{x-4}', "g'(x)=\\frac{2(x-4)-(2x+1)}{(x-4)^2}", '=\\frac{-9}{(x-4)^2}'] };
 const RULE_SIGN = { text: 'A negative times a negative is positive.', math: '(-a)(-b)=ab', example: ['(-1)(-5)=5'] };
-function signPractice(id, n) {
+export function signPractice(id, n) {
   return { id, skill: 'F.sign', activity: 'solve', title: 'Signs & opposites', prompt: 'Evaluate.', given: '(-1)('+n+')', answer: String(-n), cat:'sign', rule:RULE_SIGN, explanation:RULE_SIGN.text, steps:['(-1)('+n+')='+(-n)] };
 }
-function dist(id, a, b, opts = {}) {
+export function dist(id, a, b, opts = {}) {
   const expr = a + 'x' + (b < 0 ? '-' : '+') + Math.abs(b);
   const expanded = -a + 'x' + (b > 0 ? '-' : '+') + Math.abs(b);
   return { id, skill: 'F.dist', activity: 'solve', title: 'Negative distribution', prompt: 'Expand and simplify.', given: '-(' + expr + ')', answer: expanded, cat: 'negative', rule: RULE_DIST, explanation: 'Distribute -1 to each term, then simplify the signs.', steps: ['-(' + expr + ')=' + expanded], ...opts };
 }
-function quot(id, a, b, c, opts = {}) {
+export function quot(id, a, b, c, opts = {}) {
   const numerator = -(a * c + b);
   const den = '(x-' + c + ')';
   const frac = (n, d) => '\\frac{' + n + '}{' + d + '}';
@@ -118,7 +118,9 @@ function safeDomain(n, factor) {
   return true;
 }
 export function gradeLesson(id, raw) {
-  const q = LESSON_ITEMS[id];
+  return gradePracticeItem(LESSON_ITEMS[id], raw);
+}
+export function gradePracticeItem(q, raw) {
   if (!q) throw Error('Unknown lesson item.');
   if (typeof raw !== 'string' || !raw.trim()) return { valid: false, error: 'Enter an answer before checking.' };
   if(raw.length>1000)return {valid:false,error:'Shorten the answer before checking.'};
@@ -135,8 +137,8 @@ function active(s) { return LESSON_ITEMS[s.queue[s.index]]; }
 // do not reduce execution support. Two practice difficulties restore one level;
 // a failed/unfinished prerequisite probe requests targeted help immediately.
 // These are deliberately small, reviewable heuristics, not mastery estimates.
-export function assistanceFor(skill, observations) {
-  let level=2, difficulties=0;
+export function assistanceFor(skill, observations, initialLevel=2) {
+  let level=initialLevel, difficulties=0;
   for(const o of observations){
     if(o.skill!==skill||o.delayed)continue;
     const needsHelp=['wrong','self-practice','revealed'].includes(o.outcome);

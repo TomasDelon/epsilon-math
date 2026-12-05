@@ -48,7 +48,7 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 
 ## Next checkpoint
 
-Preview.5 approved; continue stage 3 (minimal course selection, diagnostic and recall queue). Stage 3A still needs a separate stage 3 review. Keep stable unchanged.
+Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Prepare and review preview.6 before stage 3A. Keep stable unchanged.
 
 ## Stage 2 local review delivery (2026-12-05)
 
@@ -75,3 +75,7 @@ Owner requested the three changes recorded in DESIGN_APPROVALS.md. Preview.4 CI 
 ## Stage 2 approval and stage 3 authorization (2026-12-05)
 
 Owner approved preview.5 (`d84d5b5`) in the actual app. Verified live CI 47568651213: success on Ubuntu 24.04 and macOS 15, exact source `d84d5b5356fa5104ef553097c00339a05d666828`. Installed Linux digest matches the record. No physical Mac acceptance or stable publication claimed. Proceed with a bounded course-selection, diagnostic and recall slice; preserve approved adaptive UI and Skills navigation.
+
+## Stage 3 implementation checkpoint
+
+Preview.6 adds a minimal course selection, 44 independently authored items for three skills, independent diagnostic/skip, per-skill automatic support, atomic recall topics, deterministic short-session queue, fresh delayed reviews and persisted course progress using the existing renderer and SQLite store. It preserves preview.5 behavior, the original algebra practice and reward semantics. Initial local typecheck, 62 unit tests, original stable E2E (107 MathLive round trips), figure, adaptive and course development E2E passed. Course evidence is not a readiness percentage. Final packaging/platform verification and owner review remain pending. No stage 3A implementation or bulk import.

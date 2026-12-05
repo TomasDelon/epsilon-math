@@ -17,7 +17,8 @@ async function launch(){
 }
 const snapshot=()=>page.evaluate(()=>window.epsilon.bootstrap());
 const click=a=>page.locator('[data-lesson="'+a+'"]').click();
-async function open(){await page.locator('[data-nav="overview"]').click();await page.locator('[data-action="category"][data-cat="test-distribution-derivative"]').click();}
+async function selectSciencesPo(){const b=page.locator('[data-course="sciences-po"]');if(await b.getAttribute('aria-pressed')!=='true')await b.click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();}
+async function open(){await page.locator('[data-nav="overview"]').click();await selectSciencesPo();await page.locator('[data-action="category"][data-cat="test-distribution-derivative"]').click();}
 async function ready(id,phase='question'){
   await page.locator('[data-lesson-item="'+id+'"]').waitFor();
   if(phase==='question'&&id!=='quot-method')await page.waitForFunction(()=>document.querySelector('#lesson-answer')?.tagName==='MATH-FIELD');
@@ -38,7 +39,10 @@ try{
   await launch();
   await page.locator('[data-action="setup-directory"]').click();
   await page.locator('.dashboard-grid').waitFor();
-  assert.equal(await page.locator('.category-grid .category-card').count(),16);
+  assert.equal(await page.locator('.category-grid .category-card').count(),12);
+  await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
+  await selectSciencesPo();
+  assert.equal(await page.locator('.category-grid .category-card').count(),7);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
   assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),4);
   await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);

@@ -46,7 +46,8 @@ async function launch() {
   await application.evaluate(({ session }) => session.defaultSession.enableNetworkEmulation({ offline: true }));
 }
 async function snapshot() { return page.evaluate(() => window.epsilon.bootstrap()); }
-async function openSkill(id) { await page.locator('[data-nav="overview"]').click(); await page.locator('[data-action="category"][data-cat="'+id+'"]').click(); }
+async function selectSciencesPo(){const b=page.locator('[data-course="sciences-po"]');if(await b.getAttribute('aria-pressed')!=='true')await b.click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();}
+async function openSkill(id) { await page.locator('[data-nav="overview"]').click(); await selectSciencesPo(); await page.locator('[data-action="category"][data-cat="'+id+'"]').click(); }
 async function ready(id) {
   await page.locator(`[data-figure-id="${id}"]`).waitFor();
   await page.waitForFunction(() => document.querySelector('#figure-answer')?.tagName === 'MATH-FIELD');
@@ -124,7 +125,9 @@ try {
   await page.locator('[data-action="setup-directory"]').click();
   await page.locator('.dashboard-grid').waitFor();
   await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
-  assert.equal(await page.locator('.category-grid .category-card').count(),16);
+  assert.equal(await page.locator('.category-grid .category-card').count(),12);
+  await selectSciencesPo();
+  assert.equal(await page.locator('.category-grid .category-card').count(),7);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
   await openSkill('test-sequences');await ready('sequence');await questionHasNoGraph('sequence');
   await openSkill('test-tangents');await ready('tangent');await questionHasNoGraph('tangent');
@@ -270,6 +273,8 @@ try {
   await page.locator('[data-figure="exit"]').click();
   assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),4);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
+  await page.locator('[data-course="algebra"]').click();
+  await page.locator('[data-course="algebra"][aria-pressed="true"]').waitFor();
   await page.locator('[data-action="category"][data-cat="negative"]').click();
   await page.waitForFunction(() => document.querySelector('#answer')?.tagName === 'MATH-FIELD');
   checks.push('Restart preserves SQLite state; wrong and revealed answers stay unscored; existing algebra practice remains accessible.');

@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 40
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      EPSILON_PREVIEW_VERSION: '0.2.0-preview.5'
+      EPSILON_PREVIEW_VERSION: '0.2.0-preview.6'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -56,11 +56,13 @@ jobs:
         run: |
           xvfb-run -a node scripts/preview-e2e.mjs
           xvfb-run -a node scripts/adaptive-e2e.mjs
+          xvfb-run -a node scripts/course-e2e.mjs
       - name: Exercise compiled Mac preview
         if: runner.os == 'macOS'
         run: |
           node scripts/preview-e2e.mjs
           node scripts/adaptive-e2e.mjs
+          node scripts/course-e2e.mjs
       - name: Verify the Mac disk image and installed identity
         if: runner.os == 'macOS'
         shell: bash
@@ -87,6 +89,7 @@ jobs:
         run: |
           node scripts/preview-e2e.mjs
           node scripts/adaptive-e2e.mjs
+          node scripts/course-e2e.mjs
       - name: Exercise packaged Linux preview
         if: runner.os == 'Linux'
         env:
@@ -99,6 +102,7 @@ jobs:
           export EPSILON_TEST_VERSION="$EPSILON_PREVIEW_VERSION"
           xvfb-run -a node scripts/preview-e2e.mjs
           xvfb-run -a node scripts/adaptive-e2e.mjs
+          xvfb-run -a node scripts/course-e2e.mjs
       - name: Confirm stable files were not edited by packaging
         run: git diff --exit-code
       - name: Keep verification evidence
@@ -111,6 +115,7 @@ jobs:
           path: |
             test-results/*.json
             test-results/preview-*.png
+            test-results/course-*.png
       - name: Keep reviewed-channel installers
         uses: actions/upload-artifact@v7.0.2
         with:

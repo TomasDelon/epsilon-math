@@ -3,6 +3,9 @@ import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.j
 import { createFigurePreview } from "./figure-preview.js";
 import { createAdaptiveLesson } from "./adaptive-lesson.js";
 import { newLesson } from "./adaptive-lesson-model.js";
+import { COURSE_ITEMS, SKILL_MAP } from "./course-items.js";
+import * as courseEngine from "./course-model.js";
+import { coursePicker, renderCourseHome, renderCourseSetup } from "./course-view.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
 import { CATEGORIES, BANK } from "./content.js";
@@ -1146,11 +1149,17 @@ function nextPrizeLink() {
     return `<button class="reward-link" data-action="rewards">${gameIcon("trophy")}<span>Prize collection</span>${gameIcon("arrow")}</button>`;
   return `<button class="reward-link next-prize" data-action="rewards"><img src="${PRIZE_ART[prize.art]}" width="42" height="42" alt=""><span><small>Next prize · ${overall().distinct}/${prize.threshold} solved</small><strong>${e(prize.prize)}</strong></span>${gameIcon("arrow")}</button>`;
 }
+function courseRecord() {
+  if (state.previewCourse === undefined) return courseEngine.newCourse();
+  return courseEngine.validCourse(state.previewCourse) ? state.previewCourse : null;
+}
+function sciencesPoSelected() { return appInfo.channel === "preview" && courseRecord()?.selection === "sciences-po"; }
 function renderOverview() {
+  if (sciencesPoSelected()) { root.innerHTML = renderCourseHome(courseRecord(),state.previewAdaptive,testSkillCards()); return; }
   let o = overall(),
     l = levelInfo(),
     available = o.due + o.new;
-  root.innerHTML = `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories${appInfo.channel === "preview" ? " · 4 test skills" : ""}</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}${testSkillCards()}</div>${warning()}`;
+  root.innerHTML = (appInfo.channel === "preview" ? coursePicker(courseRecord()) : "") + `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}</div>${warning()}`;
 }
 const TEST_FIGURE_SKILLS = Object.freeze({"test-quadratics":"parabola","test-sequences":"sequence","test-tangents":"tangent"});
 function testSkillCards() {
@@ -1393,10 +1402,11 @@ function setup() {
   navTo("train");
 }
 function renderSetup() {
+  if (sciencesPoSelected()) { root.innerHTML = renderCourseSetup(courseRecord(),state.previewAdaptive,testSkillCards()); return; }
   let o = overall();
   root.innerHTML =
-    pageTitle("Practice") +
-    `<div class="train-wrap"><section class="panel" style="display:grid;gap:15px"><div><label class="field-label" for="session-size">Session length</label><select id="session-size" class="select"><option value="6" ${state.settings.size === 6 ? "selected" : ""}>6 exercises</option><option value="12" ${state.settings.size === 12 ? "selected" : ""}>12 exercises</option><option value="20" ${state.settings.size === 20 ? "selected" : ""}>20 exercises</option></select></div><div class="divider"></div><div class="summary-line"><div><h3>Recommended</h3><small>${o.due} due · ${o.new} new</small></div>${btn("Start", "recommended", "primary", o.due + o.new ? "" : "disabled")}</div><div class="summary-line"><div><h3>Relearn mistakes</h3><small>${o.mistakes} to relearn</small></div>${btn("Start", "mistakes", "secondary", o.mistakes ? "" : "disabled")}</div><div class="summary-line"><div><h3>Mixed practice</h3><small>All exercises</small></div>${btn("Start", "all", "secondary")}</div><div class="summary-line" style="border:0"><div><h3>Early review</h3><small>No XP or mastery</small></div>${btn("Start", "early", "secondary", o.seen - o.due ? "" : "disabled")}</div>${session && session.index < session.queue.length ? btn("Resume", "resume", "secondary") : ""}</section><div class="section-head" style="margin-top:23px"><h2>Skills</h2></div><div class="category-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${CATEGORIES.map(categoryHTML).join("")}${testSkillCards()}</div></div>${warning()}`;
+    pageTitle("Practice") + (appInfo.channel === "preview" ? coursePicker(courseRecord()) : "") +
+    `<div class="train-wrap"><section class="panel" style="display:grid;gap:15px"><div><label class="field-label" for="session-size">Session length</label><select id="session-size" class="select"><option value="6" ${state.settings.size === 6 ? "selected" : ""}>6 exercises</option><option value="12" ${state.settings.size === 12 ? "selected" : ""}>12 exercises</option><option value="20" ${state.settings.size === 20 ? "selected" : ""}>20 exercises</option></select></div><div class="divider"></div><div class="summary-line"><div><h3>Recommended</h3><small>${o.due} due · ${o.new} new</small></div>${btn("Start", "recommended", "primary", o.due + o.new ? "" : "disabled")}</div><div class="summary-line"><div><h3>Relearn mistakes</h3><small>${o.mistakes} to relearn</small></div>${btn("Start", "mistakes", "secondary", o.mistakes ? "" : "disabled")}</div><div class="summary-line"><div><h3>Mixed practice</h3><small>All exercises</small></div>${btn("Start", "all", "secondary")}</div><div class="summary-line" style="border:0"><div><h3>Early review</h3><small>No XP or mastery</small></div>${btn("Start", "early", "secondary", o.seen - o.due ? "" : "disabled")}</div>${session && session.index < session.queue.length ? btn("Resume", "resume", "secondary") : ""}</section><div class="section-head" style="margin-top:23px"><h2>Skills</h2></div><div class="category-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${CATEGORIES.map(categoryHTML).join("")}</div></div>${warning()}`;
 }
 function currentQ() {
   return session && QMAP[session.queue[session.index]];
@@ -1679,9 +1689,44 @@ const adaptiveLesson = createAdaptiveLesson({
   configureKeyboard: configureNativeKeyboard,
   onExit: setup,
 });
+const coursePractice = createAdaptiveLesson({
+  getState: () => courseRecord()?.session ?? null,
+  save: (lesson, after) => {
+    if (!sciencesPoSelected()) return;
+    const candidate = structuredClone(state);
+    candidate.previewCourse = courseEngine.saveCourseSession(courseRecord(),lesson);
+    return commitProgress(candidate, () => { render(); after?.(); }, "course");
+  },
+  playSound: name => gameSound.play(name), configureKeyboard: configureNativeKeyboard, onExit: setup,
+  model: { LESSON_ITEMS: COURSE_ITEMS, validLesson: courseEngine.validSession,
+    submitLesson: courseEngine.submitCourse, revealLesson: courseEngine.revealCourse,
+    openSelfCheck: courseEngine.openCourseSelfCheck, finishSelfCheck: courseEngine.finishCourseSelfCheck,
+    skipLesson: courseEngine.skipCourse,
+    advanceLesson: lesson => courseEngine.advanceCourse(lesson,courseEngine.archivedObservations(courseRecord(),state.previewAdaptive)),
+  },
+});
+async function openCourseActivity(kind,skill=null) {
+  if (!sciencesPoSelected()) return;
+  const c=courseRecord();
+  const open=()=>{screenMode="course-practice";navTo("train");};
+  if(c.session&&c.session.phase!=="done") {
+    if(kind==="recommended"||c.session.kind===kind&&c.session.skill===skill)open();
+    else{setup();toast("Resume or end your current course session first.");}
+    return;
+  }
+  try {
+    const next=courseEngine.beginCourse(c,kind,skill,state.previewAdaptive);
+    if(!next){toast("No fresh activity available right now.");return;}
+    const candidate=structuredClone(state);candidate.previewCourse=next;
+    await commitProgress(candidate,open,"course");
+  }catch(error){toast(error.message);}
+}
+let courseRefreshTimer=null;
 function render() {
+  clearTimeout(courseRefreshTimer);courseRefreshTimer=null;
   figurePreview.capture();
   adaptiveLesson.capture();
+  coursePractice.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1692,7 +1737,8 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
+      if (sciencesPoSelected() && screenMode === "course-practice") coursePractice.render(root);
+      else if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
       else if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
       else if (screenMode === "practice" && session) renderPractice();
       else if (screenMode === "summary" && session) renderSummary();
@@ -1704,6 +1750,10 @@ function render() {
     case "settings":
       renderSettings();
       break;
+  }
+  if(sciencesPoSelected()&&(view==="overview"||view==="train"&&screenMode==="setup")) {
+    const next=courseEngine.courseSummary(courseRecord(),state.previewAdaptive).nextDue;
+    if(next!==null)courseRefreshTimer=setTimeout(()=>{if(canWrite())render();},Math.min(2147483647,Math.max(500,next-Date.now()+30)));
   }
 }
 async function exportProgress() {
@@ -1771,8 +1821,30 @@ document.addEventListener("click", async (ev) => {
     case "all":
       start(action);
       break;
+    case "course-select": {
+      if(appInfo.channel!=="preview"||!courseRecord())break;
+      try {
+        const next=courseEngine.selectCourse(courseRecord(),target.dataset.course);
+        if(next.selection===courseRecord().selection)break;
+        const candidate=structuredClone(state);candidate.previewCourse=next;
+        await commitProgress(candidate,()=>{screenMode="setup";navTo(view);},"course");
+      }catch(error){toast(error.message);}
+      break;
+    }
+    case "course-start":
+      await openCourseActivity(target.dataset.kind);
+      break;
+    case "course-end": {
+      if(!sciencesPoSelected())break;
+      const candidate=structuredClone(state);candidate.previewCourse=courseEngine.endCourse(courseRecord());
+      await commitProgress(candidate,setup,"course");
+      break;
+    }
     case "category": {
       const cat = target.dataset.cat;
+      if(sciencesPoSelected()&&typeof cat==="string"&&cat.startsWith("course-")&&Object.hasOwn(SKILL_MAP,cat.slice(7))){
+        await openCourseActivity("skill",cat.slice(7));break;
+      }
       if (appInfo.channel === "preview" && cat === "test-distribution-derivative") {
         const open = () => { screenMode = "adaptive-lesson"; navTo("train"); };
         if (state.previewAdaptive) open();
