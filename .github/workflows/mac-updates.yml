@@ -1,6 +1,8 @@
 name: Verify Mac automatic updates
 
 on:
+  push:
+    branches: [mac-auto-updates]
   workflow_dispatch:
 
 permissions:
