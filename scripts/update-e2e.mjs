@@ -185,18 +185,30 @@ try {
   console.log('Checking and downloading the published update.');
   await click('check-updates');
   await waitForUpdateStatus('available');
-  await click('download-update');
-  await waitForUpdateStatus('ready');
   assert.equal((await snapshot()).version, first.version);
-  report.checks.push('The published release downloaded while the previous version stayed running.');
+  const statuses = [];
+  let rejectUpdate;
+  await page.exposeFunction('recordUpdateState', state => {
+    if (statuses.at(-1) !== state.status) statuses.push(state.status);
+    if (state.status === 'error') rejectUpdate?.(new Error(state.message || 'Update failed.'));
+  });
+  await page.evaluate(() => {
+    window.epsilon.onUpdate(state => { void window.recordUpdateState(state).catch(() => {}); });
+  });
   const previousPids = new Set((await matchingProcesses()).map(process => process.pid));
-  const closed = application.waitForEvent('close', { timeout: 90000 });
-  const installClick = page.locator('[data-action="install-update"]').click();
-  await closed;
-  await installClick.catch(error => {
+  const closed = application.waitForEvent('close', { timeout: 360000 });
+  const updateFailed = new Promise((_resolve, reject) => { rejectUpdate = reject; });
+  const installation = Promise.race([closed, updateFailed]);
+  const updateClick = page.locator('[data-action="download-update"]').click().catch(error => {
     if (!/closed|Target page/i.test(error.message)) throw error;
   });
+  await Promise.all([installation, updateClick]);
   application = undefined;
+  assert.ok(statuses.includes('downloading'), 'The single update action must report download progress.');
+  assert.ok(statuses.includes('ready'), 'The updater must verify the download before installation.');
+  assert.ok(statuses.includes('installing'), 'The same update action must begin installation.');
+  report.updateStatuses = statuses;
+  report.checks.push('One Update now click downloaded the public release and began installation.');
 
   const restarted = await waitForRespawn(previousPids);
   report.restartedPid = restarted.pid;

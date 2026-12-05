@@ -2,7 +2,7 @@
 
 ## Installed Linux app
 
-The app checks release metadata when requested by the main process. Startup and daily checks can announce a new version while the app stays usable offline. Download and installation are separate operations. The player chooses Download, then Install and restart once the download is ready.
+The app checks release metadata when requested by the main process. Startup and daily checks can announce a new version while the app stays usable offline. The **Update now** button explains that it will download and restart. That single click authorizes download, a recovery backup and installation. A downloaded update can also be installed using **Restart & install** if an earlier attempt stopped after download.
 
 `UpdateController` uses `electron-updater` 6.8.11 with `autoDownload = false`, `autoInstallOnAppQuit = false`, prereleases disabled and downgrades disabled. It sends `update:state` messages for checking, availability, download progress, readiness, installation and errors. Repeated clicks share an in-flight operation. Before installation, the main process must finish pending renderer saves and create its progress backup through the controller's awaited callback. A failed backup leaves the downloaded update available for a retry.
 
@@ -28,6 +28,14 @@ This first macOS build uses manual installation. Its update screen explains that
 
 ## Verify the actual installation path
 
-For a release check, use an isolated copy of the previous AppImage and a separate test profile. Launch that AppImage, create some progress, and trigger Check, Download, then Install and restart. After the process restarts, verify the new app version, retained progress and stable executable path. Verify that the backup was completed before installation. Use a published update or a private local feed containing a real newer AppImage and its generated metadata.
+For a release check, use an isolated copy of the previous AppImage and a separate test profile. Launch that AppImage, create some progress, check for updates and click **Update now**. After the process restarts, verify the new app version, retained progress and stable executable path. Verify that the backup was completed before installation. Use a published update or a private local feed containing a real newer AppImage and its generated metadata.
+
+The published-feed test runs as a normal Linux user with a display. Supply the older AppImage and the exact newer release artifact.
+
+```bash
+node scripts/update-e2e.mjs preview.AppImage released.AppImage 0.1.0
+```
+
+It copies the preview into a temporary directory, chooses an isolated profile, saves progress through the interface and checks the real update flow. It verifies the updater's restart, executable hash, recovery backup and retained data. Its process cleanup selects only processes carrying that test profile. Results go in `test-results/update-e2e.json`.
 
 The controller's unit tests cover consent, progress events, concurrent requests, offline failures, backup failures, installer failures and unsupported installations. They complement the complete AppImage replacement test.

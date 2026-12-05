@@ -2140,8 +2140,8 @@ function updatesCard() {
   }
   if (status === "up-to-date") text = "You have the latest version.";
   if (status === "available") {
-    text = `Version ${availableVersion} is available.`;
-    action = btn("Download update", "download-update");
+    text = `Version ${availableVersion} is available. The update will download and restart ε-math.`;
+    action = btn("Update now", "download-update");
   }
   if (status === "downloading") {
     text = `Downloading ${Math.round(progress)}%`;
@@ -2193,7 +2193,10 @@ function receiveUpdate(event) {
 async function updateAction(method) {
   if (!canWrite()) return;
   try {
-    await desktop[method]();
+    const result = await desktop[method]();
+    if (method === "downloadUpdate" && result?.status === "ready") {
+      await desktop.installUpdate();
+    }
   } catch (error) {
     receiveUpdate({ status: "error", message: error.message });
   }

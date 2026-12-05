@@ -11,7 +11,7 @@ install -Dm755 epsilon-math-0.1.0-linux-x64.AppImage "$HOME/Applications/epsilon
 "$HOME/Applications/epsilon-math.AppImage"
 ```
 
-The desktop launcher should point to that stable filename. Linux updates can then replace the executable at the same path. The app checks release metadata and shows an available update. Download and Install and restart each require a click.
+The desktop launcher should point to that stable filename. Linux updates can then replace the executable at the same path. The app checks release metadata and shows an available update. Click **Update now** to download the update, save a recovery backup and restart into the new version.
 
 CI also builds an Apple silicon macOS DMG/ZIP. Those builds use manual installation. macOS automatic updating requires signing and a separately verified delivery path.
 
