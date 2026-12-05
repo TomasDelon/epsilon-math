@@ -1,0 +1,62 @@
+name: Validate desktop app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Install Linux display dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64
+      - name: Exercise Electron on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run e2e
+      - name: Exercise Electron on macOS
+        if: runner.os == 'macOS'
+        run: npm run e2e
+      - name: Build Linux AppImage
+        if: runner.os == 'Linux'
+        run: npx electron-builder --linux AppImage --x64 --publish never
+      - name: Build Apple silicon package
+        if: runner.os == 'macOS'
+        run: npx electron-builder --mac dmg zip --arm64 --publish never
+      - name: Keep installable test builds
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: epsilon-math-${{ runner.os }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            release/*.AppImage
+            release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/latest*.yml

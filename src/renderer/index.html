@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>ε-math</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+    <link rel="stylesheet" href="./app.css" />
+    <link rel="stylesheet" href="./desktop.css" />
+
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+  </head>
+  <body>
+    <header class="header">
+      <div class="shell">
+        <div class="brand">
+          <img
+            class="brandmark"
+            src="./assets/logo.svg"
+            alt=""
+            aria-hidden="true"
+            width="36"
+            height="36"
+          /><span>ε-math</span>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+          <button data-nav="overview">Home</button
+          ><button data-nav="train">Train</button
+          ><button data-nav="rewards">Rewards</button
+          ><button data-nav="settings">Settings</button>
+        </nav>
+        <div class="header-actions">
+          <button
+            id="sound-toggle"
+            class="iconbtn"
+            type="button"
+            data-action="sound-toggle"
+            aria-label="Sound effects"
+            aria-pressed="true"
+            title="Mute sound effects"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 9h4l5-4v14l-5-4H4z" />
+              <g class="sound-waves">
+                <path d="M16 8.5c2 2 2 5 0 7m2.8-10c3.6 3.8 3.6 9.2 0 13" />
+              </g>
+              <path class="sound-cross" d="m16.5 9.5 4.5 5m0-5-4.5 5" />
+            </svg></button
+          ><button
+            class="iconbtn"
+            title="Switch light or dark theme"
+            aria-label="Switch light or dark theme"
+            data-action="theme-toggle"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div id="save-status" class="save-notice shell" role="alert" hidden></div>
+    <main id="main" class="shell" aria-label="Training workspace"></main>
+    <noscript
+      ><div class="shell">Enable JavaScript to use ε-math.</div></noscript
+    >
+    <dialog class="dialog" id="help-dialog">
+      <h2>Mathematical input</h2>
+      <div class="math-help">
+        <p>
+          Enter only the expression on the right of the equals sign. Use the
+          math keyboard or type these forms:
+        </p>
+        <table
+          style="width: 100%; border-collapse: collapse; margin-bottom: 17px"
+        >
+          <tbody>
+            <tr>
+              <td>Powers</td>
+              <td><code>x^2</code> or <code>x²</code></td>
+            </tr>
+            <tr>
+              <td>Products</td>
+              <td><code>2x</code> or <code>2*x</code></td>
+            </tr>
+            <tr>
+              <td>Fractions</td>
+              <td><code>(x-1)/(x+1)</code></td>
+            </tr>
+            <tr>
+              <td>Decimals</td>
+              <td><code>0.5</code> or <code>0,5</code></td>
+            </tr>
+            <tr>
+              <td>Roots</td>
+              <td><code>sqrt(25)</code></td>
+            </tr>
+            <tr>
+              <td>Absolute value</td>
+              <td><code>|-3|</code> or <code>abs(-3)</code></td>
+            </tr>
+            <tr>
+              <td>Undefined</td>
+              <td><code>undefined</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Parentheses matter. Use <code>1/(2x)</code> rather than
+          <code>1/2x</code> for a denominator of 2x.
+        </p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn primary" data-action="close-help">Close</button>
+      </div>
+    </dialog>
+    <dialog class="dialog" id="reset-dialog">
+      <h2>Reset all progress?</h2>
+      <p>A recovery backup will be created before your progress is reset.</p>
+      <div class="dialog-actions">
+        <button class="btn secondary" data-action="cancel-reset">Cancel</button
+        ><button class="btn danger" data-action="confirm-reset">
+          Reset progress
+        </button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

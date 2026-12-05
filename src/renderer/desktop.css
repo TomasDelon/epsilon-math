@@ -1,0 +1,111 @@
+.folder-setup {
+  max-width: 540px;
+  margin: clamp(28px, 10vh, 110px) auto;
+  display: grid;
+  gap: 18px;
+  padding: 32px;
+}
+.folder-setup h1 {
+  font-size: 29px;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.folder-setup > p {
+  margin: 0;
+  color: var(--muted);
+}
+.folder-setup small {
+  color: var(--muted);
+}
+.setup-logo {
+  width: 72px;
+  height: 72px;
+}
+.folder-choice {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface2);
+}
+.folder-choice p {
+  margin: 8px 0 0;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.desktop-setup .nav,
+.desktop-setup .header-actions {
+  visibility: hidden;
+}
+.opening-state {
+  max-width: 540px;
+  margin: 12vh auto;
+  text-align: center;
+  color: var(--muted);
+}
+.setup-error {
+  color: var(--red) !important;
+}
+.save-notice,
+.update-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.save-notice {
+  border-color: var(--red);
+  background: var(--redbg);
+}
+.save-notice p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.save-notice .btn,
+.update-notice .btn {
+  flex: none;
+}
+.save-notice[hidden],
+.update-notice[hidden] {
+  display: none;
+}
+.data-directory {
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.update-actions {
+  margin-top: 14px;
+}
+.update-actions progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 12px;
+}
+.app-version {
+  color: var(--muted);
+}
+.saving-progress #submit {
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .folder-setup {
+    padding: 22px;
+  }
+  .save-notice,
+  .update-notice {
+    margin-inline: 14px;
+    gap: 12px;
+  }
+  .save-notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "name": "epsilon-math",
+  "productName": "ε-math",
+  "version": "0.1.0",
+  "description": "Offline algebra practice, with spaced repetition and local progress.",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "author": "Tomas Delon",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TomasDelon/epsilon-math.git"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "pree2e": "node -e \"require('electron')\"",
+    "e2e": "node scripts/e2e.mjs",
+    "package:linux": "npm run build && electron-builder --linux AppImage --x64 --publish never",
+    "package:mac": "npm run build && electron-builder --mac dmg zip --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  },
+  "build": {
+    "appId": "com.tomasdelon.epsilonmath",
+    "productName": "ε-math",
+    "artifactName": "epsilon-math-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json",
+      "THIRD_PARTY_NOTICES.md",
+      "LICENSE"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "publish": {
+      "provider": "github",
+      "owner": "TomasDelon",
+      "repo": "epsilon-math",
+      "releaseType": "release"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "icon": "resources/icon.png",
+      "desktop": {
+        "entry": {
+          "Name": "ε-math",
+          "Comment": "Offline algebra practice",
+          "StartupWMClass": "epsilon-math"
+        }
+      }
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "icon": "resources/icon.png",
+      "hardenedRuntime": true
+    }
+  }
+}
