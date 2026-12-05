@@ -2,7 +2,7 @@
   "name": "epsilon-math",
   "productName": "ε-math",
   "desktopName": "epsilon-math.desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline algebra practice, with spaced repetition and local progress.",
   "private": true,
   "type": "module",
