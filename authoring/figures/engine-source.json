@@ -1,0 +1,12 @@
+{
+  "name": "math-diagram-engine",
+  "version": "1.0.0",
+  "source": "Owner-maintained Mathematical Illustration Studio, external authoring input",
+  "distribution": "Engine source is not redistributed. Only new authored scenes and their SVG output belong to this repository.",
+  "mathjaxVersion": "3.2.2",
+  "sha256": {
+    "src/core.ts": "170247f0971fcfe75eb9863015d92b8ed3b4a5152958985af8a2d54ecb5edecb",
+    "src/geometry.ts": "07a62a5a75b3be28ceae73467e0960970ef8a3c0166d23a4531ae603686ba527",
+    "src/mathjax.ts": "fdc9daa37bb52aed838e5e9825b6c7f25f7a730a9a47c460fcf43de21d2987af"
+  }
+}

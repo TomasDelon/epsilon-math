@@ -1,5 +1,6 @@
 import { createProgressStore } from "./progress-store.js";
 import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
+import { createFigurePreview } from "./figure-preview.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
 import { CATEGORIES, BANK } from "./content.js";
@@ -1148,6 +1149,10 @@ function renderOverview() {
     l = levelInfo(),
     available = o.due + o.new;
   root.innerHTML = `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}</div>${warning()}`;
+  if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", figurePreviewLink());
+}
+function figurePreviewLink() {
+  return `<section class="panel figure-preview-link"><div><h2>Mathematical figures</h2><p>3 exercises to try</p></div>${btn("Open preview", "figure-preview", "secondary")}</section>`;
 }
 function shuffle(a) {
   a = [...a];
@@ -1646,7 +1651,13 @@ function renderSettings() {
     if (disclosure) disclosure.open = true;
   }
 }
+const figurePreview = createFigurePreview({
+  playSound: name => gameSound.play(name),
+  configureKeyboard: configureNativeKeyboard,
+  onExit: setup,
+});
 function render() {
+  figurePreview.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1657,9 +1668,13 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (screenMode === "practice" && session) renderPractice();
+      if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
+      else if (screenMode === "practice" && session) renderPractice();
       else if (screenMode === "summary" && session) renderSummary();
-      else renderSetup();
+      else {
+        renderSetup();
+        if (appInfo.channel === "preview") root.insertAdjacentHTML("afterbegin", figurePreviewLink());
+      }
       break;
     case "rewards":
       renderRewards();
@@ -1702,6 +1717,12 @@ document.addEventListener("click", async (ev) => {
     return;
   }
   switch (action) {
+    case "figure-preview":
+      if (appInfo.channel === "preview") {
+        screenMode = "figure-preview";
+        navTo("train");
+      }
+      break;
     case "overview":
       navTo("overview");
       break;
@@ -2078,13 +2099,14 @@ async function resetProgress() {
 
 function renderSetupFolder(message = "") {
   document.body.classList.add("desktop-setup");
+  const preview = appInfo.channel === "preview";
   root.innerHTML = `<section class="panel folder-setup">
     <img class="setup-logo" src="${new URL("./assets/logo.svg", import.meta.url).href}" alt="" width="72" height="72">
-    <h1>Your progress folder</h1>
-    <p>ε-math saves your progress and recovery backups here.</p>
+    <h1>${preview ? "Your preview space" : "Your progress folder"}</h1>
+    <p>${preview ? "Separate progress for trying new features." : "ε-math saves your progress and recovery backups here."}</p>
     <div class="folder-choice"><span class="eyebrow">${selectedDirectory === appInfo.suggestedDirectory ? "Recommended folder" : "Selected folder"}</span><p>${e(selectedDirectory)}</p></div>
     ${message ? `<p class="setup-error" role="alert">${e(message)}</p>` : ""}
-    <div class="start-actions">${btn("Use this folder", "setup-directory")}${btn("Choose a folder", "choose-directory", "secondary")}</div>
+    <div class="start-actions">${btn(preview ? "Open preview" : "Use this folder", "setup-directory")}${preview ? "" : btn("Choose a folder", "choose-directory", "secondary")}</div>
     <small>Saved on this computer.</small>
   </section>`;
 }
@@ -2123,6 +2145,10 @@ async function setupDirectory() {
 
 async function activateDesktop(snapshot) {
   appInfo = snapshot;
+  if (snapshot.channel === "preview") {
+    document.title = "ε-math Preview";
+    if (!document.querySelector(".preview-badge")) document.querySelector(".brand").insertAdjacentHTML("beforeend", '<span class="preview-badge">Preview</span>');
+  }
   progressStore.accept(snapshot);
   state = readProgress(snapshot.state);
   REACTION_PHOTOS = Object.fromEntries(
@@ -2139,10 +2165,14 @@ async function activateDesktop(snapshot) {
   }
   document.body.classList.remove("desktop-setup");
   applyTheme();
-  navTo("overview");
+  const openLanding = () => {
+    if (snapshot.channel === "preview") { screenMode = "figure-preview"; navTo("train"); }
+    else navTo("overview");
+  };
+  openLanding();
   loadMathLive();
   if (!snapshot.state)
-    await commitProgress(state, () => navTo("overview"), "initialization");
+    await commitProgress(state, openLanding, "initialization");
   await desktop.confirmUpdateBoot?.();
 }
 
@@ -2159,6 +2189,7 @@ async function initializeDesktop() {
 }
 
 function updatesCard() {
+  if (appInfo.channel === "preview") return `<div class="settings-row settings-update-row" id="settings-updates"><div class="settings-row-copy"><span class="settings-symbol">${settingsIcon("update")}</span><div><h3>Preview <span class="settings-version">v${e(appInfo.version)}</span></h3><p>Preview builds are installed separately. Your regular app keeps its automatic updates.</p></div></div></div>`;
   const status = updateState.status;
   const availableVersion = e(updateState.version || "");
   const progress = Math.max(0, Math.min(100, Number(updateState.percent) || 0));

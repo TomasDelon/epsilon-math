@@ -1,0 +1,31 @@
+# Iterative development
+
+## Agreement
+
+The owner reviews a working Electron preview before a material visual or interaction change enters the stable application. A diagram or screenshot is supporting evidence, not design approval. Each review build has an isolated profile, a version, source commit, installer digest and test evidence. Feedback received during development is applied at the next safe checkpoint. Development resumes from this ledger and the actual Git state.
+
+The original four-tab shell, yellow palette, input, 107 exercises, rewards and persistence remain the baseline. Private photos, learner data, source course documents and reference books stay outside public Git and installers. New public exercises and figures are independently authored. The application remains offline, with local progress and no new service dependency.
+
+## Stages
+
+| Stage | Deliverable | Review gate |
+| --- | --- | --- |
+| 0 | Frozen baseline, isolated preview packaging and evidence ledger | Verify isolation and original practice |
+| 1 | Mathematical SVG figures in the real practice card | Owner reviews figures, placement, themes, input and feedback |
+| 2 | Negative distribution lesson and quotient-rule bridge; support fading, recall and fresh repair | Owner reviews the actual lesson screen |
+| 3 | Minimal course navigation, diagnostics and recall queue | Owner reviews selection and evidence presentation |
+| 4 | Sequences, quadratics, reference functions and domains | Validate new answer types; review new interactions |
+| 5 | Derivatives and tangents | Verify method selection, domain and sign handling |
+| 6 | Variation, optimization, two-variable domains and partial derivatives | Verify reasoning and structured answers |
+| 7 | Fresh mixed exam practice | Review complete session and repair flow; confirm exam conditions |
+| 8 | Long-term scheduling and authoring improvements informed by use | Separate scope after immediate preparation |
+
+## Teaching requirements for the next stage
+
+Use an optional analogous worked example, rule-only support and fresh independent practice. Keep the highest support viewed even after it is hidden. Hints, exact solution reveals, self-checks and exact retries are not independent mastery evidence. Keep atomic recall observations separate from execution, method choice and delayed checks. Use short prerequisite probes before diagnosing a misconception, bounded repairs, and a return to a fresh parent problem. Starting heuristics such as two successful variants or a short repair time limit are product choices, not validated universal thresholds.
+
+Existing rank and reward meanings must remain comparable. Source items marked manual do not become automatically graded by being imported. Unsupported valid mathematics must have an explicit supported route, never a false incorrect grade. Do not equate rational expressions' common-domain equality with equality of their domains. Preserve new and unassessed skills as distinct from failure. Reserved fresh variants must not appear in examples or earlier practice.
+
+## Release rule
+
+Preview installers are separate, explicitly named review builds. They do not consume or publish the stable updater feed. Publish a stable update only after design approval and the complete Linux/Mac release gates, including the signed Mac manifest and previous-version upgrade test. Do not publish a Linux-only draft as the latest stable release. Before a future stable release, parameterize the existing Mac update fixture's hardcoded versions and validate it again.

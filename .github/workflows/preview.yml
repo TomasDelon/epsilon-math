@@ -1,0 +1,117 @@
+name: Validate isolated desktop preview
+
+on:
+  push:
+    branches: ['preview/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      EPSILON_PREVIEW_VERSION: '0.2.0-preview.1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Install Linux display dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64
+      - name: Build unchanged stable channel
+        run: npm run build
+      - name: Exercise stable Electron on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run e2e
+      - name: Exercise stable Electron on macOS
+        if: runner.os == 'macOS'
+        run: npm run e2e
+      - name: Retain baseline evidence
+        run: cp test-results/e2e.json test-results/stable-e2e.json
+      - name: Build Linux preview AppImage
+        if: runner.os == 'Linux'
+        run: node scripts/package-preview.mjs linux
+      - name: Build Apple Silicon preview DMG and ZIP
+        if: runner.os == 'macOS'
+        run: node scripts/package-preview.mjs mac
+      - name: Exercise compiled Linux preview
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/preview-e2e.mjs
+      - name: Exercise compiled Mac preview
+        if: runner.os == 'macOS'
+        run: node scripts/preview-e2e.mjs
+      - name: Verify the Mac disk image and installed identity
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          dmg="$PWD/release-preview/epsilon-math-preview-${EPSILON_PREVIEW_VERSION}-mac-arm64.dmg"
+          hdiutil verify "$dmg"
+          mount="$RUNNER_TEMP/epsilon-preview-mounted"
+          app="$RUNNER_TEMP/epsilon-preview-installed/ε-math Preview.app"
+          mkdir -p "$mount" "$(dirname "$app")"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" || true' EXIT
+          test "$(readlink "$mount/Applications")" = /Applications
+          ditto "$mount/ε-math Preview.app" "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")" = com.tomasdelon.epsilonmath.preview
+          lipo -archs "$app/Contents/MacOS/ε-math Preview" | grep -qw arm64
+          test ! -f "$app/Contents/Resources/app-update.yml"
+          printf 'EPSILON_TEST_EXECUTABLE=%s\n' "$app/Contents/MacOS/ε-math Preview" >> "$GITHUB_ENV"
+          printf 'EPSILON_TEST_VERSION=%s\n' "$EPSILON_PREVIEW_VERSION" >> "$GITHUB_ENV"
+      - name: Exercise installed Mac preview
+        if: runner.os == 'macOS'
+        run: node scripts/preview-e2e.mjs
+      - name: Exercise packaged Linux preview
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -f release-preview/linux-unpacked/resources/app-update.yml
+          export EPSILON_TEST_EXECUTABLE="$PWD/release-preview/epsilon-math-preview-${EPSILON_PREVIEW_VERSION}-linux-x64.AppImage"
+          export EPSILON_TEST_VERSION="$EPSILON_PREVIEW_VERSION"
+          xvfb-run -a node scripts/preview-e2e.mjs
+      - name: Confirm stable files were not edited by packaging
+        run: git diff --exit-code
+      - name: Keep verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: preview-evidence-${{ runner.os }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            test-results/*.json
+            test-results/preview-*.png
+      - name: Keep reviewed-channel installers
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: epsilon-math-preview-${{ runner.os }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            release-preview/*.AppImage
+            release-preview/*.dmg
+            release-preview/*.zip
+            release-preview/preview-record-*.json

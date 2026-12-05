@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "engine": {
+    "name": "math-diagram-engine",
+    "version": "1.0.0",
+    "source": "Owner-maintained Mathematical Illustration Studio, external authoring input",
+    "distribution": "Engine source is not redistributed. Only new authored scenes and their SVG output belong to this repository.",
+    "mathjaxVersion": "3.2.2",
+    "sha256": {
+      "src/core.ts": "170247f0971fcfe75eb9863015d92b8ed3b4a5152958985af8a2d54ecb5edecb",
+      "src/geometry.ts": "07a62a5a75b3be28ceae73467e0960970ef8a3c0166d23a4531ae603686ba527",
+      "src/mathjax.ts": "fdc9daa37bb52aed838e5e9825b6c7f25f7a730a9a47c460fcf43de21d2987af"
+    }
+  },
+  "mathjax": {
+    "name": "mathjax-full",
+    "version": "3.2.2",
+    "license": "Apache-2.0"
+  },
+  "models": {
+    "parabola": {
+      "id": "parabola",
+      "title": "Quadratic function",
+      "formula": "f(x)=(x-1)(x-3)",
+      "domain": {
+        "kind": "real"
+      },
+      "coefficients": [
+        1,
+        -4,
+        3
+      ],
+      "roots": [
+        1,
+        3
+      ],
+      "vertex": [
+        2,
+        -1
+      ],
+      "range": {
+        "kind": "interval",
+        "lower": -1,
+        "upper": null,
+        "lowerClosed": true,
+        "upperClosed": false
+      },
+      "viewport": {
+        "x": [
+          -0.5,
+          4.5
+        ],
+        "y": [
+          -1.7,
+          4.3
+        ]
+      },
+      "plottedDomain": [
+        -0.2,
+        4.2
+      ],
+      "questionAlt": "An upward-opening parabola on labelled coordinate axes. Read its intercepts and turning point from the graph.",
+      "correctionAlt": "The parabola crosses the x-axis at 1 and 3. Its minimum is the vertex (2, minus 1)."
+    },
+    "sequence": {
+      "id": "sequence",
+      "title": "Geometric sequence",
+      "formula": "u_n=3\\left(\\frac12\\right)^n",
+      "domain": {
+        "kind": "integers",
+        "minimum": 0
+      },
+      "initial": 3,
+      "ratio": 0.5,
+      "limit": 0,
+      "viewport": {
+        "x": [
+          -0.5,
+          6.5
+        ],
+        "y": [
+          -0.3,
+          3.8
+        ]
+      },
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "questionAlt": "Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined.",
+      "correctionAlt": "The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16."
+    },
+    "tangent": {
+      "id": "tangent",
+      "title": "Tangent to a curve",
+      "formula": "f(x)=x^2",
+      "domain": {
+        "kind": "real"
+      },
+      "coefficients": [
+        1,
+        0,
+        0
+      ],
+      "point": [
+        1,
+        1
+      ],
+      "slope": 2,
+      "tangentCoefficients": [
+        2,
+        -1
+      ],
+      "viewport": {
+        "x": [
+          -0.6,
+          2.6
+        ],
+        "y": [
+          -1.5,
+          4.6
+        ]
+      },
+      "plottedDomain": [
+        -0.5,
+        2.05
+      ],
+      "tangentDomain": [
+        -0.15,
+        2.5
+      ],
+      "questionAlt": "The curve y equals x squared, and its straight tangent at the marked point (1, 1). Find the equation of the tangent.",
+      "correctionAlt": "The tangent at (1, 1) has slope 2. A run of 1 gives a rise of 2. Its equation is y equals 2x minus 1."
+    }
+  },
+  "figures": [
+    {
+      "id": "parabola",
+      "state": "question",
+      "theme": "light",
+      "filename": "parabola-question-light.svg",
+      "sha256": "39f592c38ef77badcb7adf4768ec341e31183ad1e76130a1eb8de675d8011bfd",
+      "bytes": 17898,
+      "width": 420,
+      "height": 240,
+      "alt": "An upward-opening parabola on labelled coordinate axes. Read its intercepts and turning point from the graph."
+    },
+    {
+      "id": "parabola",
+      "state": "question",
+      "theme": "dark",
+      "filename": "parabola-question-dark.svg",
+      "sha256": "2071b70770f5899f0c4bde83779be3ca01f7293534d07efca96ec495862fb7a6",
+      "bytes": 17895,
+      "width": 420,
+      "height": 240,
+      "alt": "An upward-opening parabola on labelled coordinate axes. Read its intercepts and turning point from the graph."
+    },
+    {
+      "id": "parabola",
+      "state": "correction",
+      "theme": "light",
+      "filename": "parabola-correction-light.svg",
+      "sha256": "10b28571fc24e3dfbea18fd619192cfbbc61f55dc9961e1a885e6d0df2d36a70",
+      "bytes": 23967,
+      "width": 420,
+      "height": 240,
+      "alt": "The parabola crosses the x-axis at 1 and 3. Its minimum is the vertex (2, minus 1)."
+    },
+    {
+      "id": "parabola",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "parabola-correction-dark.svg",
+      "sha256": "53377ade02fa42ab7be7c92ca644750227fc2cd2c57edb0e10644f2b454c3b5b",
+      "bytes": 23964,
+      "width": 420,
+      "height": 240,
+      "alt": "The parabola crosses the x-axis at 1 and 3. Its minimum is the vertex (2, minus 1)."
+    },
+    {
+      "id": "sequence",
+      "state": "question",
+      "theme": "light",
+      "filename": "sequence-question-light.svg",
+      "sha256": "2aff78f9c005c861d8e2303caa6866ddc65054021093a94ff0d77b56a8ce81ae",
+      "bytes": 17649,
+      "width": 420,
+      "height": 240,
+      "alt": "Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined."
+    },
+    {
+      "id": "sequence",
+      "state": "question",
+      "theme": "dark",
+      "filename": "sequence-question-dark.svg",
+      "sha256": "7de25bb873ac494b40ac23bb21b30ac06810ded276fba38cbde8b1455c175b57",
+      "bytes": 17646,
+      "width": 420,
+      "height": 240,
+      "alt": "Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined."
+    },
+    {
+      "id": "sequence",
+      "state": "correction",
+      "theme": "light",
+      "filename": "sequence-correction-light.svg",
+      "sha256": "dd6fb4c501ee6fa7cc3b557c370d4bea9728521b99fe521ca4b90fa914f31e12",
+      "bytes": 25857,
+      "width": 420,
+      "height": 240,
+      "alt": "The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16."
+    },
+    {
+      "id": "sequence",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "sequence-correction-dark.svg",
+      "sha256": "5d6b02e1ee73928915c8a75aaf544c0ac08e04136b0552022114a27166780b2c",
+      "bytes": 25854,
+      "width": 420,
+      "height": 240,
+      "alt": "The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16."
+    },
+    {
+      "id": "tangent",
+      "state": "question",
+      "theme": "light",
+      "filename": "tangent-question-light.svg",
+      "sha256": "d29098d5a8be10a4d5022a05fb3ff8d1640091be57a147c90504d7206a26a203",
+      "bytes": 17662,
+      "width": 420,
+      "height": 240,
+      "alt": "The curve y equals x squared, and its straight tangent at the marked point (1, 1). Find the equation of the tangent."
+    },
+    {
+      "id": "tangent",
+      "state": "question",
+      "theme": "dark",
+      "filename": "tangent-question-dark.svg",
+      "sha256": "62ec86d9a80326e7462331ed95f117dcfaccddb56ce8069d29d5889a4d6ff31f",
+      "bytes": 17659,
+      "width": 420,
+      "height": 240,
+      "alt": "The curve y equals x squared, and its straight tangent at the marked point (1, 1). Find the equation of the tangent."
+    },
+    {
+      "id": "tangent",
+      "state": "correction",
+      "theme": "light",
+      "filename": "tangent-correction-light.svg",
+      "sha256": "6dc16faae8d1c67ea01e12d2b4a843933bbf71cb1ef06d96863c37a7d835e4e9",
+      "bytes": 23009,
+      "width": 420,
+      "height": 240,
+      "alt": "The tangent at (1, 1) has slope 2. A run of 1 gives a rise of 2. Its equation is y equals 2x minus 1."
+    },
+    {
+      "id": "tangent",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "tangent-correction-dark.svg",
+      "sha256": "48f90471fd767c5b52addbff49e9a935500adf9abe65a7bf910832b16b80b8c4",
+      "bytes": 23006,
+      "width": 420,
+      "height": 240,
+      "alt": "The tangent at (1, 1) has slope 2. A run of 1 gives a rise of 2. Its equation is y equals 2x minus 1."
+    }
+  ]
+}

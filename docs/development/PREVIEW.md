@@ -1,0 +1,87 @@
+# Review builds
+
+The preview is a separate application named **ε-math Preview**. Its bundle ID is
+`com.tomasdelon.epsilonmath.preview`; its local profile is `epsilon-math-preview`.
+It is for testing an exact candidate before its design is approved. The stable
+application and stable release version remain separate.
+
+## Build
+
+Use the lockfile with `npm ci`. Run the original type, unit and Electron checks
+against the stable build first, then build the preview on its target platform:
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run e2e
+node scripts/package-preview.mjs linux
+node scripts/preview-e2e.mjs
+```
+
+On Linux without a display, prefix the Electron checks with `xvfb-run -a`.
+On an Apple Silicon Mac, use `node scripts/package-preview.mjs mac`. Mac builds
+produce a DMG and ZIP; Linux builds produce an x64 AppImage. The package script
+uses the immutable preview build channel and checks `dist/build-info.json`
+before packaging. It never rewrites the stable `package.json`.
+
+The default candidate version is `0.2.0-preview.1`. To identify a later candidate,
+set `EPSILON_PREVIEW_VERSION` to a new `major.minor.patch-preview.N` version.
+Keep the workflow version in sync. Each platform writes a
+`release-preview/preview-record-*.json` with source commit, dirty-source flag,
+artifact filename, size and SHA-256. A review delivery must identify the exact
+artifact and source commit. Build a clean committed tree for a final candidate.
+
+## Install on Linux
+
+```sh
+bash scripts/install-preview-linux.sh /path/to/epsilon-math-preview-VERSION-linux-x64.AppImage SHA256
+```
+
+Use the SHA-256 in the matching preview record. The launcher is **ε-math Preview**.
+The installer writes `~/Applications/epsilon-math-preview/` and
+`~/.local/share/applications/epsilon-math-preview.desktop`. Do not use the stable
+`install-linux.sh` for preview artifacts, as that installer targets the stable
+application location.
+
+## Install on Mac
+
+Open the preview DMG and drag **ε-math Preview.app** to Applications. Its name and
+bundle identity differ from the stable app. The preview has a valid ad-hoc code
+signature, not Apple Developer ID notarization. A first-open security prompt may
+require the user's approval through the normal macOS interface.
+
+## Updates and data
+
+Preview packaging has no publisher configuration or embedded `app-update.yml`.
+The preview runtime also blocks the stable update operations. It does not
+subscribe to the stable application's update feed. Download a new versioned
+preview candidate when reviewing a later iteration; the stable one-button updater
+continues to serve stable releases. An automatic preview update channel is not
+implemented by this milestone.
+
+The preview uses its own local progress. Do not select or copy the real study
+database into a test environment. Keep personal photos and private course sources
+out of the repository, CI artifacts and public installers.
+
+## CI and release boundary
+
+`.github/workflows/preview.yml` runs for `preview/**` branch pushes and manual
+dispatches. It uses Linux and Apple Silicon macOS runners, checks the original
+application, packages the separate preview, verifies its native identity and
+tests the installed candidate. It only uploads test artifacts. It has no
+permission or step to publish a GitHub release or update metadata.
+
+Do not run the old `mac-updates.yml` workflow for previews. Its original fixture
+versions and draft release are specific to stable `0.1.2`. Before a subsequent
+stable release, parameterize and revalidate that workflow, run a real upgrade
+test, and sign the verified Mac record on the release owner's computer. A stable
+release must contain its Linux update metadata and signed Mac manifest together.
+
+### Relevant upstream documentation
+
+- [electron-builder v26 configuration](https://www.electron.build/v26/docs/configuration/)
+- [electron-builder v26 configuration API](https://www.electron.build/v26/docs/api/app-builder-lib.interface.configuration/)
+
+The package script uses the project's installed v26 configuration contract,
+including `extraMetadata`, explicit `publish: null`, and `--publish never`.

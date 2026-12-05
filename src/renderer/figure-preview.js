@@ -1,0 +1,248 @@
+import { checkAnswer, grade, parse } from './math.js';
+
+// Review-only exercises, deliberately outside the frozen study bank and its rewards.
+export const FIGURE_EXERCISES = [
+  {
+    id: 'parabola', title: 'Quadratics', given: String.raw`f(x)=(x-1)(x-3)`,
+    instruction: 'Find the x-coordinate of the vertex.', prompt: 'x_V=', answer: '2',
+    alt: 'A parabola on coordinate axes. The curve opens upward.',
+    correctionAlt: 'The parabola with roots 1 and 3 and vertex at (2, −1).',
+    rule: 'The vertex lies halfway between the two roots.',
+    steps: [String.raw`x_V=\frac{1+3}{2}=2`, String.raw`f(2)=(2-1)(2-3)=-1`],
+  },
+  {
+    id: 'sequence', title: 'Sequences', given: String.raw`u_n=3\left(\frac12\right)^n,\quad n\geq0`,
+    instruction: 'Find the term with index 4.', prompt: 'u_4=', answer: '3/16',
+    alt: 'Discrete points of a positive geometric sequence with index starting at zero.',
+    correctionAlt: 'The geometric sequence with each term halved and its limit at zero.',
+    rule: 'Use the requested index as the exponent. The first term has index 0.',
+    steps: [String.raw`u_4=3\left(\frac12\right)^4=\frac3{16}`],
+  },
+  {
+    id: 'tangent', title: 'Tangents', given: String.raw`f(x)=x^2,\quad a=1`,
+    instruction: 'Find the tangent line at x = 1.', prompt: 'y=', answer: '2x-1',
+    alt: 'The curve y equals x squared, with a point marked at x equals 1.',
+    correctionAlt: 'The tangent y equals 2x minus 1 touches the parabola at (1, 1).',
+    rule: 'Use the derivative for the slope and the point on the curve.',
+    steps: [String.raw`f'(1)=2,\quad f(1)=1`, String.raw`y=f'(1)(x-1)+f(1)=2x-1`],
+  },
+];
+
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
+function tex(value, displayMode = false) {
+  return window.katex.renderToString(value, { displayMode, throwOnError: true, trust: false, output: 'mathml' });
+}
+
+const containsVariable = node => Boolean(node && (node.k === 'var' || containsVariable(node.a) || containsVariable(node.b)));
+function constantNumber(node) {
+  if (!node || containsVariable(node)) return NaN;
+  const a = () => constantNumber(node.a), b = () => constantNumber(node.b);
+  switch (node.k) {
+    case 'num': return Number(node.v);
+    case 'group': case 'plus': return a();
+    case 'neg': return -a();
+    case '+': return a() + b();
+    case '-': return a() - b();
+    case '*': return a() * b();
+    case '/': return a() / b();
+    case '^': return a() ** b();
+    case 'sqrt': return Math.sqrt(a());
+    case 'abs': return Math.abs(a());
+    default: return NaN;
+  }
+}
+function polynomialForm(node) {
+  if (node.k === 'num' || node.k === 'var') return true;
+  if (['group', 'plus', 'neg'].includes(node.k)) return polynomialForm(node.a);
+  if (['+', '-', '*'].includes(node.k)) return polynomialForm(node.a) && polynomialForm(node.b);
+  if (node.k === '/') return polynomialForm(node.a) && !containsVariable(node.b);
+  if (node.k === '^') return polynomialForm(node.a) && Number.isInteger(constantNumber(node.b)) && constantNumber(node.b) >= 0;
+  return !containsVariable(node);
+}
+
+export function checkFigureAnswer(raw, question) {
+  if (!raw.trim()) return { valid: false, correct: false, error: 'Enter an answer before checking.' };
+  if (question.id !== 'tangent') return checkAnswer(raw, question);
+  const result = grade(raw, question);
+  // The target line is defined for all real x. Common-domain rational equality alone is insufficient.
+  if (result.valid && result.correct && !polynomialForm(parse(raw))) return {
+    ...result, form: false, error: 'Write the line without variable denominators or negative powers of x.',
+  };
+  return result;
+}
+
+/** A small real-app review surface. It never writes study evidence or awards XP. */
+export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
+  let index = 0;
+  const attempts = FIGURE_EXERCISES.map(() => ({ draft: '', result: null }));
+  let root = null;
+  let disposeListeners = () => {};
+  const field = () => root?.querySelector('#figure-answer');
+  const current = () => FIGURE_EXERCISES[index];
+  const value = () => field()?.getValue?.('latex') ?? field()?.value ?? '';
+
+  function capture() {
+    if (field()) attempts[index].draft = value();
+    disposeListeners();
+  }
+
+  function render(container) {
+    capture();
+    root = container;
+    const q = current();
+    const attempt = attempts[index];
+    root.innerHTML = `<div class="train-wrap figure-review" data-figure-id="${q.id}">
+      <div class="practice-head"><span class="eyebrow">Figure preview</span><span class="session-counter">${index + 1} / ${FIGURE_EXERCISES.length}</span><button type="button" class="btn ghost" data-figure="exit">Algebra practice</button></div>
+      <section class="panel question">
+        <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Preview · Unscored</span></div>
+        <div class="given figure-given">${tex(q.given)}</div>
+        <figure class="math-figure" id="practice-figure">
+          <img class="figure-light" width="420" height="240" alt="${escapeHTML(q.alt)}" src="./assets/figures/${q.id}-question-light.svg">
+          <img class="figure-dark" width="420" height="240" alt="${escapeHTML(q.alt)}" src="./assets/figures/${q.id}-question-dark.svg">
+        </figure>
+        <p class="figure-instruction" id="figure-instruction">${q.id === 'tangent' ? 'Find the tangent line at ' + tex('x=1') + '.' : q.instruction}</p>
+        <form class="answer-form figure-answer-form" autocomplete="off">
+          <span class="figure-answer-prefix" aria-hidden="true">${tex(q.prompt)}</span>
+          <label for="figure-answer" class="visually-hidden">Your answer</label>
+          <input id="figure-answer" class="answer-field" placeholder="Answer" aria-describedby="figure-instruction figure-input-feedback" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220">
+          <button type="submit" class="btn primary check-button" id="figure-check" aria-label="Check answer">Check</button>
+        </form>
+        <div class="editor-tools figure-editor-tools"><button type="button" class="key-toggle" id="figure-keyboard" data-figure="keyboard" aria-expanded="false" aria-label="Show math keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 13h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg>Keyboard</button><button type="button" class="btn ghost" data-figure="reveal">Show solution</button></div>
+        <p class="form-feedback" id="figure-input-feedback" role="status" hidden></p>
+        <div class="feedback" id="figure-feedback" role="status" hidden></div>
+      </section>
+      <div class="figure-navigation"><button type="button" class="btn secondary" data-figure="previous" ${index === 0 ? 'disabled' : ''}>Previous</button><span class="muted">${index + 1} of ${FIGURE_EXERCISES.length}</span><button type="button" class="btn secondary" data-figure="next" ${index === FIGURE_EXERCISES.length - 1 ? 'disabled' : ''}>Next</button></div>
+    </div>`;
+    let active = true;
+    const onSubmit = event => { event.preventDefault(); submit(); };
+    const onClick = event => {
+      const action = event.target.closest('[data-figure]')?.dataset.figure;
+      if (!action) return;
+      if (action === 'exit') { capture(); onExit(); return; }
+      if (action === 'next' || action === 'previous') {
+        capture();
+        configureKeyboard()?.hide();
+        index = Math.max(0, Math.min(FIGURE_EXERCISES.length - 1, index + (action === 'next' ? 1 : -1)));
+        root = null;
+        render(container);
+        field()?.focus({ preventScroll: true });
+      } else if (action === 'keyboard') {
+        const keyboard = configureKeyboard();
+        field()?.focus({ preventScroll: true });
+        if (keyboard?.visible) keyboard.hide();
+        else keyboard?.show();
+      } else if (action === 'reveal' && !attempt.result) {
+        attempt.draft = value();
+        attempt.result = 'revealed';
+        configureKeyboard()?.hide();
+        feedback();
+        playSound('assisted');
+      }
+    };
+    const onInput = () => {
+      attempt.draft = value();
+      root.querySelector('#figure-input-feedback').hidden = true;
+    };
+    const onKey = event => {
+      if (event.key === 'Enter' && !event.isComposing && event.target.closest('#figure-answer')) {
+        event.preventDefault(); event.stopPropagation(); submit();
+      }
+    };
+    const keyboard = configureKeyboard();
+    const geometry = () => {
+      if (!active || !root?.querySelector('#figure-keyboard')) return;
+      const visible = Boolean(keyboard?.visible);
+      root.querySelector('#figure-keyboard').setAttribute('aria-expanded', String(visible));
+      if (visible) requestAnimationFrame(() => {
+        if (!active) return;
+        const answer = root?.querySelector('.figure-answer-form');
+        if (answer && keyboard.boundingRect?.height > 0) {
+          const overflow = answer.getBoundingClientRect().bottom - keyboard.boundingRect.top + 16;
+          if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'instant' });
+        }
+      });
+    };
+    root.addEventListener('submit', onSubmit);
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', onInput);
+    root.addEventListener('keydown', onKey, true);
+    keyboard?.addEventListener('geometrychange', geometry);
+    field().value = attempt.draft;
+    customElements.whenDefined('math-field').then(() => {
+      if (!active) return;
+      const old = field();
+      if (!old || old.tagName === 'MATH-FIELD') return;
+      const mf = document.createElement('math-field');
+      mf.id = old.id;
+      mf.className = old.className;
+      mf.setAttribute('aria-label', 'Your answer');
+      mf.setAttribute('aria-describedby', 'figure-instruction figure-input-feedback');
+      mf.mathVirtualKeyboardPolicy = 'manual';
+      mf.setAttribute('math-virtual-keyboard-policy', 'manual');
+      mf.value = attempt.draft;
+      mf.addEventListener('beforeinput', event => {
+        if (event.inputType === 'insertLineBreak' || event.data === 'insertLineBreak') {
+          event.preventDefault(); submit();
+        }
+      });
+      const focused = document.activeElement === old;
+      old.replaceWith(mf);
+      if (focused) mf.focus({ preventScroll: true });
+      if (attempt.result) feedback();
+    });
+    if (attempt.result) feedback();
+    disposeListeners = () => {
+      active = false;
+      container.removeEventListener('submit', onSubmit);
+      container.removeEventListener('click', onClick);
+      container.removeEventListener('input', onInput);
+      container.removeEventListener('keydown', onKey, true);
+      keyboard?.removeEventListener('geometrychange', geometry);
+    };
+  }
+
+  function submit() {
+    const attempt = attempts[index];
+    if (attempt.result) return;
+    const raw = value().trim();
+    const result = checkFigureAnswer(raw, current());
+    if (!result.valid || result.form === false) {
+      const notice = root.querySelector('#figure-input-feedback');
+      notice.textContent = result.error;
+      notice.hidden = false;
+      field()?.focus({ preventScroll: true });
+      return;
+    }
+    attempt.draft = raw;
+    attempt.result = result.correct ? 'correct' : 'wrong';
+    configureKeyboard()?.hide();
+    feedback();
+    playSound(result.correct ? 'correct' : 'mistake');
+  }
+
+  function feedback() {
+    const q = current();
+    const result = attempts[index].result;
+    const correct = result === 'correct';
+    const answer = field();
+    answer.readOnly = true;
+    answer.classList.toggle('correct', correct);
+    answer.classList.toggle('wrong', result === 'wrong');
+    root.querySelector('#figure-check').disabled = true;
+    root.querySelector('[data-figure="reveal"]').disabled = true;
+    root.querySelector('#figure-keyboard').disabled = true;
+    root.querySelector('#figure-input-feedback').hidden = true;
+    for (const theme of ['light', 'dark']) {
+      const image = root.querySelector('.figure-' + theme);
+      image.src = `./assets/figures/${q.id}-correction-${theme}.svg`;
+      image.alt = q.correctionAlt;
+    }
+    const panel = root.querySelector('#figure-feedback');
+    panel.className = 'feedback ' + (correct ? 'correct' : result === 'wrong' ? 'wrong' : 'assisted');
+    panel.hidden = false;
+    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-solution">${q.steps.map(step => tex(step, true)).join('')}</div>`;
+    root.querySelector('[data-figure="next"]:not(:disabled)')?.focus({ preventScroll: true });
+  }
+
+  return { render, capture };
+}

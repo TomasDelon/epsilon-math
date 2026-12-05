@@ -1,0 +1,32 @@
+.preview-badge { font-size: 10px; font-weight: 650; letter-spacing: .03em; padding: 3px 6px; border-radius: 5px; background: var(--accent2); color: var(--accentInk); }
+.figure-preview-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding: 16px 20px; }
+.figure-preview-link p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.figure-given { font-size: clamp(17px, 3.8vw, 22px); margin-block: 4px 12px; min-width: 0; }
+.math-figure { margin: 0 auto 18px; width: min(100%, 420px); }
+.math-figure img { width: 100%; height: auto; display: block; }
+.math-figure .figure-dark { display: none; }
+:root[data-theme="dark"] .math-figure .figure-light { display: none; }
+:root[data-theme="dark"] .math-figure .figure-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .math-figure .figure-light { display: none; }
+  :root:not([data-theme="light"]) .math-figure .figure-dark { display: block; }
+}
+.figure-instruction { text-align: center; font-size: 15px; }
+.figure-answer-form { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.figure-answer-prefix { font-size: 22px; white-space: nowrap; }
+.figure-editor-tools { justify-content: space-between; margin-left: 0; }
+.figure-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.figure-navigation > span { font-size: 12px; }
+.figure-review .feedback p { margin-top: 6px; font-size: 14px; }
+.figure-solution { font-size: 17px; overflow-x: auto; }
+.figure-solution .katex-display { margin: 12px 0 0; text-align: left; }
+.figure-review .question-head { margin-bottom: 16px; }
+@media (max-width: 450px) {
+  .figure-review .practice-head { flex-wrap: wrap; gap: 8px; }
+  .figure-answer-form { gap: 7px; }
+  .figure-answer-prefix { font-size: 17px; }
+  .figure-answer-form .check-button { padding-inline: 12px; }
+  .figure-preview-link { padding: 14px; gap: 10px; }
+  .figure-preview-link .btn { flex: none; }
+  .preview-badge { display: none; }
+}

@@ -1,0 +1,12 @@
+Mathematical labels in these SVG images were rendered with MathJax 3.2.2.
+They include MathJax TeX font glyph paths.
+
+Copyright (c) 2017-2022 The MathJax Consortium
+Copyright (c) 2018-2022 The MathJax Consortium
+
+Licensed under the Apache License, Version 2.0. See LICENSE-MATHJAX.txt.
+MathJax project: https://github.com/mathjax/MathJax-src
+
+The new mathematical scene compositions are part of epsilon-math.
+The private external Mathematical Illustration Studio engine is not
+redistributed and is not relicensed by this notice.

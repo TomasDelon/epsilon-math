@@ -8,15 +8,19 @@ import { pathToFileURL } from 'node:url';
 import { MAX_SNAPSHOT_BYTES, ProgressStore } from './storage.ts';
 import { UpdateController } from './updates.ts';
 import { confirmMacUpdate } from './mac-updater.ts';
+import { profileDirectory, requirePreviewDirectory } from './profile.ts';
+
+declare const __EPSILON_PREVIEW__: boolean;
+const previewBuild = __EPSILON_PREVIEW__;
+const previewUpdateState = { status: 'idle' as const, message: 'Preview builds are installed separately. Stable updates are unchanged.' };
 
 const APP_URL = 'epsilon://app/index.html';
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'";
 protocol.registerSchemesAsPrivileged([{ scheme: 'epsilon', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
-app.setName('epsilon-math');
+app.setName(previewBuild ? 'epsilon-math-preview' : 'epsilon-math');
 // The stable profile path is independent of the installed binary and its version.
-app.setPath('userData', process.env.EPSILON_PROFILE_DIR
-  ? resolve(process.env.EPSILON_PROFILE_DIR)
-  : join(app.getPath('appData'), 'epsilon-math'));
+app.setPath('userData', profileDirectory(app.getPath('appData'), previewBuild, process.env.EPSILON_PROFILE_DIR));
+if (previewBuild) app.setPath('sessionData', app.getPath('userData'));
 
 let window: BrowserWindow | null = null;
 let store: ProgressStore | undefined;
@@ -46,7 +50,7 @@ function readConfig(): void {
   if (config?.version !== 1 || typeof config.directory !== 'string' || !isAbsolute(config.directory)) {
     throw new Error('The data directory configuration is invalid. Your progress has not been changed.');
   }
-  directory = config.directory;
+  directory = previewBuild ? requirePreviewDirectory(app.getPath('userData'), config.directory) : config.directory;
   store = new ProgressStore(directory);
 }
 
@@ -69,7 +73,8 @@ function localPhotos(): Record<string, string> {
 function bootstrap() {
   return {
     configured: Boolean(store), directory, suggestedDirectory,
-    version: app.getVersion(), ...(store?.load() ?? { revision: 0, state: null }), photos: localPhotos(),
+    version: app.getVersion(), channel: previewBuild ? 'preview' : 'stable',
+    ...(store?.load() ?? { revision: 0, state: null }), photos: localPhotos(),
   };
 }
 
@@ -102,6 +107,7 @@ async function prepareClose(): Promise<boolean> {
 function registerIpc(): void {
   handle('app:bootstrap', bootstrap);
   handle('data:choose-directory', async () => {
+    if (previewBuild) return suggestedDirectory;
     const selection = await dialog.showOpenDialog(window!, {
       title: 'Choose your ε-math data folder', defaultPath: suggestedDirectory,
       properties: ['openDirectory', 'createDirectory'],
@@ -112,7 +118,9 @@ function registerIpc(): void {
   handle('data:setup', (requested?: string) => {
     if (store) return bootstrap();
     if (requested && requested !== chosenDirectory && requested !== suggestedDirectory) throw new Error('Choose the folder using the folder picker.');
-    const nextDirectory = requested || suggestedDirectory;
+    const nextDirectory = previewBuild
+      ? requirePreviewDirectory(app.getPath('userData'), requested || suggestedDirectory)
+      : requested || suggestedDirectory;
     const candidate = new ProgressStore(nextDirectory);
     try { atomicJson(configFile, { version: 1, directory: nextDirectory }); }
     catch (error) { candidate.close(); throw error; }
@@ -160,14 +168,15 @@ function registerIpc(): void {
     current.replace(nextState, before.revision);
     return current.load();
   });
-  handle('update:state', () => updater?.getState() ?? { status: 'idle' });
+  handle('update:state', () => previewBuild ? previewUpdateState : updater?.getState() ?? { status: 'idle' });
   handle('update:confirm-boot', async () => {
-    if (app.isPackaged && process.platform === 'darwin' && store?.load().state)
+    if (!previewBuild && app.isPackaged && process.platform === 'darwin' && store?.load().state)
       await confirmMacUpdate(app.getPath('exe'), app.getVersion(), process.argv);
   });
-  handle('update:check', () => updater!.check());
-  handle('update:download', () => updater!.download());
+  handle('update:check', () => previewBuild ? previewUpdateState : updater!.check());
+  handle('update:download', () => previewBuild ? previewUpdateState : updater!.download());
   handle('update:install', async () => {
+    if (previewBuild) return previewUpdateState;
     const result = await updater!.install();
     if (result.status !== 'installing') {
       closePermitted = false;
@@ -186,7 +195,7 @@ function createWindow(): void {
   closePermitted = false;
   quitRequested = false;
   window = new BrowserWindow({
-    title: 'ε-math', width: 1180, height: 840, minWidth: 360, minHeight: 540,
+    title: previewBuild ? 'ε-math Preview' : 'ε-math', width: 1180, height: 840, minWidth: 360, minHeight: 540,
     backgroundColor: '#fafaf7', show: false, autoHideMenuBar: true,
     icon: join(__dirname, 'renderer/assets/logo.png'),
     webPreferences: {
@@ -200,7 +209,7 @@ function createWindow(): void {
   window.webContents.on('will-attach-webview', event => event.preventDefault());
   window.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   window.webContents.session.setPermissionCheckHandler(() => false);
-  updater = new UpdateController(window, async () => {
+  if (!previewBuild) updater = new UpdateController(window, async () => {
     if (process.platform === 'darwin' && app.isPackaged && directory) {
       const bundle = realpathSync(dirname(dirname(dirname(app.getPath('exe')))));
       const data = realpathSync(directory);
@@ -238,7 +247,7 @@ function createWindow(): void {
   window.on('closed', () => { updater?.dispose(); updater = undefined; window = null; });
   void window.loadURL(APP_URL);
   // Metadata checks never download or install an update and never block offline study.
-  if (app.isPackaged && ['linux', 'darwin'].includes(process.platform) && !process.env.EPSILON_DISABLE_UPDATE_CHECK) {
+  if (!previewBuild && app.isPackaged && ['linux', 'darwin'].includes(process.platform) && !process.env.EPSILON_DISABLE_UPDATE_CHECK) {
     const firstCheck = setTimeout(() => { void updater?.check(); }, 12000);
     firstCheck.unref();
   }
@@ -263,7 +272,10 @@ if (!app.requestSingleInstanceLock()) {
         return new Response(result.body, { status: result.status, headers });
       } catch { return new Response('Not found', { status: 404 }); }
     });
-    try { readConfig(); }
+    try {
+      if (previewBuild) requirePreviewDirectory(app.getPath('userData'), suggestedDirectory);
+      readConfig();
+    }
     catch (error) {
       dialog.showErrorBox('ε-math could not open your progress', `${error instanceof Error ? error.message : String(error)}\n\nYour existing files have not been replaced.\nConfiguration: ${configFile}`);
       app.quit(); return;
@@ -271,7 +283,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc();
     createWindow();
     app.on('activate', () => { if (!window) createWindow(); });
-    const dailyCheck = setInterval(() => { if (app.isPackaged && ['linux', 'darwin'].includes(process.platform) && !process.env.EPSILON_DISABLE_UPDATE_CHECK) void updater?.check(); }, 24 * 60 * 60 * 1000);
+    const dailyCheck = setInterval(() => { if (!previewBuild && app.isPackaged && ['linux', 'darwin'].includes(process.platform) && !process.env.EPSILON_DISABLE_UPDATE_CHECK) void updater?.check(); }, 24 * 60 * 60 * 1000);
     dailyCheck.unref();
   }).catch(error => { dialog.showErrorBox('ε-math could not start', String(error)); app.quit(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
