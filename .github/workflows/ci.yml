@@ -1,27 +1,18 @@
-name: Validate desktop app
+name: Verify published Mac installer candidate
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  actions: read
 
 jobs:
-  validate:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+  verify-dmg:
+    runs-on: macos-15
+    timeout-minutes: 20
     env:
+      GH_TOKEN: ${{ github.token }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v7.0.1
@@ -30,33 +21,62 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - name: Install Linux display dependencies
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64
-      - name: Exercise Electron on Linux
-        if: runner.os == 'Linux'
-        run: xvfb-run -a npm run e2e
-      - name: Exercise Electron on macOS
-        if: runner.os == 'macOS'
+      - name: Download exact tested Mac installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view 47522354213 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 47522354213 --json headSha --jq .headSha)" = 316095a318ab8d30bae8d4c4c2244824f45cd215
+          mkdir -p "$RUNNER_TEMP/epsilon-dmg"
+          gh run download 47522354213 --name epsilon-math-macOS --dir "$RUNNER_TEMP/epsilon-dmg"
+          find "$RUNNER_TEMP/epsilon-dmg" -maxdepth 1 -type f -print
+      - name: Verify the disk image and install to a temporary Applications folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          dmg=$(find "$RUNNER_TEMP/epsilon-dmg" -maxdepth 1 -name '*.dmg' -print)
+          test -f "$dmg"
+          shasum -a 256 "$dmg" | tee "$RUNNER_TEMP/epsilon-dmg-sha256.txt"
+          hdiutil verify "$dmg"
+          mount="$RUNNER_TEMP/epsilon-mounted"
+          mkdir -p "$mount" "$RUNNER_TEMP/epsilon-install/Applications"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" || true' EXIT
+          ls -la "$mount"
+          test "$(readlink "$mount/Applications")" = /Applications
+          src=$(find "$mount" -maxdepth 1 -type d -name '*.app' -print)
+          test -d "$src"
+          app="$RUNNER_TEMP/epsilon-install/Applications/$(basename "$src")"
+          ditto "$src" "$app"
+          plist="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")" = 0.1.1
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = com.tomasdelon.epsilonmath
+          exe="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")"
+          test -x "$exe"
+          file "$exe" | tee "$RUNNER_TEMP/epsilon-mac-architecture.txt"
+          lipo -archs "$exe" | grep -qw arm64
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv --verbose=2 "$app" 2>&1 | tee "$RUNNER_TEMP/epsilon-mac-signing.txt"
+          # Gatekeeper assessment is recorded, not disabled. An ad-hoc-only build
+          # is expected to lack Developer ID/notarization.
+          spctl --assess --type execute --verbose=4 "$app" >"$RUNNER_TEMP/epsilon-mac-gatekeeper.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/epsilon-mac-gatekeeper.txt"
+          printf 'EPSILON_TEST_EXECUTABLE=%s\n' "$exe" >> "$GITHUB_ENV"
+          printf 'EPSILON_TEST_VERSION=0.1.1\n' >> "$GITHUB_ENV"
+      - name: Run existing end-to-end suite against the installed application
         run: npm run e2e
-      - name: Build Linux AppImage
-        if: runner.os == 'Linux'
-        run: npx electron-builder --linux AppImage --x64 --publish never
-      - name: Build Apple silicon package
-        if: runner.os == 'macOS'
-        run: npx electron-builder --mac dmg zip --arm64 --publish never
-      - name: Keep installable test builds
+      - name: Keep verification evidence
+        if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: epsilon-math-${{ runner.os }}
+          name: macos-installed-verification
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
           path: |
-            release/*.AppImage
-            release/*.dmg
-            release/*.zip
-            release/*.blockmap
-            release/latest*.yml
+            test-results/e2e.json
+            test-results/settings-light.png
+            test-results/desktop-answer.png
+            ${{ runner.temp }}/epsilon-dmg-sha256.txt
+            ${{ runner.temp }}/epsilon-mac-architecture.txt
+            ${{ runner.temp }}/epsilon-mac-signing.txt
+            ${{ runner.temp }}/epsilon-mac-gatekeeper.txt

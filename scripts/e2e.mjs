@@ -18,11 +18,18 @@ const errors = [];
 const requests = [];
 const checks = [];
 async function launch() {
+  const executablePath = process.env.EPSILON_TEST_EXECUTABLE;
   application = await electron.launch({
-    args: [root, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+    ...(executablePath ? { executablePath } : {}),
+    args: [...(executablePath ? [] : [root]), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
     env: { ...process.env, EPSILON_PROFILE_DIR: profile, EPSILON_DISABLE_UPDATE_CHECK: '1' },
     timeout: 45000,
   });
+  if (executablePath) {
+    const native = await application.evaluate(({ app }) => ({ packaged: app.isPackaged, version: app.getVersion() }));
+    assert.equal(native.packaged, true);
+    assert.equal(native.version, process.env.EPSILON_TEST_VERSION);
+  }
   page = await application.firstWindow();
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
