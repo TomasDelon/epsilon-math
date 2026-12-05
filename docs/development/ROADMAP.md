@@ -12,6 +12,8 @@ The original four-tab shell, yellow palette, input, 107 exercises, rewards and p
 
 After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of the solution's vertical scrollbar and crowded mathematical lines. `0.2.0-preview.3` (`4b03a36`) uses separate block steps, 16 px spacing and natural content height. It retains the graph disclosure rule and passed Linux/Mac packaged and narrow-layout checks in run 47541301141. The exact candidate was installed and opened on Linux. Owner visually approved preview.3 on 2026-12-05 and authorized stage 2. Later lesson designs still need separate review.
 
+Owner visually approved the corrected automatic-help and Skills-grid candidate preview.5 (`d84d5b5`) on 2026-12-05; Linux and macOS CI 47568651213 passed. Stage 3 is authorized. The next design requires independent review.
+
 ## Stages
 
 | Stage | Deliverable | Review gate |

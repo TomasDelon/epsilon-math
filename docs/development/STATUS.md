@@ -48,7 +48,7 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 
 ## Next checkpoint
 
-Verify and present corrected preview.5 stage 2 in the actual app for visual review. Do not advance to stage 3 or 3A until the lesson design is reviewed. Keep stable unchanged.
+Preview.5 approved; continue stage 3 (minimal course selection, diagnostic and recall queue). Stage 3A still needs a separate stage 3 review. Keep stable unchanged.
 
 ## Stage 2 local review delivery (2026-12-05)
 
@@ -69,5 +69,9 @@ Owner requested the three changes recorded in DESIGN_APPROVALS.md. Preview.4 CI 
 - Linux x64 AppImage: 127189698 bytes; SHA-256 9d0194027dc1a8653e77f5431079e750c8b6d33bae41dd02db00123897acf88e.
 - Typecheck and all 55 unit tests passed (48 baseline + 7 adaptive). Original stable development Electron E2E passed all 107 authored MathLive round trips. Both development and exact packaged Linux figure/adaptive suites passed. Tests exercised the normal Skills grid, absence of separate feature panels/help toggles, compact one-line example, per-skill support fading 2→1→0, escalating 0→1→2 and fading again with fresh variants, bounded repair, domain restrictions, explicit self-check, delayed eligibility, persistence, four widths/two themes, original progress isolation, zero renderer errors and zero remote practice requests. Delayed eligibility was tested with simulated elapsed time. The 360px dark-mode help screenshot was visually inspected.
 - Separate local review install: ~/Applications/epsilon-math-preview.5-review/epsilon-math-preview.5.AppImage; launcher ε-math Preview.5 (Automatic assistance review); isolated profile ~/.config/epsilon-math-preview-reviews/0.2.0-preview.5/preview. Process and renderer confirmed active. Preview.3 and preview.4 installer digests preserved; stable main remains d765fbd. Review data was not copied from the original profile.
-- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47568651213; Linux job successful, macOS job still in progress at delivery. No new public preview release, stable publication or visual approval claimed.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47568651213; Both Linux and macOS jobs subsequently confirmed successful. No new public preview release, stable publication or visual approval claimed.
 - To review: complete first-run setup if needed, then select Home > Skills > Distribution & derivatives (Test skill). The figure fixtures are under Quadratics, Geometric sequences and Tangents. The current finite test skill implements automatic support; generalization across the full curriculum and original bank is a later integration gate. Stage 2 design remains pending review; stages 3 and 3A have not begun.
+
+## Stage 2 approval and stage 3 authorization (2026-12-05)
+
+Owner approved preview.5 (`d84d5b5`) in the actual app. Verified live CI 47568651213: success on Ubuntu 24.04 and macOS 15, exact source `d84d5b5356fa5104ef553097c00339a05d666828`. Installed Linux digest matches the record. No physical Mac acceptance or stable publication claimed. Proceed with a bounded course-selection, diagnostic and recall slice; preserve approved adaptive UI and Skills navigation.

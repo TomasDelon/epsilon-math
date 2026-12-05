@@ -50,7 +50,7 @@ The exact packaged Linux build was installed and opened for review. Owner visual
 
 ## Local stage 2 review
 
-Preview.4 is a historical separate review copy; its Linux and Mac CI passed but the owner requested design corrections. Preview.5 is the next review candidate. After first-run setup, select Home > Skills > Distribution & derivatives (Test skill). The figure fixtures are under Quadratics, Geometric sequences and Tangents. See STATUS.md for exact candidate and evidence. Neither stable publication nor new visual approval is implied.
+Preview.4 is a historical separate review copy; its Linux and Mac CI passed but the owner requested design corrections. Preview.5 passed Linux and macOS CI and was visually approved on 2026-12-05; stage 3 is authorized. After first-run setup, select Home > Skills > Distribution & derivatives (Test skill). The figure fixtures are under Quadratics, Geometric sequences and Tangents. See STATUS.md for exact candidate and evidence. Neither stable publication nor new visual approval is implied.
 
 ## Install on Linux
 
