@@ -5,7 +5,7 @@
 | Existing v0.1.2 application | Preserved baseline | Four tabs, approved settings, yellow palette, existing practice and rewards |
 | Mathematical figure preview.1 (`0.2.0-preview.1`, `7ef9366`) | Changes requested | Question graphs and grid disclose answers before calculation; design not approved |
 | Mathematical figure preview.2 (`0.2.0-preview.2`, `294f86d`) | Changes requested | Graph disclosure corrected; solution shows a vertical scrollbar and crowded mathematical lines |
-| Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Verified; awaiting owner review | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
+| Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Visually approved by owner (2026-12-05); verified | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
 | Adaptive lesson, course selection and exam mode | Not yet designed or approved | Follow the iterative roadmap after the figure review |
 | Multi-part exercises (stage 3A) | Requirement accepted; implementation and visual approval pending | One real five-part exercise, semantic inputs, detailed correction, Continue/history, fact provenance and resume; initial fixture unscored. Review before bulk import; see [MULTIPART.md](MULTIPART.md) |
 
@@ -14,3 +14,5 @@ The instruction to proceed authorizes building and testing the candidate. It doe
 The requested teaching constraint applies to calculation exercises: a graph must not provide the answer before the learner calculates it. Removing root or vertex labels while leaving a readable grid is insufficient. Graph-reading activities would require a separately defined objective and review.
 
 The requested presentation correction is readable spacing between mathematical steps without an internal vertical scrollbar. Passing automated layout checks will support, but not replace, review of the actual candidate.
+
+2026-12-05: owner explicitly stated “Apruebo visualmente preview.3. Registra la aprobación y comienza la etapa 2.” Approval applies to the actual verified figure candidate `4b03a3607bdcc72af80492e103f227a006aeb450`, including calculation-first disclosure, spacing and natural solution height. It authorizes stage 2, not its future design or stable publication.

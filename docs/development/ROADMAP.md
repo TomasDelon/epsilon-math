@@ -10,7 +10,7 @@ The original four-tab shell, yellow palette, input, 107 exercises, rewards and p
 
 `0.2.0-preview.1` (`7ef9366`) required changes because its question graphs and grid allowed answers, such as a vertex coordinate, to be read before calculation. For all three calculation fixtures, show the expression and answer input first. Reveal the graph only after Check produces feedback or the learner explicitly chooses Show solution. Removing answer labels alone does not satisfy this requirement.
 
-After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of the solution's vertical scrollbar and crowded mathematical lines. `0.2.0-preview.3` (`4b03a36`) uses separate block steps, 16 px spacing and natural content height. It retains the graph disclosure rule and passed Linux/Mac packaged and narrow-layout checks in run 47541301141. It is installed and open on Linux; owner approval is pending.
+After trying `0.2.0-preview.2` (`294f86d`), the owner requested correction of the solution's vertical scrollbar and crowded mathematical lines. `0.2.0-preview.3` (`4b03a36`) uses separate block steps, 16 px spacing and natural content height. It retains the graph disclosure rule and passed Linux/Mac packaged and narrow-layout checks in run 47541301141. The exact candidate was installed and opened on Linux. Owner visually approved preview.3 on 2026-12-05 and authorized stage 2. Later lesson designs still need separate review.
 
 ## Stages
 

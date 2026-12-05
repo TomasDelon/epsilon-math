@@ -47,8 +47,7 @@ scrollbar and more space between mathematical lines. Preview.3 targets separate
 block steps with 16 px gaps and natural height, preserving the graph constraint.
 Its source `4b03a36` passed Linux and macOS verification in
 [run 47541301141](https://github.com/TomasDelon/epsilon-math/actions/runs/47541301141).
-The exact packaged Linux build was installed and opened for review. Owner design
-approval remains pending; automated checks do not replace it.
+The exact packaged Linux build was installed and opened for review. Owner visually approved the exact preview.3 candidate on 2026-12-05; subsequent adaptive designs require separate approval. Automated checks do not replace review.
 
 ## Install on Linux
 

@@ -2,11 +2,11 @@
 
 ## Current checkpoint
 
-Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Current correction candidate: `0.2.0-preview.3`, source `4b03a3607bdcc72af80492e103f227a006aeb450`, verified and awaiting owner review.
+Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Current correction candidate: `0.2.0-preview.3`, source `4b03a3607bdcc72af80492e103f227a006aeb450`, verified and visually approved on 2026-12-05; stage 2 authorized.
 
 [Published preview.3](https://github.com/TomasDelon/epsilon-math/releases/tag/v0.2.0-preview.3) includes the Linux AppImage, Apple Silicon DMG/ZIP, exact build records and verification evidence. All six uploaded assets matched their local SHA-256 digests. It is a prerelease; GitHub's latest stable release remains v0.1.2.
 
-Stages 0 and 1 have a working preview. Preview.2 corrected question-stage answer disclosure: all three fixtures show expression and input first, with graphs disclosed only after Check produces feedback or explicit Show solution. Actual use of preview.2 revealed a vertical scrollbar and crowded lines in the solution. Preview.3 addresses that layout with separate block steps, 16 px spacing and natural content height. The visible changes exist only in the preview channel. No candidate has design approval or stable promotion.
+Stages 0 and 1 have a working preview. Preview.2 corrected question-stage answer disclosure: all three fixtures show expression and input first, with graphs disclosed only after Check produces feedback or explicit Show solution. Actual use of preview.2 revealed a vertical scrollbar and crowded lines in the solution. Preview.3 addresses that layout with separate block steps, 16 px spacing and natural content height. The visible changes exist only in the preview channel. Preview.3 has explicit visual approval; no stable promotion has occurred.
 
 ### Implemented
 
@@ -28,7 +28,7 @@ Stages 0 and 1 have a working preview. Preview.2 corrected question-stage answer
 - Preview.2 [run 47540644518](https://github.com/TomasDelon/epsilon-math/actions/runs/47540644518) passed Linux. The installed Mac test failed when it checked the keyboard's accessibility state before the asynchronous geometry notification. Preview.3 waits for both keyboard visibility and the accessibility state, with a bounded timeout.
 - Preview.3 passed [Linux and macOS CI run 47541301141](https://github.com/TomasDelon/epsilon-math/actions/runs/47541301141), including 48 unit tests per platform, the original application, development and packaged previews, both themes and widths of 360, 640, 800 and 1180 pixels. New checks measure solution scroll sizes, mathematical content bounds and at least 15 px between mathematical steps.
 - The exact Linux AppImage was additionally tested, installed and opened on the owner's desktop. Before/after checks preserved the stable binary, configuration, local photos and both study progress snapshots. The Mac DMG, arm64 identity, ad-hoc signature and installed application passed on the GitHub runner.
-- Owner design review: preview.1 and preview.2 require changes; preview.3 is pending. No claim of physical Mac acceptance or Apple notarization.
+- Owner design review: preview.1 and preview.2 require changes; preview.3 approved on 2026-12-05. No claim of physical Mac acceptance or Apple notarization.
 
 ### Independent content preparation
 
@@ -44,4 +44,4 @@ A multi-part examination exercise requirement is now recorded as stage 3A, befor
 
 ## Next checkpoint
 
-The verified preview.3 is open on Linux for owner review. Record approval or requested changes against source `4b03a36` before establishing the next lesson component design. Keep the stable installation and its automatic update channel separate throughout review.
+Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized stage 2. Next: implement and verify the smallest distributivity and quotient-rule lesson in the isolated preview, then present the actual new interaction for a separate visual review. Keep stable unchanged.
