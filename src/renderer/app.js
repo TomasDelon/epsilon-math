@@ -1,4 +1,5 @@
 import { createProgressStore } from "./progress-store.js";
+import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
 import { CATEGORIES, BANK } from "./content.js";
@@ -1630,16 +1631,26 @@ function renderRewards() {
     `<div class="section-head"><h2>Prizes</h2><p>${distinct} / ${BANK.length} solved</p></div><div class="prize-grid">${prizes.map(prizeCard).join("")}</div><section class="panel levelpanel" style="margin-bottom:20px">${rankPanel(l)}</section><div class="section-head"><h2>Ranks</h2><p>${state.wins} wins</p></div><div class="panel ranks">${RANKS.map((r, i) => `<div class="rank-row ${l.level === i + 1 ? "rank-current" : ""}">${rankMedal(r, "small")}<div class="rank-name"><strong>${r.name}</strong><small>${r.min} ${r.min === 1 ? "victory" : "victories"}</small></div><span class="rank-status">${l.level === i + 1 ? "Current rank" : state.wins >= r.min ? "Unlocked" : "Locked"}</span></div>`).join("")}</div><div class="section-head" style="margin-top:24px"><h2>Achievements</h2><p>${badges.filter((r) => state.earned[r.id]).length} / ${badges.length} unlocked</p></div><div class="reward-grid">${badges.map((r) => `<div class="panel reward ${state.earned[r.id] ? "unlocked" : "locked"}"><div class="reward-mark"><img class="achievement-art" src="${PRIZE_ART.badge}" alt=""></div><h3>${e(r.name)}</h3><p>${e(r.desc)}</p><span class="reward-status" aria-label="${state.earned[r.id] ? "Unlocked" : "Locked"}">${gameIcon(state.earned[r.id] ? "check" : "lock")}</span></div>`).join("")}</div>`;
 }
 function renderSettings() {
-  root.innerHTML =
-    pageTitle("Settings", "") +
-    `<div class="settings-grid"><section class="panel"><h2>Preferences</h2><label class="sound-setting"><input id="sound-effects" type="checkbox" ${state.settings.sound ? "checked" : ""}><span>Sound effects</span></label><label><span class="field-label">Appearance</span><select class="select" id="theme"><option value="system" ${state.settings.theme === "system" ? "selected" : ""}>System</option><option value="light" ${state.settings.theme === "light" ? "selected" : ""}>Light</option><option value="dark" ${state.settings.theme === "dark" ? "selected" : ""}>Dark</option></select></label><label><span class="field-label">Daily goal</span><select id="daily-goal" class="select">${DAILY_GOALS.map((n) => `<option value="${n}" ${state.settings.dailyGoal === n ? "selected" : ""}>${n ? n + " wins" : "Off"}</option>`).join("")}</select></label><label><span class="field-label">Default session length</span><select id="session-size" class="select">${[6, 12, 20].map((v) => `<option value="${v}" ${v === state.settings.size ? "selected" : ""}>${v} exercises</option>`).join("")}</select></label></section>${updatesCard()}<section class="panel"><h2>Progress data</h2><p class="data-directory">${e(appInfo.directory)}</p><div class="start-actions">${btn("Open folder", "reveal-data", "secondary")}${btn("Create backup", "backup", "secondary")}</div><div class="start-actions">${btn("Export progress", "export", "secondary")}${btn("Import progress", "import", "secondary")}</div>${btn("Reset all progress", "reset", "danger")}</section><section class="panel"><details class="technical"><summary>How reviews work</summary><p>One new or due correct recall = one victory. Early reviews and hints earn no XP.</p><p>A new or due independent recall advances one stage. After an error or assisted answer, a related exercise can appear after two other attempts. The original is scheduled again in two minutes.</p><p>Answer streaks carry across sessions. A wrong or assisted answer resets the streak; early correct reviews count toward the streak but not XP.</p><div class="summary-list">${["Relearn · 2 min", "Stage 1 · 10 min", "Stage 2 · 1 day", "Stage 3 · 3 days", "Stage 4 · 7 days", "Stage 5 · 14 days", "Stage 6 · 30 days"].map((s, i) => `<div class="summary-line"><span>${s}</span><small>${WEIGHTS[i]}% mastery weight</small></div>`).join("")}</div><p>Mastery = average stage weight. Unseen exercises count as 0%.</p></details></section><section class="panel"><details class="technical"><summary>Answer checking</summary><p>The checker uses exact rational polynomial arithmetic, not random numerical sampling. Equivalent expressions are accepted, with additional expansion or final-value checks where required.</p><p>It supports integer powers, decimals, fractions, and numeric absolute values and exact rational square roots. Symbolic rational expressions are compared on their common domain; the original restrictions still apply. It does not prove that two expressions have identical domains.</p><p>The exercise bank is fixed so that reviews of the same skill can be tracked consistently. All questions and solutions are typeset from LaTeX with embedded KaTeX. The MathLive editor, keyboard, and math fonts are included in the app and work offline. Progress is saved in the selected data folder. Legacy progress may have a conservative reconstructed victory count.</p></details></section></div>${warning()}`;
+  const open = [...root.querySelectorAll(".settings-disclosure[open]")].map(el => el.id);
+  root.innerHTML = renderSettingsPage({
+    settings: state.settings,
+    directory: appInfo.directory,
+    updateCard: updatesCard(),
+    escapeHTML: e,
+    button: btn,
+    intervals: ["2 min", "10 min", "1 day", "3 days", "7 days", "14 days", "30 days"],
+    weights: WEIGHTS,
+  });
+  for (const id of open) {
+    const disclosure = document.getElementById(id);
+    if (disclosure) disclosure.open = true;
+  }
 }
 function render() {
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
     $("#update-notice").hidden =
-      view === "settings" ||
       !["available", "ready"].includes(updateState.status);
   switch (view) {
     case "overview":
@@ -1699,6 +1710,14 @@ document.addEventListener("click", async (ev) => {
       break;
     case "settings":
       navTo("settings");
+      break;
+    case "view-update":
+      if (view !== "settings") navTo("settings");
+      $("#settings-updates")?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      $("#settings-updates button")?.focus({ preventScroll: true });
+      break;
+    case "recommended-settings":
+      await changePreferences(newState().settings, () => toast("Recommended settings restored. Progress unchanged."));
       break;
     case "setup":
       setup();
@@ -1806,11 +1825,16 @@ document.addEventListener("change", (ev) => {
   if (!appInfo.configured || !canWrite()) return;
   const input = ev.target;
   if (input.id === "sound-effects") setSoundEnabled(input.checked);
-  if (input.id === "session-size")
+  if (input.id === "session-size" && [6, 12, 20].includes(Number(input.value)))
     changePreferences({ size: Number(input.value) });
-  if (input.id === "daily-goal" && DAILY_GOALS.includes(Number(input.value)))
-    changePreferences({ dailyGoal: Number(input.value) });
-  if (input.id === "theme") changePreferences({ theme: input.value });
+  if (input.type !== "radio" || !input.checked) return;
+  const key = input.dataset.setting, value = input.value;
+  if (key === "dailyGoal" && DAILY_GOALS.includes(Number(value)))
+    changePreferences({ dailyGoal: Number(value) });
+  if (key === "size" && [6, 12, 20].includes(Number(value)))
+    changePreferences({ size: Number(value) });
+  if (key === "theme" && ["system", "light", "dark"].includes(value))
+    changePreferences({ theme: value });
 });
 // Refresh due counts after returning from the background, while preserving drafts.
 document.addEventListener("visibilitychange", () => {
@@ -1974,6 +1998,7 @@ function retrySave() {
 
 async function changePreferences(changes, after) {
   if (!canWrite()) return;
+  const previousFocus = view === "settings" ? document.activeElement : null;
   const candidate = structuredClone(state);
   Object.assign(candidate.settings, changes);
   await commitProgress(
@@ -1982,7 +2007,11 @@ async function changePreferences(changes, after) {
       state = candidate;
       applyTheme();
       syncSoundControl();
-      if (view === "settings") render();
+      if (view === "settings") {
+        syncSettingsPage(state.settings);
+        if (previousFocus?.isConnected && document.activeElement === document.body)
+          previousFocus.focus({ preventScroll: true });
+      }
       after?.();
     },
     "preferences",
@@ -2160,7 +2189,13 @@ function updatesCard() {
       updateState.message ||
         "The update check could not finish. Try again when connected.",
     );
-  return `<section class="panel updates-card"><h2>Updates</h2><p class="app-version">ε-math ${e(appInfo.version)}</p><p role="status">${text}</p><div class="update-actions">${action}</div></section>`;
+  return `<div class="settings-row settings-update-row" id="settings-updates">
+    <div class="settings-row-copy"><span class="settings-symbol">${settingsIcon("update")}</span><div>
+      <h3>Updates <span class="settings-version">v${e(appInfo.version)}</span></h3>
+      <p role="status">${text}</p>
+    </div></div>
+    <div class="settings-control update-actions">${action}</div>
+  </div>`;
 }
 
 function receiveUpdate(event) {
@@ -2176,7 +2211,12 @@ function receiveUpdate(event) {
   ];
   if (!event || !statuses.includes(event.status)) return;
   updateState = { ...event };
-  if (appInfo.configured && view === "settings" && canWrite()) render();
+  const card = $("#settings-updates");
+  if (appInfo.configured && view === "settings" && card) {
+    const focused = card.contains(document.activeElement);
+    card.outerHTML = updatesCard();
+    if (focused && canWrite()) $("#settings-updates button")?.focus({ preventScroll: true });
+  }
   let notice = $("#update-notice");
   if (!notice) {
     notice = document.createElement("div");
@@ -2186,8 +2226,8 @@ function receiveUpdate(event) {
     $("#save-status").after(notice);
   }
   notice.hidden =
-    !["available", "ready"].includes(event.status) || view === "settings";
-  notice.innerHTML = `<span>${event.status === "ready" ? "Update ready" : "Update available"}${event.version ? " · " + e(event.version) : ""}</span>${btn("View update", "settings", "secondary")}`;
+    !["available", "ready"].includes(event.status);
+  notice.innerHTML = `<span>${event.status === "ready" ? "Update ready" : "Update available"}${event.version ? " · " + e(event.version) : ""}</span>${btn("View update", "view-update", "secondary")}`;
 }
 
 async function updateAction(method) {

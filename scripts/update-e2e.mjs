@@ -225,7 +225,8 @@ try {
   await page.locator('#sound-effects').uncheck();
   await waitForSnapshot(saved => saved.state?.settings.sound === false, 'the sound preference');
   await waitWritable();
-  await page.locator('#daily-goal').selectOption('10');
+  if (await page.locator('#daily-goal').count()) await page.locator('#daily-goal').selectOption('10');
+  else await page.locator('#pref-dailyGoal-10').check();
   await waitForSnapshot(saved => saved.state?.settings.dailyGoal === 10, 'the daily goal');
   await waitWritable();
   const before = await snapshot();
@@ -307,7 +308,8 @@ try {
   assert.deepEqual(after.state, before.state);
   await page.locator('[data-nav="settings"]').click();
   assert.equal(await page.locator('#sound-effects').isChecked(), false);
-  assert.equal(await page.locator('#daily-goal').inputValue(), '10');
+  if (await page.locator('#daily-goal').count()) assert.equal(await page.locator('#daily-goal').inputValue(), '10');
+  else assert.equal(await page.locator('#pref-dailyGoal-10').isChecked(), true);
   await page.screenshot({ path: join(resultDirectory, 'update-after.png') });
   report.checks.push('The new version reopens the same database with identical progress and preferences.');
   assert.deepEqual(report.rendererErrors, []);

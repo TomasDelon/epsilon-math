@@ -103,8 +103,49 @@ try {
   checks.push('A checked answer earns one victory only after a committed SQLite save.');
 
   await navigate('settings');
+  await page.getByRole('heading', { name: 'Your learning space' }).waitFor();
+  await page.locator('#review-explanation summary').click();
+  assert.equal(await page.locator('#review-explanation').getAttribute('open'), '');
+  assert.equal(await page.locator('.settings-review-timeline > div').count(), 6);
+  await page.screenshot({ path: join(resultDirectory, 'settings-review.png'), fullPage: true });
+  await page.locator('#pref-dailyGoal-10').check();
+  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.dailyGoal === 10);
+  await page.locator('#pref-size-6').check();
+  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.size === 6);
+  await page.locator('#pref-theme-dark').check();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  assert.equal(await page.locator('#review-explanation').getAttribute('open'), '');
+  await page.locator('#review-explanation summary').click();
+  await page.screenshot({ path: join(resultDirectory, 'settings-dark.png'), fullPage: true });
+  await page.locator('#pref-theme-light').check();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
   await page.locator('#sound-effects').uncheck();
   await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.sound === false);
+  assert.equal(await page.locator('.settings-switch-state').textContent(), 'Off');
+  await page.screenshot({ path: join(resultDirectory, 'settings-light.png'), fullPage: true });
+  for (const width of [1180, 800, 640, 360]) {
+    await page.setViewportSize({ width, height: 840 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `Settings fits ${width}px`);
+  }
+  await page.screenshot({ path: join(resultDirectory, 'settings-narrow.png'), fullPage: true });
+  await page.setViewportSize({ width: 1180, height: 840 });
+  await click('recommended-settings');
+  await page.waitForFunction(async () => {
+    const saved = (await window.epsilon.bootstrap()).state;
+    return saved.settings.dailyGoal === 5 && saved.settings.size === 12 && saved.settings.sound && saved.settings.theme === 'system' && saved.wins === 1;
+  });
+  assert.equal(await page.locator('#pref-dailyGoal-5').isChecked(), true);
+  assert.equal(await page.locator('#pref-size-12').isChecked(), true);
+  assert.equal(await page.locator('#pref-theme-system').isChecked(), true);
+  await page.locator('#sound-effects').uncheck();
+  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.sound === false);
+  await page.locator('#settings-data summary').click();
+  assert.equal(await page.locator('#settings-data').getAttribute('open'), '');
+  assert.equal(await page.locator('.settings-data-path code').textContent(), dataDirectory);
+  await page.setViewportSize({ width: 360, height: 840 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Expanded data panel fits narrow layout');
+  await page.setViewportSize({ width: 1180, height: 840 });
+  checks.push('Redesigned Settings: native controls persist, explanations stay open, light and dark render, four widths fit, and recommended defaults preserve progress.');
   await click('backup');
   const exportPath = join(temporary, 'progress.json');
   await application.evaluate(({ dialog }, file) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: file }); }, exportPath);
