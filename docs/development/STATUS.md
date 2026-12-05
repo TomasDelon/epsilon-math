@@ -2,7 +2,9 @@
 
 ## Current checkpoint
 
-Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Current correction candidate: `0.2.0-preview.3`, pending tests and owner review.
+Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Current correction candidate: `0.2.0-preview.3`, source `4b03a3607bdcc72af80492e103f227a006aeb450`, verified and awaiting owner review.
+
+[Published preview.3](https://github.com/TomasDelon/epsilon-math/releases/tag/v0.2.0-preview.3) includes the Linux AppImage, Apple Silicon DMG/ZIP, exact build records and verification evidence. All six uploaded assets matched their local SHA-256 digests. It is a prerelease; GitHub's latest stable release remains v0.1.2.
 
 Stages 0 and 1 have a working preview. Preview.2 corrected question-stage answer disclosure: all three fixtures show expression and input first, with graphs disclosed only after Check produces feedback or explicit Show solution. Actual use of preview.2 revealed a vertical scrollbar and crowded lines in the solution. Preview.3 addresses that layout with separate block steps, 16 px spacing and natural content height. The visible changes exist only in the preview channel. No candidate has design approval or stable promotion.
 
@@ -12,7 +14,7 @@ Stages 0 and 1 have a working preview. Preview.2 corrected question-stage answer
 - Compile-time preview channel; all stable update entry points and Mac boot confirmation disabled in previews.
 - Preview storage rejects external directory selection and symbolic/hard-linked database aliases.
 - Three real-engine SVG figures, each with question/correction and light/dark variants, including embedded mathematical glyphs.
-- Actual practice-card review, MathLive keyboard, exact fraction checking, equivalent point-slope tangent answers and unscored feedback. Question-stage graphs were removed in preview.2; solution spacing and scrolling are being corrected in preview.3.
+- Actual practice-card review, MathLive keyboard, exact fraction checking, equivalent point-slope tangent answers and unscored feedback. Question-stage graphs were removed in preview.2; preview.3 corrects solution spacing and scrolling.
 - Original bank, mastery, reward thresholds and data model retained.
 - Reproducible candidate packaging, Linux/Mac CI and regression/preview interaction tests.
 
@@ -24,7 +26,8 @@ Stages 0 and 1 have a working preview. Preview.2 corrected question-stage answer
 - Candidate packaging and integrated UI verification: see attached CI results and per-platform `preview-record`/`preview-e2e` artifacts for the exact built commit.
 - Preview.2 (`294f86d`) passed Linux development and packaged interaction tests. Development checks included 48 unit tests, type checking and native Electron interactions, with no graph requests before a valid submission and correction graphs after the calculation.
 - Preview.2 [run 47540644518](https://github.com/TomasDelon/epsilon-math/actions/runs/47540644518) passed Linux. The installed Mac test failed when it checked the keyboard's accessibility state before the asynchronous geometry notification. Preview.3 waits for both keyboard visibility and the accessibility state, with a bounded timeout.
-- Preview.3 tests are pending, including measured solution scroll sizes and gaps between mathematical steps at narrow widths. Preview.2 evidence does not establish that preview.3 passes.
+- Preview.3 passed [Linux and macOS CI run 47541301141](https://github.com/TomasDelon/epsilon-math/actions/runs/47541301141), including 48 unit tests per platform, the original application, development and packaged previews, both themes and widths of 360, 640, 800 and 1180 pixels. New checks measure solution scroll sizes, mathematical content bounds and at least 15 px between mathematical steps.
+- The exact Linux AppImage was additionally tested, installed and opened on the owner's desktop. Before/after checks preserved the stable binary, configuration, local photos and both study progress snapshots. The Mac DMG, arm64 identity, ad-hoc signature and installed application passed on the GitHub runner.
 - Owner design review: preview.1 and preview.2 require changes; preview.3 is pending. No claim of physical Mac acceptance or Apple notarization.
 
 ### Independent content preparation
@@ -35,4 +38,4 @@ Fresh distribution and quotient-rule variants have been prepared and independent
 
 ## Next checkpoint
 
-Verify and open preview.3 on Linux. Confirm readable separation between mathematical steps and no internal solution scrollbar in wide and narrow layouts. Retain the graph disclosure checks, MathLive input and theme checks. Record approval against the exact replacement build before establishing the lesson component design. Keep the stable installation and its automatic update channel separate throughout review.
+The verified preview.3 is open on Linux for owner review. Record approval or requested changes against source `4b03a36` before establishing the next lesson component design. Keep the stable installation and its automatic update channel separate throughout review.

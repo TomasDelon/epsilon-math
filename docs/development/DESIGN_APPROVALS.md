@@ -5,7 +5,7 @@
 | Existing v0.1.2 application | Preserved baseline | Four tabs, approved settings, yellow palette, existing practice and rewards |
 | Mathematical figure preview.1 (`0.2.0-preview.1`, `7ef9366`) | Changes requested | Question graphs and grid disclose answers before calculation; design not approved |
 | Mathematical figure preview.2 (`0.2.0-preview.2`, `294f86d`) | Changes requested | Graph disclosure corrected; solution shows a vertical scrollbar and crowded mathematical lines |
-| Mathematical figure preview.3 (`0.2.0-preview.3`) | Pending tests and owner review | Separate block solution steps, 16 px spacing and natural height; retain expression/input first and correction-only graphs |
+| Mathematical figure preview.3 (`0.2.0-preview.3`, `4b03a36`) | Verified; awaiting owner review | Linux/Mac checks passed; installed and open on Linux. Separate block solution steps, 16 px spacing and natural height; expression/input first and correction-only graphs |
 | Adaptive lesson, course selection and exam mode | Not yet designed or approved | Follow the iterative roadmap after the figure review |
 
 The instruction to proceed authorizes building and testing the candidate. It does not record approval of a visual design the owner has not tried. Record approval against a precise candidate version and source commit, including its scope and any requested changes.

@@ -39,13 +39,16 @@ The owner requested changes to `0.2.0-preview.1` (`7ef9366`): its question graph
 allowed answers to be read before calculation. Preview.2 (`294f86d`) corrected
 this by showing the expression, task and input first, with graphs only after
 Check feedback or explicit Show solution. Its Linux development and packaged
-tests passed; Mac CI run 47540644518 has not yet been checked.
+tests passed; Mac CI run 47540644518 exposed a timing assertion in the keyboard
+test. The test now waits for its asynchronous accessibility state as well as visibility.
 
 After trying preview.2, the owner requested removal of the solution's vertical
 scrollbar and more space between mathematical lines. Preview.3 targets separate
 block steps with 16 px gaps and natural height, preserving the graph constraint.
-Its tests and design approval are pending. Earlier test results do not establish
-that the new revision passes.
+Its source `4b03a36` passed Linux and macOS verification in
+[run 47541301141](https://github.com/TomasDelon/epsilon-math/actions/runs/47541301141).
+The exact packaged Linux build was installed and opened for review. Owner design
+approval remains pending; automated checks do not replace it.
 
 ## Install on Linux
 
