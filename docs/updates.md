@@ -24,7 +24,7 @@ The pinned updater checks the downloaded artifact against the checksum in the re
 
 The manually dispatched `release.yml` builds Linux, with optional macOS output, then creates a draft release using the version in `package.json`. The workflow uses GitHub's built-in token and refuses to replace an existing release. Update `package.json` and its lockfile for the next version, run the workflow, review the draft assets and publish it when ready.
 
-This first macOS build uses manual installation. Its update screen explains that automatic updates require a signed application. A future signed macOS release also needs its ZIP and generated update metadata, and the controller's macOS availability check must be updated after that delivery path is verified. [Electron macOS updates](https://www.electronjs.org/docs/latest/api/auto-updater)
+Starting with v0.1.2, Mac installations use the dedicated Ed25519-verified DMG update driver, independent of electron-updater. The Mac upgrade test and packaged-app tests must pass before publishing. Each stable release needs both the Apple silicon DMG and its signed epsilon-mac-update.json manifest. See [macOS update architecture and release instructions](macos-updates.md). The older Prepare release workflow is a draft builder, not a sufficient publication gate.
 
 ## Verify the actual installation path
 

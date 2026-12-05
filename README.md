@@ -13,7 +13,7 @@ install -Dm755 epsilon-math-0.1.0-linux-x86_64.AppImage "$HOME/Applications/epsi
 
 The desktop launcher should point to that stable filename. Linux updates can then replace the executable at the same path. The app checks release metadata and shows an available update. Click **Update now** to download the update, save a recovery backup and restart into the new version.
 
-CI also builds an Apple silicon macOS DMG/ZIP. Those builds use manual installation. macOS automatic updating requires signing and a separately verified delivery path.
+For Apple silicon Macs (macOS 13 or later), download the DMG from Releases, drag ε-math into Applications, eject the disk image, and open the application. Beginning with version 0.1.2, Mac updates work inside the installed app using the signed release channel. The app is ad-hoc signed, not Apple-notarized, so macOS can require normal per-app approval. See the [Mac update guide](docs/macos-updates.md).
 
 ## Practice
 
@@ -56,7 +56,7 @@ On macOS, run `npm run e2e` directly and use `npm run package:mac` for native pa
 
 ## Releases
 
-The manual Prepare release workflow validates and builds the selected platforms, then creates a draft GitHub release. Update `package.json` and the lockfile before preparing a new version. Review the generated AppImage and `latest-linux.yml` together before publishing. See [the update and release guide](docs/updates.md) for the installation test and provider details.
+Release drafts are not ready for publication until both desktop platforms and their update metadata are complete. Update `package.json` and the lockfile, adapt the verified Mac upgrade workflow for the new version, and validate both platforms. Sign the verified Mac release record locally and attach its signed manifest. Do not publish a Linux-only draft as the latest stable release. See [the update and release guide](docs/updates.md) and [the Mac update guide](docs/macos-updates.md).
 
 ## License
 
