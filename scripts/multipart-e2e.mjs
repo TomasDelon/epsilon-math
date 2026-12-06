@@ -67,7 +67,7 @@ try{
  await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
  await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
  legacy=(await snapshot()).state;
- assert.equal(await page.locator('.category-grid .category-card').count(),26);
+ assert.equal(await page.locator('.category-grid .category-card').count(),27);
  assert.equal(await page.locator('[data-nav]').count(),4);
  await open();await ready('derivative');
  assert.equal(await page.locator('[data-mp-field]').count(),4);

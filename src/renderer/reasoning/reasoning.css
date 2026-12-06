@@ -1,0 +1,53 @@
+/* Document surface adapted from Reasoning Lab r6. Every rule is scoped. */
+.reasoning-surface{min-width:0;max-width:100%}
+.reasoning-surface [hidden]{display:none!important}
+.reasoning-surface .workspace{padding:10px 0 3px;min-width:0}
+.reasoning-surface .workspace-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.reasoning-surface .workspace-heading h2{margin:0;font-size:14px;font-weight:600}
+.reasoning-surface .muted{color:var(--muted);font-size:12px}
+.reasoning-surface .editor{border:0;padding:3px 0;min-height:84px;min-width:0}
+.reasoning-surface .editor-row{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:6px;align-items:center;padding:3px 4px;border-radius:7px;min-width:0;position:relative}
+.reasoning-surface .editor-row+.editor-row{margin-top:8px}
+.reasoning-surface .editor:not(.reviewed) .editor-row:hover,.reasoning-surface .editor:not(.reviewed) .editor-row:focus-within{background:color-mix(in srgb,var(--surface2) 58%,transparent)}
+.reasoning-surface .field-slot{min-width:0;padding-inline-start:var(--align-indent,0px)}
+.reasoning-surface math-field{display:block;width:100%;font-size:22px;min-height:38px;min-width:0;max-width:100%;border:0!important;border-radius:0;background:transparent!important;color:var(--text);padding:5px 4px;outline:0!important;box-shadow:none!important;--caret-color:var(--text);--selection-background-color:var(--accent2);--contains-highlight-background-color:var(--surface2);--primary:var(--accentInk)}
+.reasoning-surface math-field::part(virtual-keyboard-toggle),.reasoning-surface math-field::part(menu-toggle){display:none}
+.reasoning-surface math-field:focus,.reasoning-surface math-field:focus-within{outline:0!important;border:0!important;box-shadow:none!important}
+.reasoning-surface .remove{color:var(--muted);font-size:16px;padding:4px 0;opacity:0;pointer-events:none;border:0;background:transparent;border-radius:5px}
+.reasoning-surface .remove:disabled{visibility:hidden}
+.reasoning-surface .editor-row:hover .remove,.reasoning-surface .editor-row:focus-within .remove,.reasoning-surface .remove:focus-visible{opacity:.7;pointer-events:auto}
+.reasoning-surface .remove:hover{color:var(--red)}
+.reasoning-surface .editor-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.reasoning-surface .tool{color:var(--muted);font-size:13px;padding:8px 9px;border:0;border-radius:8px;background:transparent}
+.reasoning-surface .tool:hover{background:var(--surface2);color:var(--text)}
+.reasoning-surface .keyboard{margin-left:auto}
+.reasoning-surface .editor-note{margin:7px 0 0;font-size:12px;line-height:1.55}
+.reasoning-surface .actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px}
+.reasoning-surface .notice{padding:10px 12px;background:var(--amberbg);color:var(--amber);border-radius:8px;margin-top:13px;font-size:13px;line-height:1.55}
+.reasoning-surface .row-indicator{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+.reasoning-surface .row-status{display:grid;place-items:center;font-size:17px;font-weight:600;line-height:1;width:26px;height:26px;padding:0;border:0;border-radius:5px;cursor:help;background:transparent}
+.reasoning-surface .row-status:hover{background:var(--surface2)}
+.reasoning-surface .editor-row[data-status=valid] .row-status{color:var(--good)}
+.reasoning-surface .editor-row[data-status=invalid] .row-status,.reasoning-surface .editor-row[data-status=domain] .row-status{color:var(--red)}
+.reasoning-surface .editor-row[data-status=unknown] .row-status,.reasoning-surface .editor-row[data-status=incomplete] .row-status{color:var(--amber)}
+.reasoning-surface .row-tooltip{visibility:hidden;opacity:0;position:absolute;z-index:30;right:0;bottom:calc(100% + 6px);width:max-content;max-width:min(310px,calc(100vw - 56px));padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);box-shadow:0 5px 20px #0002;font-size:12px;font-weight:400;line-height:1.5;pointer-events:none;white-space:normal;overflow-wrap:break-word}
+.reasoning-surface .row-indicator:hover .row-tooltip,.reasoning-surface .row-status:focus+.row-tooltip,.reasoning-surface .row-indicator[data-open=true] .row-tooltip{visibility:visible;opacity:1}
+.reasoning-surface [data-role=text-mode][aria-pressed=true]{color:var(--accentInk);background:var(--accent2)}
+.reasoning-surface .workspace:has(.editor.reviewed) .editor-note{display:none}
+.reasoning-surface .editor.reviewed .remove{display:none!important}
+.reasoning-surface [data-role=feedback]{margin-top:16px}
+.reasoning-surface .reasoning-summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.reasoning-surface .reasoning-summary>div{background:var(--surface);padding:13px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.reasoning-surface .reasoning-summary strong{font-size:15px}
+.reasoning-surface [data-tone=good]{color:var(--good)}
+.reasoning-surface [data-tone=bad]{color:var(--red)}
+.reasoning-surface [data-tone=unknown]{color:var(--amber)}
+.reasoning-surface [data-role=feedback-note]{margin:0;padding:10px 2px;line-height:1.6}
+.reasoning-surface [data-role=presentation-reminders] p{margin:8px 2px;line-height:1.6}
+@media(max-width:500px){
+.reasoning-surface .workspace-heading{flex-direction:column;gap:3px}
+.reasoning-surface .editor-row{grid-template-columns:minmax(0,1fr) 24px;gap:4px;padding-inline:0}
+.reasoning-surface .reasoning-summary>div{padding:10px}
+.reasoning-surface .reasoning-summary strong{font-size:14px}
+.reasoning-surface .keyboard{margin-left:0}
+}

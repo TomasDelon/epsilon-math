@@ -23,6 +23,20 @@ await build({
   define: { __EPSILON_PREVIEW__: String(channel === 'preview') },
 });
 await cp(join(root, 'src/renderer'), join(root, 'dist/renderer'), { recursive: true });
+// The native renderer keeps local ESM imports. Bundle only the bounded reasoning
+// adapter and its pinned parser; share the existing exact arithmetic module.
+await build({
+  absWorkingDir: root,
+  entryPoints: ['src/renderer/reasoning/assessment.mjs'],
+  bundle: true,
+  platform: 'browser',
+  format: 'esm',
+  target: 'es2022',
+  outfile: 'dist/renderer/reasoning/assessment.mjs',
+  external: ['../math.js'],
+  sourcemap: false,
+  legalComments: 'linked',
+});
 await writeFile(join(root, 'dist/build-info.json'), JSON.stringify({ channel }) + '\n');
 if (process.platform === 'darwin') {
   await mkdir(join(root, 'dist', 'native'), { recursive: true });

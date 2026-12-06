@@ -24,6 +24,7 @@ import {
 // MathLive input, local iframe keyboard, and an independently usable in-page keypad.
 let mathLiveState = "loading",
   keyboardHooked = null,
+  keyboardMode = null,
   nativeKeyboardTimer = null;
 const embedded = window.self !== window.top;
 let localKeyboardInitialized = false;
@@ -218,14 +219,26 @@ const algebraKeyboard = {
     },
   ],
 };
-function configureNativeKeyboard() {
+const reasoningKeyboard = {
+  ...algebraKeyboard,
+  label: "Writing",
+  layers: algebraKeyboard.layers.map(layer => ({
+    ...layer, id: "epsilon-reasoning",
+    rows: layer.rows.map(row => row.map(key =>
+      typeof key === "object" && key.tooltip === "Check answer"
+        ? { ...key, label: "↵", tooltip: "New line" } : key)),
+  })),
+};
+function configureNativeKeyboard(mode = "answer") {
   const vk = nativeKeyboard();
-  if (!vk || keyboardHooked === vk) return vk;
+  const selectedMode = mode === "reasoning" ? "reasoning" : "answer";
+  if (!vk || keyboardHooked === vk && keyboardMode === selectedMode) return vk;
   try {
     if (embedded) vk.container = document.body;
-    vk.layouts = [algebraKeyboard, "symbols", "alphabetic"];
-    vk.addEventListener("geometrychange", updateKeyboardGeometry);
+    vk.layouts = [selectedMode === "reasoning" ? reasoningKeyboard : algebraKeyboard, "symbols", "alphabetic"];
+    if (keyboardHooked !== vk) vk.addEventListener("geometrychange", updateKeyboardGeometry);
     keyboardHooked = vk;
+    keyboardMode = selectedMode;
   } catch {}
   return vk;
 }
@@ -1174,6 +1187,7 @@ function testSkillCards() {
     ["test-sequences","Geometric sequences","uₙ","1 exercise"],
     ["test-tangents","Tangents","y′","1 exercise"],
     ["test-function-study","Function study","C′",state.previewMultipart ? (multipartEngine.validMultipart(state.previewMultipart) ? (state.previewMultipart.phase==="done" ? "Review complete" : "Resume · "+(state.previewMultipart.index+1)+"/5") : "Saved record") : "5 questions"],
+    ["test-free-derivative","Derivative reasoning","C′",state.previewReasoning ? (multipartEngine.validMultipart(state.previewReasoning) ? (state.previewReasoning.phase==="done" ? "Review complete" : "Resume") : "Saved record") : "1 whole question"],
   ];
   return skills.map(([id,name,icon,detail]) => `<button class="category-card" data-action="category" data-cat="${id}" aria-label="Train ${e(name)}, test skill"><div class="cat-top"><span class="cat-icon" aria-hidden="true">${e(icon)}</span><span class="cat-title">${e(name)}</span></div><div class="cat-foot"><span>Test skill</span><span>${e(detail)}</span></div></button>`).join("");
 }
@@ -1708,15 +1722,26 @@ const coursePractice = createAdaptiveLesson({
     advanceLesson: lesson => courseEngine.advanceCourse(lesson,courseEngine.archivedObservations(courseRecord(),state.previewAdaptive)),
   },
 });
-const multipartPractice = createMultipartPractice({
-  getState: () => state.previewMultipart ?? null,
-  save: (exercise,after) => {
-    if (!sciencesPoSelected()||!multipartEngine.validMultipart(exercise)) return;
-    const candidate=structuredClone(state);candidate.previewMultipart=exercise;
-    return commitProgress(candidate,()=>{render();after?.();},"multipart");
-  },
-  playSound: name => gameSound.play(name), configureKeyboard: configureNativeKeyboard, onExit: setup,
-});
+function storedMultipartPractice(key) {
+  return createMultipartPractice({
+    getState: () => state[key] ?? null,
+    save: (exercise,after) => {
+      if (!sciencesPoSelected()||!multipartEngine.validMultipart(exercise)) return Promise.resolve(false);
+      const candidate=structuredClone(state);candidate[key]=exercise;
+      return commitProgress(candidate,()=>{render();after?.();},"multipart");
+    },
+    playSound: name => gameSound.play(name), configureKeyboard: configureNativeKeyboard, onExit: setup,
+  });
+}
+const multipartPractice = storedMultipartPractice("previewMultipart");
+const reasoningPractice = storedMultipartPractice("previewReasoning");
+function pendingExerciseDraft() {
+  for (const [key,practice] of [["previewMultipart",multipartPractice],["previewReasoning",reasoningPractice]]) {
+    const draft=practice.pendingDraft();
+    if (draft) return {key,draft};
+  }
+  return null;
+}
 async function openCourseActivity(kind,skill=null) {
   if (!sciencesPoSelected()) return;
   const c=courseRecord();
@@ -1740,6 +1765,7 @@ function render() {
   adaptiveLesson.capture();
   coursePractice.capture();
   multipartPractice.capture();
+  reasoningPractice.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1750,7 +1776,8 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (sciencesPoSelected() && screenMode === "multipart-practice") multipartPractice.render(root);
+      if (sciencesPoSelected() && screenMode === "reasoning-practice") reasoningPractice.render(root);
+      else if (sciencesPoSelected() && screenMode === "multipart-practice") multipartPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "course-practice") coursePractice.render(root);
       else if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
       else if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
@@ -1800,8 +1827,8 @@ document.addEventListener("click", async (ev) => {
   if (!appInfo.configured || !canWrite()) return;
   if (nav) {
     try {
-      const draft=multipartPractice.pendingDraft();
-      if(draft){const candidate=structuredClone(state);candidate.previewMultipart=draft;await commitProgress(candidate,()=>navTo(nav),"multipart-draft");return;}
+      const pending=pendingExerciseDraft();
+      if(pending){const candidate=structuredClone(state);candidate[pending.key]=pending.draft;await commitProgress(candidate,()=>navTo(nav),"multipart-draft");return;}
     }catch(error){toast(error.message);return;}
     navTo(nav);
     return;
@@ -1863,7 +1890,11 @@ document.addEventListener("click", async (ev) => {
       if(sciencesPoSelected()&&typeof cat==="string"&&cat.startsWith("course-")&&Object.hasOwn(SKILL_MAP,cat.slice(7))){
         await openCourseActivity("skill",cat.slice(7));break;
       }
-      if (sciencesPoSelected() && cat === "test-function-study") {
+      if (sciencesPoSelected() && cat === "test-free-derivative") {
+        const open=()=>{screenMode="reasoning-practice";navTo("train");};
+        if(state.previewReasoning!==undefined)open();
+        else{const candidate=structuredClone(state);candidate.previewReasoning=multipartEngine.newMultipart("workshop-free-response-v1");await commitProgress(candidate,open,"multipart");}
+      } else if (sciencesPoSelected() && cat === "test-function-study") {
         const open=()=>{screenMode="multipart-practice";navTo("train");};
         if(state.previewMultipart!==undefined)open();
         else{const candidate=structuredClone(state);candidate.previewMultipart=multipartEngine.newMultipart();await commitProgress(candidate,open,"multipart");}
@@ -2409,8 +2440,8 @@ if (desktop) {
     let draftSaved=true;
     if(!pendingSave&&!writing&&appInfo.channel==="preview") {
       try {
-        const draft=multipartPractice.pendingDraft();
-        if(draft){const candidate=structuredClone(state);candidate.previewMultipart=draft;await progressStore.save(candidate);state=candidate;}
+        const pending=pendingExerciseDraft();
+        if(pending){const candidate=structuredClone(state);candidate[pending.key]=pending.draft;await progressStore.save(candidate);state=candidate;}
       }catch(error){draftSaved=false;toast("Could not save your exercise draft. "+error.message);}
     }
     await progressStore.flush();

@@ -30,6 +30,7 @@
     "electron-updater": "6.8.11"
   },
   "devDependencies": {
+    "@cortex-js/compute-engine": "0.111.0",
     "@types/node": "24.19.4",
     "electron": "45.6.1",
     "electron-builder": "26.18.0",

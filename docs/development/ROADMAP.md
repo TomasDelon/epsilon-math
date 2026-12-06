@@ -1,5 +1,11 @@
 # Iterative development
 
+## Active reconciliation before the next curriculum expansion
+
+The owner requested selective integration of the implemented Reasoning Lab r6 on 2026-12-06. See [RECONCILIATION.md](RECONCILIATION.md) for the concrete contracts and gates. Gate 1 is preview.9: a whole-question derivative response in the existing desktop shell, without prescribed intermediate calculations. Later checkpoints adapt dynamic sign and variation tables through the same controller, then connect bounded solution-set checking to existing curriculum activities. This work does not erase any outstanding Stage 4 objectives or approve preview.8.
+
+The user requirement to solve each original exam question freely supersedes earlier prescribed-input designs for new exam-style attempts. Keep those old records readable and resumable; guided prerequisite repair remains a separate adaptive mode. Each material interaction is reviewed in an installable candidate before progression to its next visual checkpoint.
+
 ## Agreement
 
 The owner reviews a working Electron preview before a material visual or interaction change enters the stable application. A diagram or screenshot is supporting evidence, not design approval. Each review build has an isolated profile, a version, source commit, installer digest and test evidence. Feedback received during development is applied at the next safe checkpoint. Development resumes from this ledger and the actual Git state.

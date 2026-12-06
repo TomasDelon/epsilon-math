@@ -1,5 +1,15 @@
 # Development status
 
+## Reconciliation checkpoint, preview.9
+
+Current integration branch: `preview/reasoning-reconciliation`, isolated from the unchanged `preview/mathematical-figures` reference at `3145bcdf5de7d086c364906ad3795a886cff2b0f`. The owner asked to reconcile the existing Reasoning Lab r6 with the main product, preserving its code rather than rebuilding the feature. Full contract, recovered references and incremental gates: [RECONCILIATION.md](RECONCILIATION.md).
+
+The first candidate adds one whole-question public derivative response using the existing lab editor, bounded symbolic checker, shared MathLive keyboard and main SQLite multipart state machine. Existing v1 records, activity IDs, curriculum, adaptive help, rewards and stable channel remain authoritative. New v2 work is stored separately as `previewReasoning`; raw LaTeX, final/form/step assessment and sticky feedback assistance are preserved. Unsupported work stays editable with explicit review.
+
+Verification: typecheck and all 124 unit tests pass; the original stable-channel Electron suite passes, including all 107 real MathLive round trips. All six development preview suites pass on Linux with no renderer errors or remote practice requests. Packaged Linux integration and native macOS CI are being completed before delivery. No visual approval is recorded for preview.9. Preview.8 remains pending its own visual review, with its exact Linux/macOS CI rechecked successful (47586763554, source e6a40829d2fb596f65c177682e2e5adf9bd726f8).
+
+Dynamic tables and the complete free-response compound exercise are the next separately reviewable integration, followed by bounded equation curriculum wiring and the existing academic roadmap. The preserved chronological milestones below describe earlier candidates.
+
 ## Current checkpoint
 
 Baseline: stable v0.1.2, commit `d765fbd`. Work branch: `preview/mathematical-figures`. Previous candidates: `0.2.0-preview.1` (`7ef9366`) and `0.2.0-preview.2` (`294f86d`). Approved figure candidate: `0.2.0-preview.3`, source `4b03a3607bdcc72af80492e103f227a006aeb450`, verified and visually approved on 2026-12-05; stage 2 authorized.

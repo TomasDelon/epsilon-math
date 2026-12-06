@@ -78,7 +78,7 @@ try{
   assert.equal(await page.locator('[data-course="algebra"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await choose('sciences-po');
-  assert.equal(await page.locator('.category-grid .category-card').count(),26);
+  assert.equal(await page.locator('.category-grid .category-card').count(),27);
   assert.equal(await page.locator('.course-skill').count(),21);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   assert.equal(await page.locator('[data-nav]').count(),4);

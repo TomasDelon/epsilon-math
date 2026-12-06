@@ -1,5 +1,13 @@
 # Multi-part exercise milestone (3A)
 
+## Updated whole-question contract, 6 December 2026
+
+The owner's reconciliation instruction supersedes the earlier requirement to split a derivative calculation into imposed term-by-term answer fields for new exam-style attempts. Each original question is a complete task with learner-authored reasoning. Detailed worked steps belong in the correction. Guided subskill repair remains available through adaptive learning.
+
+The approved v1 fixture and its saved attempts are preserved for compatibility. `workshop-free-response-v1` introduces a separately identified version 2 record through the same multipart controller and SQLite adapter. The preview.9 slice contains one public derivative question using the existing lab MathLive editor, optional declarations, measured equality continuation and per-line feedback. Supported final result, requested form, displayed steps and general proof validity are distinct; `methodCertified:false` prevents a proof claim. Informative checks retain assistance across edits and restarts. See [RECONCILIATION.md](RECONCILIATION.md) for the staged table/full-exercise integration.
+
+The remaining sections are the historical v1 milestone contract and evidence, not instructions to impose its old fields on new free-response questions.
+
 Status: owner approved the stage 3 preview.6 on 2026-12-06. Stage 3A preview.7 passed Linux/macOS CI and was explicitly visually approved on 2026-12-06. The stable and previously approved candidates remain unchanged. The original interaction and privacy contract below is preserved.
 
 ## Interaction contract

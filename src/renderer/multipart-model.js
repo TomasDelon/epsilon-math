@@ -2,52 +2,124 @@ import { parse,value } from './math.js';
 import { gradePracticeItem } from './adaptive-lesson-model.js';
 import { PROBLEM,PARTS } from './multipart-problem.js';
 import { SOLUTIONS } from './multipart-solutions.js';
+import { REASONING_PROBLEM } from './reasoning-problem.js';
+import { gradeReasoning } from './reasoning/assessment.mjs';
 
 const phases=['question','selfcheck','feedback','done'];
 const fieldLimit=1000,textLimit=4000;
+const ASSESSMENT_VERSION=1;
+export const REASONING_LIMITS=Object.freeze({rows:24,line:1000,assessmentBytes:256*1024});
 const own=(o,k)=>Object.hasOwn(o,k);
 const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const isTime=n=>Number.isSafeInteger(n)&&n>=0;
+const strictRecord=o=>plain(o)&&(Object.getPrototypeOf(o)===Object.prototype||Object.getPrototypeOf(o)===null);
+function keysAre(o,keys){
+  if(!strictRecord(o))return false;
+  const actual=Reflect.ownKeys(o);
+  return actual.length===keys.length&&actual.every(k=>typeof k==='string'&&keys.includes(k)&&
+    Object.getOwnPropertyDescriptor(o,k)?.enumerable&&own(Object.getOwnPropertyDescriptor(o,k),'value'));
+}
+function denseArray(value){
+  return Array.isArray(value)&&Object.getPrototypeOf(value)===Array.prototype&&Reflect.ownKeys(value).length===value.length+1&&
+    Reflect.ownKeys(value).every(k=>k==='length'||typeof k==='string'&&/^(0|[1-9]\d*)$/.test(k)&&Number(k)<value.length&&
+      Object.getOwnPropertyDescriptor(value,k)?.enumerable&&own(Object.getOwnPropertyDescriptor(value,k),'value'));
+}
+function validReasoningRaw(raw){
+  if(!keysAre(raw,['kind','rows'])||raw.kind!=='reasoning'||!denseArray(raw.rows)||!raw.rows.length||raw.rows.length>REASONING_LIMITS.rows)return false;
+  return raw.rows.every((row,i)=>own(raw.rows,i)&&own(Object.getOwnPropertyDescriptor(raw.rows,String(i)),'value')&&
+    keysAre(row,['kind','value'])&&['math','text'].includes(row.kind)&&typeof row.value==='string'&&row.value.length<=REASONING_LIMITS.line);
+}
 const validRaw=(part,raw)=>{
-  if(!plain(raw)||Object.keys(raw).length!==part.fields.length)return false;
+  if(part?.kind==='reasoning')return validReasoningRaw(raw);
+  if(!part||!plain(raw)||Object.keys(raw).length!==part.fields.length)return false;
   return part.fields.every(f=>own(raw,f.id)&&typeof raw[f.id]==='string'&&raw[f.id].length<=(f.type==='text'?textLimit:fieldLimit)&&
     (f.type!=='choice'||raw[f.id]===''||f.options.some(([key])=>key===raw[f.id])));
 };
-export const emptyAnswer=part=>Object.fromEntries(part.fields.map(f=>[f.id,'']));
-export function newMultipart(){return {version:1,problem:PROBLEM.id,index:0,phase:'question',draft:emptyAnswer(PARTS[0]),results:[]};}
-export const activePart=s=>PARTS[s.index]??null;
-export function establishedFacts(results,part){
+export const emptyAnswer=part=>part.kind==='reasoning'?{kind:'reasoning',rows:[{kind:'math',value:''}]}:Object.fromEntries(part.fields.map(f=>[f.id,'']));
+export function problemFor(s){
+  if(s?.problem===PROBLEM.id&&s.version===1)return PROBLEM;
+  if(s?.problem===REASONING_PROBLEM.id&&s.version===2)return REASONING_PROBLEM;
+  return null;
+}
+export const partsFor=s=>problemFor(s)?.parts??[];
+export function newMultipart(problemId=PROBLEM.id){
+  const problem=problemId===PROBLEM.id?PROBLEM:problemId===REASONING_PROBLEM.id?REASONING_PROBLEM:null;
+  if(!problem)throw Error('Unknown exercise.');
+  return {version:problem===PROBLEM?1:2,problem:problem.id,index:0,phase:'question',draft:emptyAnswer(problem.parts[0]),results:[],
+    ...(problem===REASONING_PROBLEM?{maxSupport:0,draftAssessment:null,assessmentVersion:ASSESSMENT_VERSION}:{})};
+}
+export const activePart=s=>partsFor(s)[s.index]??null;
+export function establishedFacts(results,part,problem=PROBLEM){
   const found={};
-  for(const r of results)for(const id of PARTS.find(p=>p.id===r.partId)?.provides??[])
+  for(const r of results)for(const id of problem.parts.find(p=>p.id===r.partId)?.provides??[])
     found[id]={id,partId:r.partId,source:r.factSource};
   return (part?.requires??[]).map(id=>found[id]).filter(Boolean);
 }
 export function factSourceLabel(source){return source==='learner'?'Your correct answer':source==='assisted'?'Your answer using supplied context':'Supplied by correction';}
-function sourceFor(grading,outcome,context){
+function sourceFor(grading,outcome,context,maxSupport=0){
   if(grading!=='automatic'||outcome!=='correct')return 'correction';
-  return context.some(f=>f.source!=='learner')?'assisted':'learner';
+  return maxSupport>0||context.some(f=>f.source!=='learner')?'assisted':'learner';
 }
 function sameJSON(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function validAssessment(report){
+  const seen=new Set();
+  function json(v,depth=0){
+    if(v===null||typeof v==='string'||typeof v==='boolean')return true;
+    if(typeof v==='number')return Number.isFinite(v);
+    if(depth>48||(!Array.isArray(v)&&!strictRecord(v))||seen.has(v))return false;
+    seen.add(v);
+    const keys=Reflect.ownKeys(v);
+    if(Array.isArray(v)&&!denseArray(v))return false;
+    for(const k of keys){
+      if(Array.isArray(v)&&k==='length')continue;
+      if(typeof k!=='string'||['__proto__','prototype','constructor'].includes(k))return false;
+      const d=Object.getOwnPropertyDescriptor(v,k);
+      if(!d.enumerable||!own(d,'value')||!json(d.value,depth+1))return false;
+    }
+    seen.delete(v);return true;
+  }
+  try{return strictRecord(report)&&report.scope==='supported-rational-equalities'&&json(report)&&new TextEncoder().encode(JSON.stringify(report)).length<=REASONING_LIMITS.assessmentBytes;}
+  catch{return false;}
+}
+function hasAnswer(part,raw){return part.kind==='reasoning'?raw.rows.some(r=>r.value.trim()):Object.values(raw).every(v=>v.trim());}
+function guidanceGiven(report){
+  return ['correct','unfinished','incorrect'].includes(report?.final)||
+    report?.rows?.some(r=>['valid','invalid','domain'].includes(r.status))===true;
+}
 export function validMultipart(s){
-  if(!plain(s)||s.version!==1||s.problem!==PROBLEM.id||!phases.includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>PARTS.length)return false;
-  if((s.index===PARTS.length)!==(s.phase==='done'))return false;
-  if(s.phase==='done'?!(plain(s.draft)&&Object.keys(s.draft).length===0):!validRaw(PARTS[s.index],s.draft))return false;
+  const problem=problemFor(s),parts=problem?.parts;
+  if(!plain(s)||!problem||!phases.includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>parts.length)return false;
+  const reasoning=s.version===2;
+  if((s.index===parts.length)!==(s.phase==='done'))return false;
+  if(s.phase==='done'?!(plain(s.draft)&&Object.keys(s.draft).length===0):!validRaw(parts[s.index],s.draft))return false;
   if(!Array.isArray(s.results)||s.results.length!==s.index+(s.phase==='feedback'?1:0))return false;
+  if(reasoning){
+    if(s.assessmentVersion!==ASSESSMENT_VERSION||![0,1,2,3].includes(s.maxSupport))return false;
+    if(s.draftAssessment!==null){
+      if(s.phase!=='question'||!validAssessment(s.draftAssessment))return false;
+      const g=gradePart(parts[s.index],s.draft);
+      if(g.valid||!sameJSON(g.report,s.draftAssessment)||guidanceGiven(g.report)&&s.maxSupport<1)return false;
+    }
+    if(s.phase==='selfcheck'&&s.maxSupport!==3)return false;
+  }
   for(let i=0;i<s.results.length;i++){
-    const r=s.results[i],p=PARTS[i];
+    const r=s.results[i],p=parts[i];
     if(!plain(r)||r.partId!==p.id||r.skill!==p.skill||!isTime(r.at)||!validRaw(p,r.raw))return false;
     const allowed={automatic:['correct','wrong'],manual:['self-correct','self-practice'],reveal:['revealed'],skip:['skipped']};
     if(!own(allowed,r.grading)||!allowed[r.grading].includes(r.outcome))return false;
-    if(r.maxSupport!==(r.grading==='automatic'?0:3))return false;
-    const context=establishedFacts(s.results.slice(0,i),p);
-    if(!sameJSON(context,r.context)||r.factSource!==sourceFor(r.grading,r.outcome,context))return false;
+    if(reasoning){
+      if(r.assessmentVersion!==ASSESSMENT_VERSION||!(r.grading==='automatic'?[0,1,2].includes(r.maxSupport):r.maxSupport===3))return false;
+    }else if(r.maxSupport!==(r.grading==='automatic'?0:3))return false;
+    const context=establishedFacts(s.results.slice(0,i),p,problem);
+    if(!sameJSON(context,r.context)||r.factSource!==sourceFor(r.grading,r.outcome,context,reasoning?r.maxSupport:0))return false;
     if(r.grading==='automatic'){
       const g=gradePart(p,r.raw);
       if(!g.valid||g.manual||g.correct!==(r.outcome==='correct')||!sameJSON(g.fields,r.fields))return false;
-    }else if(!plain(r.fields)||Object.keys(r.fields).length)return false;
+      if(reasoning&&(!validAssessment(r.assessment)||!sameJSON(g.report,r.assessment)))return false;
+    }else if(!plain(r.fields)||Object.keys(r.fields).length||reasoning&&r.assessment!==null)return false;
   }
-  if(s.phase==='feedback'&&!sameJSON(s.draft,s.results.at(-1).raw))return false;
-  if(s.phase==='selfcheck'&&!Object.values(s.draft).every(v=>v.trim()))return false;
+  if(s.phase==='feedback'&&(!sameJSON(s.draft,s.results.at(-1).raw)||reasoning&&s.maxSupport!==s.results.at(-1).maxSupport))return false;
+  if(s.phase==='selfcheck'&&!hasAnswer(parts[s.index],s.draft))return false;
   return true;
 }
 function hasVar(n){return n.k==='var'||!!(n.a&&hasVar(n.a))||!!(n.b&&hasVar(n.b));}
@@ -79,7 +151,16 @@ function factoredQuadratic(ast){
   }catch{return false;}
 }
 export function gradePart(part,raw){
-  if(!part||!validRaw(part,raw))return {valid:false,error:'Complete the answer fields using the supported inputs.'};
+  if(!part||!validRaw(part,raw))return {valid:false,error:part?.kind==='reasoning'?'Use at most 24 lines of 1,000 characters each.':'Complete the answer fields using the supported inputs.'};
+  if(part.kind==='reasoning'){
+    if(!hasAnswer(part,raw))return {valid:false,error:'Write your mathematical answer before checking.'};
+    let report;
+    try{report=gradeReasoning(raw.rows,part.task);}catch{return {valid:false,error:'This reasoning could not be checked. Keep editing or use Self-check.'};}
+    if(!validAssessment(report))return {valid:false,error:'This reasoning report could not be saved. Keep editing or use Self-check.'};
+    if(report.evaluation!=='automatic'||report.canReveal!==true||!['complete','incorrect'].includes(report.completion))
+      return {valid:false,error:report.message||'This work is not completely verified. Keep editing or use Self-check.',report};
+    return {valid:true,correct:report.completion==='complete',fields:{},report};
+  }
   for(const f of part.fields)if(!raw[f.id].trim())return {valid:false,error:'Complete '+f.label.toLowerCase()+' before checking.',field:f.id};
   if(part.kind==='written')return {valid:true,manual:true};
   const spec=SOLUTIONS[part.id],fields={};
@@ -101,27 +182,38 @@ function requireQuestion(s,raw){
   if(!validRaw(activePart(s),raw))throw Error('Use the available answer fields.');
 }
 export function saveMultipartDraft(s,raw){
-  requireQuestion(s,raw);return {...s,draft:{...raw}};
+  requireQuestion(s,raw);return {...s,draft:structuredClone(raw),
+    ...(s.version===2&&!sameJSON(raw,s.draft)?{draftAssessment:null}:{})};
 }
-function observe(s,raw,grading,outcome,fields={},now=Date.now()){
+function observe(s,raw,grading,outcome,fields={},now=Date.now(),assessment=null){
   const p=activePart(s);if(!isTime(now)||!p||!validRaw(p,raw))throw Error('Invalid attempt.');
-  const context=establishedFacts(s.results,p);
+  const context=establishedFacts(s.results,p,problemFor(s));
   if(context.length!==p.requires.length)throw Error('Required intermediate facts are missing.');
-  const r={partId:p.id,skill:p.skill,raw:{...raw},grading,outcome,fields:{...fields},context,maxSupport:grading==='automatic'?0:3,factSource:sourceFor(grading,outcome,context),at:now};
-  const next={...s,phase:'feedback',draft:{...raw},results:[...s.results,r]};
+  const maxSupport=grading==='automatic'?(s.version===2?s.maxSupport:0):3;
+  const r={partId:p.id,skill:p.skill,raw:structuredClone(raw),grading,outcome,fields:{...fields},context,maxSupport,factSource:sourceFor(grading,outcome,context,maxSupport),at:now,
+    ...(s.version===2?{assessmentVersion:ASSESSMENT_VERSION,assessment:assessment===null?null:structuredClone(assessment)}:{})};
+  const next={...s,phase:'feedback',draft:structuredClone(raw),results:[...s.results,r],
+    ...(s.version===2?{maxSupport,draftAssessment:null}:{})};
   if(!validMultipart(next))throw Error('Invalid attempt record.');
   return next;
 }
 export function submitMultipart(s,raw,now=Date.now()){
   requireQuestion(s,raw);const grade=gradePart(activePart(s),raw);
-  if(!grade.valid)return grade;
+  if(!grade.valid){
+    if(s.version===2&&grade.report){
+      const next={...s,draft:structuredClone(raw),maxSupport:Math.max(s.maxSupport,guidanceGiven(grade.report)?1:0),draftAssessment:structuredClone(grade.report)};
+      if(!validMultipart(next))throw Error('Invalid editable assessment.');
+      return {...grade,state:next};
+    }
+    return grade;
+  }
   if(grade.manual)return {...grade,state:openMultipartSelfCheck(s,raw)};
-  return {...grade,state:observe(s,raw,'automatic',grade.correct?'correct':'wrong',grade.fields,now)};
+  return {...grade,state:observe(s,raw,'automatic',grade.correct?'correct':'wrong',grade.fields,now,grade.report??null)};
 }
 export function openMultipartSelfCheck(s,raw){
   requireQuestion(s,raw);
-  if(!Object.values(raw).every(v=>v.trim()))throw Error('Complete every answer field before self-checking.');
-  return {...s,phase:'selfcheck',draft:{...raw}};
+  if(!hasAnswer(activePart(s),raw))throw Error(activePart(s).kind==='reasoning'?'Write an answer before self-checking.':'Complete every answer field before self-checking.');
+  return {...s,phase:'selfcheck',draft:structuredClone(raw),...(s.version===2?{maxSupport:3,draftAssessment:null}:{})};
 }
 export function finishMultipartSelfCheck(s,matches,now=Date.now()){
   if(!validMultipart(s)||s.phase!=='selfcheck'||typeof matches!=='boolean')throw Error('Self-check is not active.');
@@ -135,7 +227,8 @@ export function skipMultipart(s,raw,now=Date.now()){
 }
 export function advanceMultipart(s){
   if(!validMultipart(s)||s.phase!=='feedback')throw Error('Review the correction before continuing.');
-  const index=s.index+1;return {...s,index,phase:index===PARTS.length?'done':'question',draft:index===PARTS.length?{}:emptyAnswer(PARTS[index])};
+  const parts=partsFor(s),index=s.index+1;return {...s,index,phase:index===parts.length?'done':'question',draft:index===parts.length?{}:emptyAnswer(parts[index]),
+    ...(s.version===2?{maxSupport:0,draftAssessment:null}:{})};
 }
 export function multipartSummary(s){
   if(!validMultipart(s))throw Error('Invalid exercise record.');

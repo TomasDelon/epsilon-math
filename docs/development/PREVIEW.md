@@ -1,5 +1,13 @@
 # Review builds
 
+## Reconciliation candidate
+
+The next candidate is `0.2.0-preview.9`, from `preview/reasoning-reconciliation`. Its source worktree is `/home/tomas/Projects/epsilon-math-reconciliation`; prior preview.8 and stable checkouts remain untouched. Review the new activity through **Home → Sciences Po → Skills → Derivative reasoning (Test skill)**. It is one whole-question derivative slice, not yet the complete dynamic-table integration.
+
+The new `scripts/reasoning-e2e.mjs` runs alongside the five existing preview suites in development and against exact packaged Linux/macOS artifacts. It covers physical text/maths mode, shared keyboard behavior, equality geometry, save failure/retry, sticky help, native restart, explicit unsupported review, legacy drafts and two themes/four widths. Local Compute Engine parsing is bundled into one ESM adapter; no CDN, Node renderer privileges or relaxed CSP are introduced.
+
+Visual approval is pending. Packaging does not promote or publish a stable release.
+
 The preview is a separate application named **ε-math Preview**. Its bundle ID is
 `com.tomasdelon.epsilonmath.preview`; its local profile is `epsilon-math-preview`.
 It is for testing an exact candidate before its design is approved. The stable

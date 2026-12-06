@@ -81,7 +81,7 @@ try{
  const before=(await snapshot()).state;const {previewCourse,...rest}=before;legacy=rest;
  await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
  assert.equal(await page.locator('.course-skill').count(),21);
- assert.equal(await page.locator('.category-grid .category-card').count(),26);
+ assert.equal(await page.locator('.category-grid .category-card').count(),27);
  assert.equal(await page.locator('[data-nav]').count(),4);
  await layouts('course-home');
  // Render every authored display expression and correction using the real bundled KaTeX.
