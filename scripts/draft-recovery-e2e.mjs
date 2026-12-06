@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -8,7 +8,7 @@ const root=dirname(dirname(fileURLToPath(import.meta.url))),temporary=await mkdt
 await mkdir(results,{recursive:true});
 const executablePath=process.env.EPSILON_TEST_EXECUTABLE,kind=executablePath?'packaged':'development';
 let application,page,legacy;
-const checks=[],errors=[],requests=[];
+const checks=[],errors=[],requests=[],abruptTerminations=[];
 const snapshot=()=>page.evaluate(()=>window.epsilon.bootstrap());
 async function durable(predicate,label='Expected a committed native snapshot.'){const deadline=Date.now()+15000;do{const saved=await snapshot();if(predicate(saved.state))return saved;await new Promise(resolve=>setTimeout(resolve,30));}while(Date.now()<deadline);assert.fail(label);}
 const line=i=>page.locator('#mp-reasoning-editor .editor-row math-field').nth(i);
@@ -23,7 +23,21 @@ async function open(category){await page.locator('[data-nav="overview"]').click(
 async function setMath(field,value){await field.waitFor();await field.evaluate((el,v)=>{el.setValue(v);el.dispatchEvent(new Event('input',{bubbles:true}));},value);}
 async function durableReasoning(values){await durable(s=>JSON.stringify(s.previewReasoning.draft.rows.map(r=>r.value))===JSON.stringify(values));}
 async function abrupt(){
- const process=application.process();const exited=new Promise(resolve=>process.once('exit',resolve));process.kill('SIGKILL');await exited;application=null;
+ // AppImage's extraction launcher can be a different process from Electron.
+ // Kill the actual SQLite-owning main process, then let the launcher finish
+ // extraction cleanup and release its streams before opening the same profile.
+ const launcher=application.process(),native=await application.evaluate(({app})=>({pid:process.pid,profile:app.getPath('userData')}));
+ assert.equal(await realpath(native.profile),await realpath(join(temporary,'preview')));
+ assert.ok(Number.isSafeInteger(native.pid)&&native.pid>0&&native.pid!==process.pid);
+ const closed=launcher.exitCode===null&&launcher.signalCode===null?new Promise(resolve=>launcher.once('close',resolve)):Promise.resolve();
+ let deadline;
+ try{
+  process.kill(native.pid,'SIGKILL');
+  await Promise.race([closed,new Promise((resolve,reject)=>{deadline=setTimeout(()=>reject(Error('AppImage launcher did not finish crash cleanup within 30 seconds.')),30000);})]);
+ }finally{clearTimeout(deadline);}
+ assert.throws(()=>process.kill(native.pid,0),error=>error.code==='ESRCH','The actual Electron main process must be gone.');
+ abruptTerminations.push({mainPid:native.pid,launcherPid:launcher.pid,signal:'SIGKILL',isolatedProfile:true,launcherClosed:true});
+ application=null;
  await launch();await page.locator('.dashboard-grid').waitFor();
 }
 async function installGate(){
@@ -82,7 +96,7 @@ try{
  await page.locator('[data-lesson="exit"]').click();assert.equal(await page.locator('#main').evaluate(el=>el.inert),true);await releaseGate();await page.locator('.course-setup').waitFor();
  assert.equal((await isolated()).previewAdaptive.draft,'x+2');
  checks.push('Adaptive Finish retains the live adapter through a delayed save: undoing back to the previously saved value is captured after the older write settles, before navigation disposes the editor.');
- assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);const report={ok:true,platform:process.platform,kind,checks,rendererErrors:errors,remotePracticeRequests:requests};await writeFile(join(results,'draft-recovery-e2e-'+kind+'.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+ assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);const report={ok:true,platform:process.platform,kind,checks,abruptTerminations,rendererErrors:errors,remotePracticeRequests:requests};await writeFile(join(results,'draft-recovery-e2e-'+kind+'.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 }catch(error){
- await page?.screenshot({path:join(results,'draft-recovery-failure-'+kind+'.png'),fullPage:true}).catch(()=>{});await writeFile(join(results,'draft-recovery-e2e-'+kind+'.json'),JSON.stringify({ok:false,kind,message:error.message,checks,errors,requests},null,2));throw error;
+ await page?.screenshot({path:join(results,'draft-recovery-failure-'+kind+'.png'),fullPage:true}).catch(()=>{});await writeFile(join(results,'draft-recovery-e2e-'+kind+'.json'),JSON.stringify({ok:false,kind,message:error.message,checks,abruptTerminations,errors,requests},null,2));throw error;
 }finally{await application?.close().catch(()=>{});await rm(temporary,{recursive:true,force:true});}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,7 +11,7 @@ const root=dirname(dirname(fileURLToPath(import.meta.url))),results=join(root,'t
 const temporary=await mkdtemp(join(tmpdir(),'epsilon-sketch-e2e-'));
 const executablePath=process.env.EPSILON_TEST_EXECUTABLE,kind=executablePath?'packaged':'development';
 await mkdir(results,{recursive:true});
-let application,page,legacy,checks=[],errors=[],requests=[],sketchRequests=[];
+let application,page,legacy,nativeCrash=null,checks=[],errors=[],requests=[],sketchRequests=[];
 const sketchItems=Object.values(COURSE_ITEMS).filter(q=>q.inputType==='manual-sketch');
 const first='s5-r-graph-sketch-p1',second='s5-r-graph-sketch-p2';
 async function launch(){
@@ -135,7 +135,25 @@ try{
  assert.deepEqual(sketchRequests,[]);
  // Terminate only this harness-owned Electron process, after SQLite confirms the
  // still-active stroke is persisted. This is crash recovery, not a graceful exit.
- const processHandle=application.process();const exited=new Promise(resolve=>processHandle.once('exit',resolve));processHandle.kill('SIGKILL');await exited;application=null;
+ const launcher=application.process();
+ const native=await application.evaluate(({app})=>({pid:process.pid,profile:app.getPath('userData')}));
+ assert.ok(Number.isSafeInteger(native.pid)&&native.pid>1&&native.pid!==process.pid,'Crash target must be this harness-owned native Electron process.');
+ assert.equal(await realpath(native.profile),await realpath(join(temporary,'preview')),'Crash target must use this isolated test profile.');
+ nativeCrash={target:'native-electron-main',signal:'SIGKILL',nativePid:native.pid,launcherPid:launcher.pid,distinctLauncher:native.pid!==launcher.pid};
+ console.log('Abrupt crash target:',JSON.stringify(nativeCrash));
+ let closeTimer;
+ const launcherClosed=new Promise((resolve,reject)=>{
+  launcher.once('close',(code,signal)=>resolve({code,signal}));
+  closeTimer=setTimeout(()=>reject(Error('The AppImage launcher did not finish cleanup after the native Electron crash.')),30000);
+ });
+ try{
+  // APPIMAGE_EXTRACT_AND_RUN may wrap Electron. Kill the evaluated native PID,
+  // then let the launcher's normal child-exit cleanup finish before relaunch.
+  process.kill(native.pid,'SIGKILL');
+  nativeCrash.launcherExit=await launcherClosed;
+ }finally{clearTimeout(closeTimer);}
+ assert.throws(()=>process.kill(native.pid,0),{code:'ESRCH'},'The native main must be gone before reusing its profile.');
+ application=null;
  await launch();await resume(first);
  assert.equal((await course()).session.draft,rawFirst);assert.equal(await page.locator('.sketch-strokes > *').count(),1);
  assert.deepEqual(sketchRequests,[]);
@@ -198,10 +216,10 @@ try{
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
  assert.ok(sketchRequests.every(url=>url.includes('-correction-')),'Sketch question assets are never requested');
  checks.push('Completed the graph session with two explicit manual ratings, zero automatic success or independent mastery, unchanged legacy progress, no renderer errors and no HTTP(S) requests; both themes at four widths preserve normalized ink.');
- const report={ok:true,platform:process.platform,kind,courseActivities:Object.keys(COURSE_ITEMS).length,sketchTasks:sketchItems.length,skippedReadingTasks:skipped,checks,rendererErrors:errors,remotePracticeRequests:requests,sketchAssetRequests:sketchRequests};
+ const report={ok:true,platform:process.platform,kind,courseActivities:Object.keys(COURSE_ITEMS).length,sketchTasks:sketchItems.length,skippedReadingTasks:skipped,nativeCrash,checks,rendererErrors:errors,remotePracticeRequests:requests,sketchAssetRequests:sketchRequests};
  await writeFile(join(results,'sketch-e2e-'+kind+'.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 }catch(error){
  await page?.screenshot({path:join(results,'sketch-failure-'+kind+'.png'),fullPage:true}).catch(()=>{});
  const state=await snapshot().catch(()=>null);
- await writeFile(join(results,'sketch-e2e-'+kind+'.json'),JSON.stringify({ok:false,kind,message:error.message,checks,errors,requests,sketchRequests,session:state?.state?.previewCourse?.session},null,2));throw error;
+ await writeFile(join(results,'sketch-e2e-'+kind+'.json'),JSON.stringify({ok:false,kind,message:error.message,nativeCrash,checks,errors,requests,sketchRequests,session:state?.state?.previewCourse?.session},null,2));throw error;
 }finally{await application?.close().catch(()=>{});await rm(temporary,{recursive:true,force:true});}
