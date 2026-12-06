@@ -1,5 +1,7 @@
 # Reasoning Lab reconciliation
 
+Current delivery: [preview.10](RECONCILIATION_PREVIEW10.md) completes the implemented reconciliation and expanded source-pack practice, with native Linux/macOS verification. The owner authorized autonomous continuation; [the completion ledger](AUTONOMOUS_RELEASE_PLAN.md) governs the current status. The initial contract and incremental plan below remain preserved as history. Owner acceptance and stable-promotion gates remain explicit.
+
 ## Authority and recovered references
 
 Owner request, 6 December 2026: selectively reconcile the existing lab with the desktop app. Solve each original exam question as a whole; do not prescribe intermediate calculation subquestions. This request authorizes implementation of isolated, installable review candidates. It is not visual approval of preview.8 or lab r6, and does not authorize stable promotion.

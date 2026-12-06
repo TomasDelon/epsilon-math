@@ -2,7 +2,7 @@
 
 Date: 6 December 2026 (Europe/Paris).
 
-Status: final source and package verification in progress. This file must be updated with exact source, artifact and CI identities before reporting delivery. No owner visual acceptance, physical-Mac acceptance or stable publication is recorded.
+Status: implemented, installed on atlas, and verified in development, exact local Linux packaging, and native Linux/macOS CI. Source `9b6a2d2e6508268df0331dbca6b4a0378f70043a`. Owner visual acceptance, physical-Mac acceptance and stable promotion remain pending.
 
 ## Authority and preserved work
 
@@ -30,7 +30,7 @@ The original activity IDs, stage 4 content, original multipart definitions, prev
 | Draft reliability | Debounced background saves preserve live editors; navigation and submissions settle writes; Retry retains live answers |
 | Release isolation | Separate preview identity/profile, updater disabled, versioned artifacts, stable release staging blocked on preview branches |
 
-Every new foundations mathematical question permits free MathLive working. Where the engine supports only the final expression, the report keeps the method unverified. A final correct value never certifies sequence reasoning, tangent construction, bivariate differentiation or a general proof.
+The foundations calculation and equation questions permit free MathLive working; the written justification uses free text and manual review. Where the engine supports only the final expression, the report keeps the method unverified. A final correct value never certifies sequence reasoning, tangent construction, bivariate differentiation or a general proof.
 
 ## Source-grounded coverage
 
@@ -42,27 +42,58 @@ Help remains automatic and specific to the affected course skill. Manual self-re
 
 ## Verification record
 
-Local source validation passes: full typecheck, 234 unit tests, the original stable Electron suite with 107 MathLive round trips, and all eleven development preview suites. The source is being frozen for exact package/native validation. The required final gates are:
+| Gate | Verified result |
+| --- | --- |
+| Typecheck and unit tests | Passed; 234 unit tests |
+| Independent content audit | 352/352 authored answer checks; 1,512 new mathematical blocks render |
+| Original stable regression | 107 real MathLive answer round trips, persistence, preferences, export/backup and unchanged reward semantics |
+| Development preview | All 11 suites passed locally and on both CI platforms |
+| Exact local Linux AppImage | All 11 packaged suites passed; digest unchanged before/after the run |
+| Final preview CI | [47600887298](https://github.com/TomasDelon/epsilon-math/actions/runs/47600887298), Ubuntu 24.04 and macOS 15, success at the exact source above |
+| Installed Mac preview in CI | Apple Silicon DMG verification, installed bundle identity and ad-hoc signature verification; all 11 installed-app suites passed |
+| Native Mac updater | [47600904843](https://github.com/TomasDelon/epsilon-math/actions/runs/47600904843), success at the exact source; real isolated 0.1.2 to 0.1.3 fixture upgrade |
+| Desktop installation | Exact Linux AppImage initialized through the real desktop interface in a new preview profile; zero submitted attempts |
+| Isolation | Stable and preview.9 installed binary hashes unchanged; three protected source worktrees clean; stable release remains v0.1.2 |
 
-- Typecheck and the complete unit suite.
-- Original stable-channel Electron regression, including all 107 authored MathLive answer round trips.
-- All eleven development preview suites: preview, adaptive, course, multipart, curriculum, reasoning, compound, exam, curriculum-complete, sketch and draft-recovery.
-- All eleven suites against the exact Linux AppImage.
-- Exact-source Ubuntu and native macOS CI, including installed Apple Silicon DMG identity/signature checks and all eleven installed-app suites.
-- Parameterized real macOS update fixture: invalid signature rejection, corrupt archive rejection, successful automatic replacement/relaunch and unchanged SQLite state plus backup.
-- Artifact hashes, clean source identity, protected-worktree checks and offline/no-private-fixture inspection.
+The eleven suites are preview, adaptive, course, multipart, curriculum, reasoning, compound, exam, curriculum-complete, sketch and draft-recovery. Every development and packaged report in the final CI artifacts has `ok:true`, with zero renderer errors and zero remote practice requests. CI retains 22 preview reports per platform, plus the original stable report. Local aggregate evidence is `test-results/preview10-final-verification.json`.
 
-Focused local suites have already exercised active-stroke and reasoning/exam SIGKILL recovery, live editor caret/text-mode/keyboard preservation, delayed-write and undo/navigation races, save failure with continued editing and Retry, domain/unit/table corrections, downstream revision confirmation, both themes and widths 360/640/800/1180. The final complete run supersedes these intermediate results.
+The Mac updater rejected a forged signature without downloading, rejected a corrupt archive before replacement, and installed the valid signed fixture with automatic relaunch. The complete SQLite state/revision, sound preference and daily goal were preserved. Exactly one recovery backup was verified. The `stage-mac` job was skipped on this preview branch; no stable release was staged or published.
 
-Several older test waits used asynchronous renderer predicates which the pinned Playwright runtime did not poll correctly. Their assertions are preserved; readiness now uses explicitly awaited native snapshots with bounded Node-side polling. This correction strengthens the final suite rather than replacing persistence checks with fixed delays.
+Focused recovery checks include confirmed native SQLite saves followed by actual `SIGKILL` of the Electron main process, exact recovery of unfinished strokes and exam/reasoning drafts, live editor caret/text-mode/keyboard/undo preservation, delayed preference/submission/navigation writes, failure with continued editing and Retry, and the adaptive Finish undo race. Original submission and revision records remain separate from corrections.
+
+### Issues resolved before final acceptance of the automated gates
+
+- The narrow course setup inherited non-wrapping detail text, pushing controls outside its card. Scoped text wrapping and a bounded grid column fixed it; the 360-pixel check and actual screenshot were rechecked. Several new oversized skill symbols were shortened without changing approved older skill definitions.
+- Older asynchronous renderer polling could return before native IPC persistence. The assertions remain; readiness now polls explicitly awaited native snapshots with a bounded deadline.
+- The first source `40aa1c5` passed native macOS, but Linux stopped at packaged crash recovery. AppImage's extraction launcher and the actual Electron main are distinct processes. The tests now verify the isolated profile, kill the native main, await launcher cleanup and verify process exit before reopening the profile. Both corrected suites passed on the same application binary. The final source changes only those two test harnesses, then passes the full clean CI run above.
+- Concurrent local AppImage tests also shared an extraction directory. Their startup failures were retained; authoritative packaged runs are sequential, matching CI. No application code change or weakened crash assertion was needed.
 
 ## Candidate and installed review
 
 - Version: `0.2.0-preview.10`.
-- Source commit: pending final freeze.
-- Linux artifact and SHA-256: pending clean packaging.
-- Native CI and macOS updater CI: pending exact-source execution.
-- Separate atlas review installation: pending packaged verification.
+- Source commit: `9b6a2d2e6508268df0331dbca6b4a0378f70043a`.
+- Source tree at packaging: clean (`sourceDirty:false`).
+- Application ID: `com.tomasdelon.epsilonmath.preview`.
+- [Linux/macOS CI and downloadable artifacts](https://github.com/TomasDelon/epsilon-math/actions/runs/47600887298).
+- [Apple Silicon DMG/ZIP artifact](https://github.com/TomasDelon/epsilon-math/actions/runs/47600887298/artifacts/15967461450).
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Local Linux AppImage | 128,226,989 | `35dcb7ef6ba8240d52e2b3d083309ba817ad2afd38a212101306e24e168c7b9b` |
+| CI Apple Silicon DMG | 122,980,465 | `ef5084f8dac023bc9cef99e5e3b00d8221cfe3e3d0840720fc9cc2b609f8d17a` |
+| CI Apple Silicon ZIP | 119,317,847 | `a66e0875cec7f878be6e33e97280e285e575952799b7c94a5dce0a6ed4adc1f0` |
+
+The local Linux digest identifies the tested and installed copy. The independently built Linux CI artifact has its own build record; do not substitute hashes across builds.
+
+Both Mac installers are also downloaded to `/home/tomas/Applications/epsilon-math-preview.10-review/macOS/` on atlas. Their byte counts and SHA-256 hashes were rechecked after download; the downloaded build record exactly matches native CI evidence. This is artifact verification, not a physical-Mac installation claim.
+
+Launcher on atlas: **ε-math Preview.10 (Reconciliation review)**.
+
+Executable: `/home/tomas/Applications/epsilon-math-preview.10-review/epsilon-math-preview.10.AppImage`.
+
+Separate profile: `/home/tomas/.config/epsilon-math-preview-reviews/0.2.0-preview.10/preview`.
+
+The installed app was initialized through its actual desktop interface, selected Sciences Po, and opened the blank whole-question derivative. It retained zero attempts, wins, compound submissions and course observations. Its installation report and screenshot are `test-results/preview10-installed-review.json` and `test-results/preview10-installed-review.png`. The normal review app was then launched by `epsilon-math-preview10-review.service`.
 
 Review paths:
 
@@ -71,10 +102,10 @@ Review paths:
 3. Practice setup → Exam practice → Choose a paper for final-only examination correction.
 4. Graph reading and sketching within the corresponding course skill.
 
-The [user guide](PREVIEW10_USER_GUIDE.md) describes the actual controls, correction boundaries, saving, export and recovery behavior.
+The [user guide](PREVIEW10_USER_GUIDE.md) describes the controls, correction boundaries, saving, export and recovery behavior. The [autonomous completion checklist](AUTONOMOUS_RELEASE_PLAN.md) separates completed work from genuine remaining acceptance and stable-promotion work.
 
 ## Remaining external acceptance
 
 The connected device inventory contains atlas (Linux), with no physical Mac available through Remote Desktop Commander. Native Mac CI is separate from installing and using the app on the intended learner's Mac.
 
-Owner review of new editor/table/exam/graph/sketch interactions and physical-Mac acceptance remain required before stable promotion. Previous visual approvals are preserved through preview.7; none is silently extended to a new interaction. No stable release or signed production update feed is published by this checkpoint.
+Owner review of new editor/table/exam/graph/sketch interactions and physical-Mac acceptance remain required before stable promotion. Promotion must then activate the accepted scope in the stable channel, preserve/migrate applicable saved records, version and verify the production packages, and complete the signed-update publication checks. Those production actions have not been performed by this preview checkpoint. Previous visual approvals are preserved through preview.7; none is silently extended to a new interaction. No stable release or signed production update feed is published by this checkpoint.
