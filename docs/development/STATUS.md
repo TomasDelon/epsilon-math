@@ -171,3 +171,13 @@ The owner's “Do it” authorizes implementation of the exam-focused plan. Prev
 Typecheck, 295 unit tests, the unchanged stable 107-answer MathLive regression and all seven current development Electron suites passed. Source audit found no private content in the new tracked/package paths. The original component suites remain through Settings > Practice archive; obsolete 62-skill-menu UI expectations are replaced by the new 99-view Sciences Po suite. See EXAM_FOCUS_PREVIEW14.md and PREVIEW14_USER_GUIDE.md for behavior, evidence and limits.
 
 Packaging, exact-installed verification and current-source CI are recorded below after completion. Full editable XCharter remains unfinished; native MathML uses the bundled real font. Owner visual acceptance, physical-Mac acceptance and stable promotion remain separate gates.
+
+## Preview.14 verified review delivery
+
+- Exact clean application source: `0e4366d0930cbfe6289d8015ef19651191f42398`, version `0.2.0-preview.14`.
+- Linux AppImage: 128665647 bytes; SHA-256 `ac64d9e11fe186c9a0443c392c1425190b5b6d053446ccec670eb11832a0d8d6`.
+- All seven suites passed in development and against that exact AppImage. The final installed copy opened with six direct topics and four tabs, and is running through the separate **ε-math Preview.14 (Sciences Po exam review)** launcher. The profile is `~/.config/epsilon-math-preview-reviews/0.2.0-preview.14/preview`.
+- [Preview CI 47693366440](https://github.com/TomasDelon/epsilon-math/actions/runs/47693366440) completed successfully on Linux and macOS at that exact source, including stable regression, compiled preview, native Mac identity/signature checks and all seven installed/packaged suites.
+- [Native Mac updater CI 47693373556](https://github.com/TomasDelon/epsilon-math/actions/runs/47693373556) completed successfully at the same source. Real fixture upgrade, state/preferences preservation, recovery-backup integrity, forged-signature rejection and corrupt-DMG rejection passed. Stable staging was skipped.
+- The previous preview.13 digest, stable checkout and earlier preview checkout remain unchanged. No private source material or real learner data was published. No stable release or update feed was changed.
+- Final artifact records and Mac installer details are in EXAM_FOCUS_PREVIEW14.md. Owner visual acceptance, intended-Mac use and stable promotion remain pending. Genuine static XCharter is present; editable MathLive typography remains the stated limitation.

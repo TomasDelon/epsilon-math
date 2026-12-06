@@ -48,7 +48,7 @@ Choose Exam practice. The current paper uses a separate version covering the six
 
 Use All questions to jump to a particular question. Your work remains editable until Submit paper. No hints or correctness feedback appear during the paper. Reaching the time target never submits your answers automatically.
 
-After submission, review the corrections and any cases requiring your own comparison. The app does not infer an official mark or an exam-readiness percentage.
+After submission, review the corrections and any cases requiring your own comparison. Open Paper results when you want to see the totals or choose another paper. The app does not infer an official mark or an exam-readiness percentage.
 
 ## Saved progress and earlier examples
 

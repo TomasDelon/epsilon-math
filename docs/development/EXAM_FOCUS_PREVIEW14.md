@@ -138,3 +138,45 @@ The draft-recovery fixture now asserts actual quoted text and text mode after wa
 Read-only release review found no new private source payloads, database files or fixture copies in tracked content or packaged renderer assets. Main/preload/native code, stable manifests, build script and SQLite contracts are unchanged. Opt-in report policies preserve legacy replay.
 
 Installer hashes, exact source IDs and cross-platform results are appended after actual completion.
+
+## Exact Linux review delivery
+
+- Version: `0.2.0-preview.14`.
+- Clean application source: `0e4366d0930cbfe6289d8015ef19651191f42398`.
+- AppImage: `epsilon-math-preview-0.2.0-preview.14-linux-x64.AppImage`.
+- Size: `128665647` bytes.
+- SHA-256: `ac64d9e11fe186c9a0443c392c1425190b5b6d053446ccec670eb11832a0d8d6`.
+- Local package record has `sourceDirty: false`; the installed copy's size and digest match.
+
+All seven suites passed against this exact AppImage: Sciences Po, preview components, adaptive assistance, multipart, free reasoning, compound and draft recovery. The final package run includes the collapsed Paper results behavior, all 99 question views, 128 historical MathLive set round trips, assistance provenance, raw-answer recovery, final-only C feedback, actual table glyph alignment, four widths, two themes, offline checks and zero renderer errors. Aggregate: `test-results/preview14-packaged-verification.json`.
+
+The review install is `/home/tomas/Applications/epsilon-math-preview.14-review/epsilon-math-preview.14.AppImage`. Its launcher is **ε-math Preview.14 (Sciences Po exam review)**. The actual installed app was opened on the user's desktop, configured through its normal first-run UI, and verified as packaged version 0.2.0-preview.14 with six topic cards and the four existing tabs. It was then reopened as a normal persistent desktop process. The isolated data profile is `/home/tomas/.config/epsilon-math-preview-reviews/0.2.0-preview.14/preview`; no existing study profile was opened. Evidence: `test-results/preview14-install.json` and `preview14-installed-review-home.png`.
+
+The previous preview.13 installer digest remains `eba803f8bdd5790e2f94b64c2f26635c670ff7100ef4cc23e3524a601293cfb7`. Stable checkout remains `d765fbd7454ff6fc3b0d675b5f41d3e407dc782c`, and the earlier preview checkout remains `3145bcdf5de7d086c364906ad3795a886cff2b0f`. No stable release or update feed was changed.
+
+## Verified macOS preview delivery
+
+[Preview CI 47693366440](https://github.com/TomasDelon/epsilon-math/actions/runs/47693366440) completed successfully on Linux and macOS at the exact clean application source. The macOS job verified the DMG, copied the app from that image, checked its signature, arm64 architecture, separate preview bundle identity and absence of a stable update feed, then ran all seven suites on the installed app. All seven development reports also passed. The stable report retained all 107 actual MathLive round trips. Retrieved JSON reports have zero renderer errors and zero remote practice requests.
+
+[Download the Apple Silicon macOS review package](https://github.com/TomasDelon/epsilon-math/actions/runs/47693366440/artifacts/16006725076). The CI artifact contains both the DMG and ZIP plus its package record. CI artifacts are retained for 14 days; the source commit and release records remain in Git.
+
+| File | Bytes | SHA-256 from the native CI package record |
+| --- | ---: | --- |
+| `epsilon-math-preview-0.2.0-preview.14-mac-arm64.dmg` | 123406814 | `d7969b67cbe58f9238529d1ccc2d183e193910acc53fd1662393231a456b78ee` |
+| `epsilon-math-preview-0.2.0-preview.14-mac-arm64.zip` | 119722328 | `d5f50087d94fd8dcfff17457d3f81470179bbaf4cda10e663f06d9505e31e225` |
+
+These hashes were read from the completed native CI packaging output. The binaries were installed and tested on that runner. An optional full copy to the Linux computer was cancelled because of slow transfer; no completed local Mac download or local rehash is claimed. The small verification artifacts were retrieved and independently inspected. Records: `test-results/preview14-ci-macos-package-record.json`, `preview14-ci-macos-verification.json`, `preview14-ci-final.json` and `preview14-ci-macos/`.
+
+The review app is ad-hoc signed and not notarized. This candidate uses the separate `com.tomasdelon.epsilonmath.preview` identity. First installation and normal use on the intended learner's physical Mac remain an acceptance gate.
+
+## Native Mac updater evidence
+
+[Updater CI 47693373556](https://github.com/TomasDelon/epsilon-math/actions/runs/47693373556) completed successfully at the exact application source above. It built real signed fixture apps for 0.1.2 and 0.1.3, rejected a forged manifest signature without downloading an image, rejected a corrupt DMG before extraction, performed a verified atomic replacement and restart, retained the full SQLite state and preferences, and verified recovery-backup integrity. The separate installed production fixture also passed the stable suite. These fixture version numbers are test inputs, not a published stable update.
+
+The `stage-mac` job was skipped on the preview branch. Evidence was retrieved into `test-results/preview14-ci-mac-update/`. This was a native Apple Silicon runner, not the intended learner's physical Mac.
+
+## Acceptance boundaries
+
+The owner authorized this implementation with “Do it”. This is not recorded as visual acceptance of preview.14. Automated verification and assistant screenshot inspection do not substitute for that judgment.
+
+Remaining external acceptance gates are visual review of this concrete candidate and installation/use on the intended learner's Mac. Full editable XCharter remains the documented typography limitation. Stable activation and publication require the previously established acceptance gates and a separately verified production build. No general proof-verification or official-exam-readiness claim is made.

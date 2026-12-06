@@ -2,6 +2,8 @@
 
 Date: 6 December 2026 (Europe/Paris).
 
+Current candidate: **preview.14**, the six-topic exam-focused scope documented in [EXAM_FOCUS_PREVIEW14.md](EXAM_FOCUS_PREVIEW14.md). Its exact Linux package, Linux/macOS CI and native Mac updater verification passed. Earlier 62-objective milestones below record historical coverage, not the current preparation workload. Owner visual acceptance and the intended-Mac trial remain pending.
+
 ## Authorization and baseline
 
 The owner instructed: "haz todo tu de manera autonoma" after the comprehensive completion roadmap. Continue implementation, integration, testing, packaging and documentation through incremental checkpoints without repeatedly asking permission to begin the next preview. This instruction does not fabricate owner visual acceptance, physical-Mac evidence or successful tests. Preserve the stable release gates and previously approved designs. New preview candidates can accumulate reviewable work while acceptance remains pending.
