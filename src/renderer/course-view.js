@@ -15,7 +15,7 @@ function skills(c,bridge,s,fixtures,now){
     const evidence=s.skills.find(x=>x.skill===k.id), canStart=planQueue(obs,'skill',k.id,now).length>0||c.session?.skill===k.id&&s.active;
     return '<button type="button" class="category-card course-skill" data-action="category" data-cat="course-'+k.id+'" aria-label="Train '+esc(k.name)+'"'+(canStart?'':' disabled')+'><div class="cat-top"><span class="cat-icon" aria-hidden="true">'+esc(k.icon)+'</span><span class="cat-title">'+esc(k.name)+'</span></div><div class="course-skill-evidence">'+esc(evidence.status)+'</div><div class="cat-foot"><span>'+esc(evidence.recall)+'</span><span>'+esc(k.family)+'</span></div></button>';
   }).join('');
-  return '<div class="section-head"><h2>Skills</h2><p>'+COURSE_SKILLS.length+' adaptive skills · review fixtures</p></div><div class="category-grid">'+cards+fixtures+'</div><p class="course-notice">Exam course preview: sequences, quadratics and reference functions are included in this stage. Other exam objectives are still being integrated. All activities are unscored.</p>';
+  return '<div class="section-head"><h2>Skills</h2><p>'+COURSE_SKILLS.length+' adaptive skills · review fixtures</p></div><div class="category-grid">'+cards+fixtures+'</div><p class="course-notice">Course preview: foundations, sequences, functions, differentiation, optimization and two-variable methods. Supported checks and explicit self-review are kept separate. All activities are unscored.</p>';
 }
 export function renderCourseHome(c,bridge,fixtures,now=Date.now()){
   const s=courseSummary(c,bridge,now);
@@ -29,5 +29,6 @@ export function renderCourseSetup(c,bridge,fixtures,now=Date.now()){
     row('Recommended',s.hasPractice?'Practice and recall based on your observations':'No fresh recommended activity available',activity('Start','recommended','primary',s.active||!s.hasPractice))+
     row('Diagnostic',s.diagnostic?s.diagnostic+' skills to check independently':'No fresh diagnostic available',activity('Start','diagnostic','secondary',s.active||!s.diagnostic))+
     row('Recall & mixed review',s.due?s.due+' due':nextText(s,now),activity('Start','review','secondary',s.active||!s.due))+
+    row('Exam practice','Complete original papers, with correction after final submission',button('Choose a paper','exam-open'))+
     '</section>'+skills(c,bridge,s,fixtures,now)+'</div>';
 }

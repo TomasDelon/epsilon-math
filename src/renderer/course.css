@@ -12,8 +12,9 @@
 .course-skill-evidence{color:var(--text);font-weight:600;font-size:13px}
 .course-skill .cat-foot{flex-wrap:wrap;row-gap:4px}
 .course-skill:disabled{opacity:.7;cursor:default}
-.course-setup{display:grid;gap:15px}
+.course-setup{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
 .course-setup .summary-line{flex-wrap:wrap;gap:8px}
 .course-setup .summary-line>div{flex:1;min-width:145px}
+.course-setup .summary-line small{white-space:normal}
 .course-setup .summary-line:last-child{border:0}
 .course-session-count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}

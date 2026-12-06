@@ -17,6 +17,17 @@ const answers={
   'sp-quot-r1':'(xc-by)/c^2','sp-quot-r2':'(ay-xb)/y^2',
   'sp-quot-c1':'nonzero','sp-quot-c2':'nonzero','sp-dist-l1':'-19x-6','sp-quot-l1':'-34/(x-7)^2'
 };
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch(){
   application=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000});
   if(executablePath)assert.equal(await application.evaluate(({app})=>app.getVersion()),process.env.EPSILON_TEST_VERSION);
@@ -54,7 +65,7 @@ async function check(id,value=answers[id]){
 }
 async function next(id){await click('continue');if(id)await ready(id);else await page.getByRole('heading',{name:'Session complete',exact:true}).waitFor();}
 async function finish(){await click('exit');await page.locator('.course-setup').waitFor();}
-async function end(){await page.locator('[data-action="course-end"]').click();await page.waitForFunction(async()=>!(await window.epsilon.bootstrap()).state.previewCourse.session);await page.locator('.course-setup').waitFor();}
+async function end(){await page.locator('[data-action="course-end"]').click();await waitForNative(async()=>!(await window.epsilon.bootstrap()).state.previewCourse.session);await page.locator('.course-setup').waitFor();}
 async function review(){
   await page.locator('[data-action="course-start"][data-kind="review"]').click();
   await page.locator('[data-lesson-item]').waitFor();
@@ -73,13 +84,13 @@ async function layouts(name){
 }
 try{
   await launch();await page.locator('[data-action="setup-directory"]').click();await page.locator('.dashboard-grid').waitFor();
-  await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
+  await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
   legacy=(await snapshot()).state;
   assert.equal(await page.locator('[data-course="algebra"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await choose('sciences-po');
-  assert.equal(await page.locator('.category-grid .category-card').count(),27);
-  assert.equal(await page.locator('.course-skill').count(),21);
+  assert.equal(await page.locator('.category-grid .category-card').count(),69);
+  assert.equal(await page.locator('.course-skill').count(),62);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   assert.equal(await page.locator('[data-nav]').count(),4);
   assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Not yet assessed');

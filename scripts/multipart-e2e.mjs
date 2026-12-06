@@ -15,6 +15,17 @@ const answers={
  optimum:{quantity:'400',quantityUnit:'items',cost:'29',costUnit:'eur-per-item'},
  interpretation:{explanation:'Average cost decreases from 200 to 400 items and rises from 400 to 1,200 items, because the sign of the derivative changes. The model describes average, not total, cost.'}
 };
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch(){
  application=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000});
  if(executablePath)assert.equal(await application.evaluate(({app})=>app.getVersion()),process.env.EPSILON_TEST_VERSION);
@@ -64,10 +75,10 @@ async function layouts(name){
 }
 try{
  await launch();await page.locator('[data-action="setup-directory"]').click();await page.locator('.dashboard-grid').waitFor();
- await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
+ await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
  await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
  legacy=(await snapshot()).state;
- assert.equal(await page.locator('.category-grid .category-card').count(),27);
+ assert.equal(await page.locator('.category-grid .category-card').count(),69);
  assert.equal(await page.locator('[data-nav]').count(),4);
  await open();await ready('derivative');
  assert.equal(await page.locator('[data-mp-field]').count(),4);
@@ -129,7 +140,7 @@ try{
  await check('interpretation');s=await state();assert.equal(s.phase,'selfcheck');assert.equal(s.results.length,4);
  assert.equal(await page.locator('#mp-current [data-manual-check="true"]').count(),1);
  assert.equal(await page.locator('#mp-current .mp-rubric li').count(),3);
- await click('self-correct');await page.waitForFunction(async()=>(await window.epsilon.bootstrap()).state.previewMultipart.phase==='feedback');
+ await click('self-correct');await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewMultipart.phase==='feedback');
  s=await state();assert.equal(s.results[4].grading,'manual');assert.equal(s.results[4].outcome,'self-correct');
  await next();assert.equal(await page.locator('.mp-history-part').count(),5);assert.equal(await page.locator('[data-mp-field]').count(),0);
  s=await state();assert.equal(s.phase,'done');assert.equal(s.results.length,5);assert.equal(new Set(s.results.map(r=>r.partId)).size,5);

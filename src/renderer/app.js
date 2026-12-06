@@ -1,4 +1,5 @@
 import { createProgressStore } from "./progress-store.js";
+import { createDraftSaveController,changedProgressKeys,rebaseProgress } from "./draft-save-controller.js";
 import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
 import { createFigurePreview } from "./figure-preview.js";
 import { createAdaptiveLesson } from "./adaptive-lesson.js";
@@ -7,6 +8,8 @@ import { COURSE_ITEMS, SKILL_MAP } from "./course-items.js";
 import * as courseEngine from "./course-model.js";
 import * as multipartEngine from "./multipart-model.js";
 import { createMultipartPractice } from "./multipart-view.js";
+import * as examEngine from "./exam-model.js";
+import { createExamPractice } from "./exam-view.js";
 import { coursePicker, renderCourseHome, renderCourseSetup } from "./course-view.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
@@ -229,13 +232,20 @@ const reasoningKeyboard = {
         ? { ...key, label: "↵", tooltip: "New line" } : key)),
   })),
 };
+const navigationKeyboard = (label,id,tooltip) => ({
+  ...algebraKeyboard,label,layers:algebraKeyboard.layers.map(layer=>({...layer,id,
+    rows:layer.rows.map(row=>row.map(key=>typeof key==="object"&&key.tooltip==="Check answer"?{...key,label:"→",tooltip}:key))
+  }))
+});
+const tableKeyboard=navigationKeyboard("Table","epsilon-table","Next cell");
+const examKeyboard=navigationKeyboard("Exam","epsilon-exam","Next question");
 function configureNativeKeyboard(mode = "answer") {
   const vk = nativeKeyboard();
-  const selectedMode = mode === "reasoning" ? "reasoning" : "answer";
+  const selectedMode = ["reasoning","table","exam"].includes(mode) ? mode : "answer";
   if (!vk || keyboardHooked === vk && keyboardMode === selectedMode) return vk;
   try {
     if (embedded) vk.container = document.body;
-    vk.layouts = [selectedMode === "reasoning" ? reasoningKeyboard : algebraKeyboard, "symbols", "alphabetic"];
+    vk.layouts = [{reasoning:reasoningKeyboard,table:tableKeyboard,exam:examKeyboard,answer:algebraKeyboard}[selectedMode], "symbols", "alphabetic"];
     if (keyboardHooked !== vk) vk.addEventListener("geometrychange", updateKeyboardGeometry);
     keyboardHooked = vk;
     keyboardMode = selectedMode;
@@ -1130,6 +1140,10 @@ function applyTheme() {
   else document.documentElement.dataset.theme = state.settings.theme;
 }
 function navTo(v) {
+  // Even an apparent no-op draft can differ from an older in-flight write
+  // after Undo. Preserve the live editor until that write settles and rebases.
+  if(appInfo.channel==="preview"&&(draftSaver.busy||draftSaver.error)&&canWrite())
+    return commitProgress(structuredClone(state),()=>navTo(v),"draft-navigation");
   if (
     session &&
     !session.answered &&
@@ -1188,6 +1202,7 @@ function testSkillCards() {
     ["test-tangents","Tangents","y′","1 exercise"],
     ["test-function-study","Function study","C′",state.previewMultipart ? (multipartEngine.validMultipart(state.previewMultipart) ? (state.previewMultipart.phase==="done" ? "Review complete" : "Resume · "+(state.previewMultipart.index+1)+"/5") : "Saved record") : "5 questions"],
     ["test-free-derivative","Derivative reasoning","C′",state.previewReasoning ? (multipartEngine.validMultipart(state.previewReasoning) ? (state.previewReasoning.phase==="done" ? "Review complete" : "Resume") : "Saved record") : "1 whole question"],
+    ["test-free-study","Free function study","C′",state.previewCompound ? (multipartEngine.validMultipart(state.previewCompound) ? (state.previewCompound.phase==="done" ? "Review complete" : "Resume · "+(state.previewCompound.index+1)+"/5") : "Saved record") : "5 whole questions"],
   ];
   return skills.map(([id,name,icon,detail]) => `<button class="category-card" data-action="category" data-cat="${id}" aria-label="Train ${e(name)}, test skill"><div class="cat-top"><span class="cat-icon" aria-hidden="true">${e(icon)}</span><span class="cat-title">${e(name)}</span></div><div class="cat-foot"><span>Test skill</span><span>${e(detail)}</span></div></button>`).join("");
 }
@@ -1521,7 +1536,6 @@ async function finishAnswer(kind, raw, correct, revealed) {
   const candidate = state;
   state = previousState;
   await commitProgress(candidate, () => {
-    state = candidate;
     const result = { id: question.id, kind, raw, correct, revealed, ...info };
     session.results.push(result);
     session.answered = true;
@@ -1731,15 +1745,54 @@ function storedMultipartPractice(key) {
       return commitProgress(candidate,()=>{render();after?.();},"multipart");
     },
     playSound: name => gameSound.play(name), configureKeyboard: configureNativeKeyboard, onExit: setup,
+    onPractice:key==="previewCompound"?skillId=>openCourseActivity("skill",skillId):undefined,
   });
 }
 const multipartPractice = storedMultipartPractice("previewMultipart");
 const reasoningPractice = storedMultipartPractice("previewReasoning");
+const compoundPractice = storedMultipartPractice("previewCompound");
+const examPractice = createExamPractice({
+  getState:()=>state.previewExam??null,
+  save:(paper,after)=>{
+    if(!sciencesPoSelected()||!examEngine.validExam(paper))return Promise.resolve(false);
+    const candidate=structuredClone(state);candidate.previewExam=paper;
+    return commitProgress(candidate,()=>{render();after?.();},"exam");
+  },
+  exportAndStart:exportAndStartExam,
+  onPractice:skillId=>openCourseActivity("skill",skillId),
+  configureKeyboard:configureNativeKeyboard,onExit:setup,
+});
+async function exportAndStartExam(paperId,{timerMinutes=null}={},after){
+  if(!sciencesPoSelected()||!canWrite())return false;
+  let exportedRecord=null;
+  const exported=await nativeAction(async()=>{
+    const current=state.previewExam;
+    if(!examEngine.validExam(current)||current.phase!=="submitted")throw Error("Submit the current paper before exporting its history.");
+    const exact=structuredClone(current);
+    // Validate the requested next paper before opening a file dialog. This is
+    // pure preparation; no history is replaced until the export succeeds.
+    examEngine.startAnotherExamAfterExport(current,paperId,{exportedRecord:exact,timerMinutes});
+    if(await desktop.exportProgress()!==true)return false;
+    exportedRecord=exact;return true;
+  });
+  if(exported!==true)return false;
+  try{
+    const candidate=structuredClone(state);
+    candidate.previewExam=examEngine.startAnotherExamAfterExport(state.previewExam,paperId,{exportedRecord,timerMinutes});
+    return await commitProgress(candidate,()=>{render();after?.();toast("Progress exported. Your most recent paper remains available here.");},"exam-history-export");
+  }catch(error){toast(error.message);return false;}
+}
 function pendingExerciseDraft() {
-  for (const [key,practice] of [["previewMultipart",multipartPractice],["previewReasoning",reasoningPractice]]) {
+  for (const [key,practice] of [["previewMultipart",multipartPractice],["previewReasoning",reasoningPractice],["previewCompound",compoundPractice]]) {
     const draft=practice.pendingDraft();
     if (draft) return {key,draft};
   }
+  const examDraft=examPractice.pendingDraft();
+  if(examDraft)return {key:"previewExam",draft:examDraft};
+  const courseDraft=coursePractice.pendingDraft();
+  if(courseDraft)return {key:"previewCourse",draft:courseEngine.saveCourseSession(courseRecord(),courseDraft)};
+  const adaptiveDraft=adaptiveLesson.pendingDraft();
+  if(adaptiveDraft)return {key:"previewAdaptive",draft:adaptiveDraft};
   return null;
 }
 async function openCourseActivity(kind,skill=null) {
@@ -1766,6 +1819,8 @@ function render() {
   coursePractice.capture();
   multipartPractice.capture();
   reasoningPractice.capture();
+  compoundPractice.capture();
+  examPractice.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1776,7 +1831,9 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (sciencesPoSelected() && screenMode === "reasoning-practice") reasoningPractice.render(root);
+      if (sciencesPoSelected() && screenMode === "exam-practice") examPractice.render(root);
+      else if (sciencesPoSelected() && screenMode === "compound-practice") compoundPractice.render(root);
+      else if (sciencesPoSelected() && screenMode === "reasoning-practice") reasoningPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "multipart-practice") multipartPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "course-practice") coursePractice.render(root);
       else if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
@@ -1798,8 +1855,10 @@ function render() {
   }
 }
 async function exportProgress() {
-  await nativeAction(async () => {
-    if (await desktop.exportProgress()) toast("Progress exported.");
+  return nativeAction(async () => {
+    const exported=await desktop.exportProgress();
+    if(exported)toast("Progress exported.");
+    return exported===true;
   });
 }
 const help = $("#help-dialog");
@@ -1876,6 +1935,9 @@ document.addEventListener("click", async (ev) => {
       }catch(error){toast(error.message);}
       break;
     }
+    case "exam-open":
+      if(sciencesPoSelected()){screenMode="exam-practice";navTo("train");}
+      break;
     case "course-start":
       await openCourseActivity(target.dataset.kind);
       break;
@@ -1890,7 +1952,11 @@ document.addEventListener("click", async (ev) => {
       if(sciencesPoSelected()&&typeof cat==="string"&&cat.startsWith("course-")&&Object.hasOwn(SKILL_MAP,cat.slice(7))){
         await openCourseActivity("skill",cat.slice(7));break;
       }
-      if (sciencesPoSelected() && cat === "test-free-derivative") {
+      if (sciencesPoSelected() && cat === "test-free-study") {
+        const open=()=>{screenMode="compound-practice";navTo("train");};
+        if(state.previewCompound!==undefined)open();
+        else{const candidate=structuredClone(state);candidate.previewCompound=multipartEngine.newMultipart("workshop-free-study-v1");await commitProgress(candidate,open,"multipart");}
+      } else if (sciencesPoSelected() && cat === "test-free-derivative") {
         const open=()=>{screenMode="reasoning-practice";navTo("train");};
         if(state.previewReasoning!==undefined)open();
         else{const candidate=structuredClone(state);candidate.previewReasoning=multipartEngine.newMultipart("workshop-free-response-v1");await commitProgress(candidate,open,"multipart");}
@@ -2038,6 +2104,32 @@ let preparingClose = false;
 let inFlightSave = Promise.resolve();
 let nativeOperation = Promise.resolve();
 let updateState = { status: "idle" };
+let closeDraftRelease = null;
+function acknowledgeSavedDrafts(){
+  multipartPractice.acceptSavedDraft(state.previewMultipart);
+  reasoningPractice.acceptSavedDraft(state.previewReasoning);
+  compoundPractice.acceptSavedDraft(state.previewCompound);
+  examPractice.acceptSavedDraft(state.previewExam);
+  coursePractice.acceptSavedDraft(courseRecord()?.session);
+  adaptiveLesson.acceptSavedDraft(state.previewAdaptive);
+}
+const draftSaver=createDraftSaveController({
+  enabled:()=>appInfo.channel==="preview"&&canWrite(),
+  capture:()=>appInfo.channel==="preview"?pendingExerciseDraft():null,
+  write:async pending=>{
+    const candidate=structuredClone(state);candidate[pending.key]=pending.draft;
+    await progressStore.save(candidate);return candidate;
+  },
+  onSaved:(pending,candidate)=>{
+    if(candidate){state=candidate;acknowledgeSavedDrafts();}
+    if(!pendingSave)saveNotice(null);
+  },
+  onError:error=>{if(!pendingSave)saveNotice(error,true);},
+});
+// Buttons can add/remove reasoning rows or table points without a native input
+// event. Capturing these events schedules only a draft comparison after idle.
+for(const event of ["input","change","click"])
+  root.addEventListener(event,()=>{if(appInfo.channel==="preview")draftSaver.signal();},true);
 
 function readProgress(saved) {
   const defaults = newState();
@@ -2104,7 +2196,7 @@ function setBusy() {
   document.body.classList.toggle("saving-progress", writing);
 }
 
-function saveNotice(error) {
+function saveNotice(error, draft = false) {
   const notice = $("#save-status");
   notice.hidden = !error;
   notice.replaceChildren();
@@ -2121,6 +2213,10 @@ function saveNotice(error) {
     detail.textContent =
       "Keep ε-math open and retry the save. " + error.message;
   }
+  if(draft){
+    title.textContent="Your draft has not been saved";
+    detail.textContent="You can keep editing. Retry before closing ε-math. "+error.message;
+  }
   const retry = document.createElement("button");
   retry.className = "btn primary";
   retry.dataset.action = "retry-save";
@@ -2131,12 +2227,17 @@ function saveNotice(error) {
 
 function commitProgress(candidate, onCommit, kind = "answer") {
   if (!canWrite()) return Promise.resolve(false);
-  pendingSave = { state: structuredClone(candidate), onCommit, kind };
+  pendingSave = { state: structuredClone(candidate), intent:structuredClone(candidate), base:structuredClone(state), onCommit, kind,
+    releaseDraft:appInfo.channel==="preview"?draftSaver.pause():()=>{} };
   return retrySave();
 }
 
 function retrySave() {
-  if (!pendingSave || writing) return inFlightSave;
+  if(!pendingSave){
+    if(appInfo.channel==="preview"&&draftSaver.error)return draftSaver.flush();
+    return inFlightSave;
+  }
+  if(writing)return inFlightSave;
   const transaction = pendingSave;
   writing = true;
   hideMathKeyboard();
@@ -2146,6 +2247,13 @@ function retrySave() {
   if (submit && transaction.kind === "answer") submit.textContent = "Saving…";
   inFlightSave = (async () => {
     try {
+      if(appInfo.channel==="preview"){
+        await draftSaver.settle();
+        const latest=structuredClone(state),changed=changedProgressKeys(transaction.base,transaction.intent);
+        const pending=pendingExerciseDraft();
+        if(pending&&!changed.has(pending.key))latest[pending.key]=pending.draft;
+        transaction.state=rebaseProgress(transaction.base,transaction.intent,latest);
+      }
       await progressStore.save(transaction.state);
     } catch (error) {
       writing = false;
@@ -2155,7 +2263,9 @@ function retrySave() {
       return false;
     }
     state = transaction.state;
+    if(appInfo.channel==="preview"){draftSaver.reset();acknowledgeSavedDrafts();}
     pendingSave = null;
+    transaction.releaseDraft();
     writing = false;
     setBusy();
     try {
@@ -2178,8 +2288,7 @@ async function changePreferences(changes, after) {
   await commitProgress(
     candidate,
     () => {
-      state = candidate;
-      applyTheme();
+        applyTheme();
       syncSoundControl();
       if (view === "settings") {
         syncSettingsPage(state.settings);
@@ -2195,15 +2304,18 @@ async function changePreferences(changes, after) {
 async function nativeAction(action) {
   if (!canWrite()) return;
   nativeBusy = true;
+  const releaseDraft=appInfo.channel==="preview"?draftSaver.pause():()=>{};
   hideMathKeyboard();
   setBusy();
   nativeOperation = (async () => {
     try {
+      if(appInfo.channel==="preview"&&!await draftSaver.flush())return;
       return await action();
     } catch (error) {
       toast(error.message || "This action could not be completed.");
     } finally {
       nativeBusy = false;
+      releaseDraft();
       setBusy();
     }
   })();
@@ -2430,23 +2542,24 @@ if (desktop) {
   desktop.onUpdate(receiveUpdate);
   desktop.onCloseCancelled?.(() => {
     preparingClose = false;
+    closeDraftRelease?.();closeDraftRelease=null;
     setBusy();
   });
   desktop.onPrepareClose(async () => {
+    closeDraftRelease??=draftSaver.pause();
     preparingClose = true;
     setBusy();
     await nativeOperation;
     await inFlightSave;
     let draftSaved=true;
     if(!pendingSave&&!writing&&appInfo.channel==="preview") {
-      try {
-        const pending=pendingExerciseDraft();
-        if(pending){const candidate=structuredClone(state);candidate[pending.key]=pending.draft;await progressStore.save(candidate);state=candidate;}
-      }catch(error){draftSaved=false;toast("Could not save your exercise draft. "+error.message);}
+      try {draftSaved=await draftSaver.flush();}
+      catch(error){draftSaved=false;toast("Could not save your exercise draft. "+error.message);}
     }
     await progressStore.flush();
     const ready = draftSaved && !pendingSave && !writing;
     if (!ready) {
+      closeDraftRelease?.();closeDraftRelease=null;
       preparingClose = false;
       setBusy();
     }

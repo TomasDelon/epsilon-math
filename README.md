@@ -23,6 +23,12 @@ For Apple silicon Macs (macOS 13 or later), download the DMG from Releases, drag
 - Independent answers on new or due exercises count toward ranks and the optional daily goal.
 - Sound can be toggled from the interface. Streak milestones and achievements have visual feedback too.
 
+## Sciences Po review candidate
+
+The isolated `0.2.0-preview.10` branch integrates the existing Reasoning Lab editor with whole-question practice, dynamic tables, original exam papers, automatic course assistance, graph reading/sketching and recoverable drafts. Its course catalogue represents 62 source-pack objectives with 710 original activities. The stable application and its progress remain separate.
+
+See the [candidate user guide](docs/development/PREVIEW10_USER_GUIDE.md), [coverage and correction limits](docs/development/CURRICULUM_STAGE5.md), and [exact delivery evidence](docs/development/RECONCILIATION_PREVIEW10.md). This review candidate is not a new stable release or an official examination-readiness certificate.
+
 ## Your data
 
 Progress is stored in `progress.sqlite` in the folder selected during setup. The app uses transactional saves with revision checks and consistent SQLite backups in its `backups` subfolder. Settings provides JSON import/export, a manual backup and a button to open the data folder. Use Backup or Export when making a copy while the app is running.

@@ -25,7 +25,7 @@ export function renderAnswerFields(part,draft,spec){
   const f=id=>part.fields.find(x=>x.id===id);
   if(part.kind==='sign-table')return '<div class="mp-fields">'+labelled(f('factor'),draft)+labelled(f('zero'),draft)+'</div><p class="mp-note">Use r for the critical point you entered.</p>'+signTable(part,draft,spec);
   if(part.kind==='variation-table')return variationTable(part,draft,spec);
-  if(part.kind==='quantities')return '<div class="mp-quantity">'+labelled(f('quantity'),draft)+labelled(f('quantityUnit'),draft)+'</div><div class="mp-quantity">'+labelled(f('cost'),draft)+labelled(f('costUnit'),draft)+'</div>';
+  if(part.kind==='quantities'||part.kind==='optimum')return '<div class="mp-quantity">'+labelled(f('quantity'),draft)+labelled(f('quantityUnit'),draft)+'</div><div class="mp-quantity">'+labelled(f('cost'),draft)+labelled(f('costUnit'),draft)+'</div>';
   return '<div class="mp-fields">'+part.fields.map(f=>labelled(f,draft)).join('')+'</div>';
 }
 export function readFields(root,part){

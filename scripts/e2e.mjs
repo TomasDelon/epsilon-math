@@ -17,6 +17,17 @@ let page;
 const errors = [];
 const requests = [];
 const checks = [];
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch() {
   const executablePath = process.env.EPSILON_TEST_EXECUTABLE;
   application = await electron.launch({
@@ -116,9 +127,9 @@ try {
   assert.equal(await page.locator('.settings-review-timeline > div').count(), 6);
   await page.screenshot({ path: join(resultDirectory, 'settings-review.png'), fullPage: true });
   await page.locator('#pref-dailyGoal-10').check();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.dailyGoal === 10);
+  await waitForNative(async () => (await window.epsilon.bootstrap()).state.settings.dailyGoal === 10);
   await page.locator('#pref-size-6').check();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.size === 6);
+  await waitForNative(async () => (await window.epsilon.bootstrap()).state.settings.size === 6);
   await page.locator('#pref-theme-dark').check();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
   assert.equal(await page.locator('#review-explanation').getAttribute('open'), '');
@@ -127,7 +138,7 @@ try {
   await page.locator('#pref-theme-light').check();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
   await page.locator('#sound-effects').uncheck();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.sound === false);
+  await waitForNative(async () => (await window.epsilon.bootstrap()).state.settings.sound === false);
   assert.equal(await page.locator('.settings-switch-state').textContent(), 'Off');
   await page.screenshot({ path: join(resultDirectory, 'settings-light.png'), fullPage: true });
   for (const width of [1180, 800, 640, 360]) {
@@ -137,7 +148,7 @@ try {
   await page.screenshot({ path: join(resultDirectory, 'settings-narrow.png'), fullPage: true });
   await page.setViewportSize({ width: 1180, height: 840 });
   await click('recommended-settings');
-  await page.waitForFunction(async () => {
+  await waitForNative(async () => {
     const saved = (await window.epsilon.bootstrap()).state;
     return saved.settings.dailyGoal === 5 && saved.settings.size === 12 && saved.settings.sound && saved.settings.theme === 'system' && saved.wins === 1;
   });
@@ -145,7 +156,7 @@ try {
   assert.equal(await page.locator('#pref-size-12').isChecked(), true);
   assert.equal(await page.locator('#pref-theme-system').isChecked(), true);
   await page.locator('#sound-effects').uncheck();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state.settings.sound === false);
+  await waitForNative(async () => (await window.epsilon.bootstrap()).state.settings.sound === false);
   await page.locator('#settings-data summary').click();
   assert.equal(await page.locator('#settings-data').getAttribute('open'), '');
   assert.equal(await page.locator('.settings-data-path code').textContent(), dataDirectory);

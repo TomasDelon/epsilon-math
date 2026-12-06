@@ -8,6 +8,17 @@ const root=dirname(dirname(fileURLToPath(import.meta.url))), temporary=await mkd
 await mkdir(results,{recursive:true});
 const executablePath=process.env.EPSILON_TEST_EXECUTABLE, kind=executablePath?'packaged':'development';
 let application,page,baseline,checks=[],errors=[],requests=[];
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch(){
   application=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000});
   page=await application.firstWindow();page.setDefaultTimeout(15000);
@@ -40,12 +51,12 @@ try{
   await page.locator('[data-action="setup-directory"]').click();
   await page.locator('.dashboard-grid').waitFor();
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
-  await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
+  await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
   await selectSciencesPo();
-  assert.equal(await page.locator('.category-grid .category-card').count(),27);
+  assert.equal(await page.locator('.category-grid .category-card').count(),69);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
-  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),6);
-  await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
+  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),7);
+  await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
   baseline=(await snapshot()).state;
   await open();await ready('dist-guided');
   assert.equal(await page.locator('.lesson-help').isVisible(),true);assert.equal(await page.locator('#lesson-feedback').count(),0);
@@ -88,7 +99,7 @@ try{
   assert.equal((await unchanged()).observations.at(-1).grading,'reveal');
   await next('quot-method');await page.locator('input[value="quotient"]').check();await page.locator('#lesson-check').click();await ready('quot-method','feedback');
   await next('quot-recall');await setAnswer('(xb-ay)/b^2');await click('selfcheck');await ready('quot-recall','selfcheck');await click('self-correct');
-  await page.waitForFunction(async()=>(await window.epsilon.bootstrap()).state.previewAdaptive.phase==='feedback');
+  await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewAdaptive.phase==='feedback');
   assert.equal((await unchanged()).observations.at(-1).grading,'manual');
   checks.push('Rule-only to fresh independent practice, recall, method choice and explicit self-check.');
   await next('quot-guided');assert.equal((await unchanged()).visible,2);await check('quot-guided','-14/(x-4)^2');await next('quot-rule');assert.equal((await unchanged()).visible,1);await check('quot-rule','-23/(x-5)^2');await next('quot-independent');assert.equal(await page.locator('.lesson-help').count(),0);

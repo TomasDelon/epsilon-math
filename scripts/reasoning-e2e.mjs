@@ -22,6 +22,17 @@ async function state(){
   assert.deepEqual(rest,legacy,'Existing curriculum, guided draft, preferences and rewards are preserved.');
   return previewReasoning;
 }
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch(){
   application=await electron.launch({
     ...(executablePath?{executablePath}:{}),
@@ -72,7 +83,7 @@ async function aligned(){
 async function checkPending(){
   const before=(await snapshot()).revision;
   await page.locator('#mp-check').click();
-  await page.waitForFunction(async revision=>(await window.epsilon.bootstrap()).revision>revision,before);
+  await waitForNative(async revision=>(await window.epsilon.bootstrap()).revision>revision,before);
   await ready();
   assert.equal(await page.locator('.mp-correction').count(),0);
   assert.equal((await state()).phase,'question');
@@ -119,7 +130,7 @@ try{
   await page.locator('[data-course="sciences-po"]').click();
   await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
   assert.equal(await page.locator('[data-nav]').count(),4);
-  assert.equal(await page.locator('.category-grid .category-card').count(),27);
+  assert.equal(await page.locator('.category-grid .category-card').count(),69);
   // Keep a genuine v1 guided draft in the same profile throughout all new work.
   await page.locator('[data-cat="test-function-study"]').click();
   await page.locator('math-field[data-mp-field="linear"]').waitFor();
@@ -242,7 +253,7 @@ try{
   await click('selfcheck');await page.locator('[data-manual-check="true"]').waitFor();
   assert.equal((await state()).results.length,0);
   await click('self-correct');
-  await page.waitForFunction(async()=>(await window.epsilon.bootstrap()).state.previewReasoning.phase==='feedback');
+  await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewReasoning.phase==='feedback');
   s=await state();assert.equal(s.results[0].grading,'manual');assert.equal(s.results[0].maxSupport,3);assert.equal(s.results[0].factSource,'correction');
   checks.push('A correct last expression cannot erase a false prior line; copying the final result does not complete the calculation; a narrowed declaration cannot change the domain; unsupported reasoning requires explicit self-review and retains manual provenance.');
   await fresh();

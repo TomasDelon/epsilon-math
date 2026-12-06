@@ -1,0 +1,15 @@
+.exam-practice #exam-start-form{display:grid;gap:16px;margin-top:20px}
+.exam-practice #exam-start-form .mp-field{max-width:100%}
+.exam-practice .exam-question-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.exam-practice .exam-question-nav .btn{min-width:40px;padding:8px 12px}
+.exam-practice .exam-question-nav [aria-current="step"]{background:var(--accent);color:#322300;border-color:var(--accent)}
+.exam-practice .exam-timer{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;margin:12px 0}
+.exam-practice .exam-history{margin-top:18px}
+.exam-practice .exam-history summary{cursor:pointer;font-weight:600}
+.exam-practice .exam-history .summary-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}
+.exam-practice .mp-actions{flex-wrap:wrap}
+.exam-practice .mp-correction{margin-top:22px}
+.multipart-practice .mp-revisions>h2{font-size:17px;margin:12px 0}
+.multipart-practice .mp-archived-answer+.mp-archived-answer{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.exam-practice select:focus-visible,.exam-practice button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:480px){.exam-practice .mp-actions>.btn{flex-grow:1}.exam-practice .exam-question-nav .btn{flex-grow:0}}

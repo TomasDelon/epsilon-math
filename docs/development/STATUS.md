@@ -1,6 +1,14 @@
 # Development status
 
-## Reconciliation checkpoint, preview.9
+## Autonomous reconciliation checkpoint, preview.10
+
+The owner authorized autonomous completion on 6 December 2026. Development now proceeds through the remaining implementable work without repeatedly asking to begin another preview. This does not invent visual approval, physical-Mac acceptance or permission to publish an unaccepted stable release. The preserved chronological milestones below remain evidence of their respective earlier candidates.
+
+The current source implements the complete reusable compound flow, dynamic sign/variation tables, revision history, free-answer examination sessions, source-grounded curriculum expansion, real graph-reading assets, a bounded sketch input and background draft persistence. The main shell, existing adaptive/course engine and SQLite store remain authoritative. The source-pack catalogue totals 62 skills, 710 original activities and 87 recall objectives. Unsupported mathematics remains explicit review, and manual work does not become independent mastery.
+
+Final candidate verification is in progress. See [the autonomous plan](AUTONOMOUS_RELEASE_PLAN.md), [preview.10 delivery record](RECONCILIATION_PREVIEW10.md), [curriculum coverage](CURRICULUM_STAGE5.md), and [using the candidate](PREVIEW10_USER_GUIDE.md). No new stable release or owner acceptance is claimed here.
+
+## Earlier reconciliation checkpoint, preview.9
 
 Current integration branch: `preview/reasoning-reconciliation`, isolated from the unchanged `preview/mathematical-figures` reference at `3145bcdf5de7d086c364906ad3795a886cff2b0f`. The owner asked to reconcile the existing Reasoning Lab r6 with the main product, preserving its code rather than rebuilding the feature. Full contract, recovered references and incremental gates: [RECONCILIATION.md](RECONCILIATION.md).
 

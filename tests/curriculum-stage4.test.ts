@@ -75,8 +75,8 @@ test('stage 4: automatic set grading keeps the original excluded denominator poi
 test('stage 4: recall objectives have distinct IDs, two variants and valid author-supplied responses',()=>{
  assert.equal(STAGE4_ITEMS.length,210);
  assert.equal(STAGE4_RECALL_TOPICS.length,33);
- assert.equal(Object.keys(COURSE_ITEMS).length,254);assert.equal(COURSE_SKILLS.length,21);
- assert.equal(RECALL_TOPICS.length,37);
+ assert.equal(Object.keys(COURSE_ITEMS).length,710);assert.equal(COURSE_SKILLS.length,62);
+ assert.equal(RECALL_TOPICS.length,87);
  assert.equal(new Set(STAGE4_ITEMS.map(q=>q.id)).size,STAGE4_ITEMS.length);
  assert.equal(new Set(STAGE4_RECALL_TOPICS.map(q=>q.id)).size,33);
  for(const t of STAGE4_RECALL_TOPICS){

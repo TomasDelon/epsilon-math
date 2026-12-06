@@ -5,6 +5,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {_electron as electron} from 'playwright';
 import {STAGE4_ITEMS} from '../src/renderer/curriculum-stage4.js';
+import {COURSE_ITEMS} from '../src/renderer/course-items.js';
 
 const root=dirname(dirname(fileURLToPath(import.meta.url))),temporary=await mkdtemp(join(tmpdir(),'epsilon-curriculum-e2e-')),results=join(root,'test-results');
 await mkdir(results,{recursive:true});
@@ -20,6 +21,17 @@ const answers={
  's4-r-equations-p1':'{3}','s4-r-equations-p2':'{5}','s4-r-equations-p3':'empty','s4-r-equations-p4':'(ln(8)-2)/3',
  's4-r-equations-p5':'(e^3+5)/2'
 };
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch(){
  application=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000});
  if(executablePath)assert.equal(await application.evaluate(({app})=>app.getVersion()),process.env.EPSILON_TEST_VERSION);
@@ -31,12 +43,12 @@ const snapshot=()=>page.evaluate(()=>window.epsilon.bootstrap());
 async function state(){const {previewCourse,...rest}=(await snapshot()).state;assert.deepEqual(rest,legacy);return previewCourse;}
 const click=a=>page.locator('[data-lesson="'+a+'"]').click();
 const current=id=>page.locator('[data-lesson-item="'+id+'"]');
-const item=id=>STAGE4_ITEMS.find(q=>q.id===id);
+const item=id=>COURSE_ITEMS[id];
 async function ready(id,phase='question'){
  await current(id).waitFor();
  if(phase==='question'){
   await current(id).locator('#lesson-check').waitFor();
-  const q=item(id);
+  const q=item(id);assert.ok(q,'Known course item '+id);
   if(!q.options){
    const tag=['real-set','manual-expression'].includes(q.inputType)?'INPUT':'MATH-FIELD';
    await page.waitForFunction(t=>document.querySelector('#lesson-answer')?.tagName===t,tag);
@@ -51,7 +63,7 @@ async function setAnswer(value){
 async function check(id,value=answers[id]){assert.ok(value!==undefined,id);await ready(id);await setAnswer(value);await page.locator('#lesson-check').click();await ready(id,'feedback');}
 async function next(id){await click('continue');if(id)await ready(id);else await page.getByRole('heading',{name:'Session complete',exact:true}).waitFor();}
 async function finish(){await click('exit');await page.locator('.course-setup').waitFor();}
-async function end(){await page.locator('[data-action="course-end"]').click();await page.waitForFunction(async()=>!(await window.epsilon.bootstrap()).state.previewCourse.session);await page.locator('.course-setup').waitFor();}
+async function end(){await page.locator('[data-action="course-end"]').click();await waitForNative(async()=>!(await window.epsilon.bootstrap()).state.previewCourse.session);await page.locator('.course-setup').waitFor();}
 async function skill(id,first){await page.locator('[data-cat="course-'+id+'"]').click();await ready(first);}
 async function review(){
  await page.locator('[data-action="course-start"][data-kind="review"]').click();
@@ -77,18 +89,18 @@ async function layouts(name){
 }
 try{
  await launch();await page.locator('[data-action="setup-directory"]').click();await page.locator('.dashboard-grid').waitFor();
- await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
+ await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
  const before=(await snapshot()).state;const {previewCourse,...rest}=before;legacy=rest;
  await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
- assert.equal(await page.locator('.course-skill').count(),21);
- assert.equal(await page.locator('.category-grid .category-card').count(),27);
+ assert.equal(await page.locator('.course-skill').count(),62);
+ assert.equal(await page.locator('.category-grid .category-card').count(),69);
  assert.equal(await page.locator('[data-nav]').count(),4);
  await layouts('course-home');
  // Render every authored display expression and correction using the real bundled KaTeX.
  const expressions=STAGE4_ITEMS.flatMap(q=>[q.given,...q.steps,...(q.rule?[q.rule.math,...q.rule.example]:[])].map(value=>({id:q.id,value})));
  const formulaFailures=await page.evaluate(entries=>entries.flatMap(({id,value})=>{try{window.katex.renderToString(value,{displayMode:true,throwOnError:true,trust:false,output:'mathml'});return [];}catch(e){return [{id,value,error:e.message}];}}),expressions);
  assert.deepEqual(formulaFailures,[],'Every authored math block must render');
- checks.push('All '+expressions.length+' stage-4 authored math blocks render with the bundled renderer; 21 Skills in the existing course shell.');
+ checks.push('All '+expressions.length+' stage-4 authored math blocks render with the bundled renderer; all62 Skills remain in the existing course shell.');
  await skill('Q.roots','s4-q-roots-p1');
  assert.equal(await page.locator('.lesson-help').count(),1);
  assert.equal(await page.locator('#lesson-answer').evaluate(el=>el.tagName),'INPUT');
@@ -127,10 +139,10 @@ try{
  checks.push('MathLive numeric entry, rational set-equivalence, original cancellation holes and strict square-root denominator boundary; saved wrong feedback survives restart.');
  await skill('R.equations','s4-r-equations-p1');await check('s4-r-equations-p1');await next('s4-r-equations-p2');await check('s4-r-equations-p2');await next('s4-r-equations-p3');await check('s4-r-equations-p3');await next('s4-r-equations-p4');
  await check('s4-r-equations-p4');let s=(await state()).session;assert.equal(s.phase,'selfcheck');assert.equal(s.observations.length,3);await layouts('manual-expression');
- await click('self-correct');await page.waitForFunction(async()=>(await window.epsilon.bootstrap()).state.previewCourse.session.phase==='feedback');
+ await click('self-correct');await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewCourse.session.phase==='feedback');
  s=(await state()).session;assert.equal(s.observations.at(-1).grading,'manual');assert.equal(s.observations.at(-1).outcome,'self-correct');assert.equal(s.observations.at(-1).maxSupport,3);
- await next('s4-r-equations-p5');await check('s4-r-equations-p5');await click('self-practice');await page.waitForFunction(async()=>(await window.epsilon.bootstrap()).state.previewCourse.session.phase==='feedback');
- assert.equal((await state()).session.observations.at(-1).outcome,'self-practice');await next();await finish();
+ await next('s4-r-equations-p5');await check('s4-r-equations-p5');await click('self-practice');await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewCourse.session.phase==='feedback');
+ assert.equal((await state()).session.observations.at(-1).outcome,'self-practice');await next('s5-r-equations-no-solution-p1');await check('s5-r-equations-no-solution-p1','empty');await next();await finish();
  await page.locator('[data-course="algebra"]').click();await page.locator('[data-course="algebra"][aria-pressed="true"]').waitFor();
  assert.equal(await page.locator('.category-grid .category-card').count(),12);await state();
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);

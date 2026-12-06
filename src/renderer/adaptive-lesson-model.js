@@ -137,8 +137,8 @@ function active(s) { return LESSON_ITEMS[s.queue[s.index]]; }
 // do not reduce execution support. Two practice difficulties restore one level;
 // a failed/unfinished prerequisite probe requests targeted help immediately.
 // These are deliberately small, reviewable heuristics, not mastery estimates.
-export function assistanceFor(skill, observations, initialLevel=2) {
-  let level=initialLevel, difficulties=0;
+export function assistanceFor(skill, observations, initialLevel=2, {manualTrials=false}={}) {
+  let level=initialLevel, difficulties=0, manualSuccesses=0;
   for(const o of observations){
     if(o.skill!==skill||o.delayed)continue;
     const needsHelp=['wrong','self-practice','revealed'].includes(o.outcome);
@@ -149,8 +149,14 @@ export function assistanceFor(skill, observations, initialLevel=2) {
     if(o.activity!=='solve')continue;
     if(o.grading==='automatic'&&o.outcome==='correct'&&o.fresh){
       level=Math.max(0,Math.min(level,o.maxSupport)-1);
+      difficulties=0;manualSuccesses=0;
+    }else if(manualTrials&&o.grading==='manual'&&o.outcome==='self-correct'&&o.fresh){
+      // Offer a less-supported fresh trial after repeated explicit self-review.
+      // This only chooses presentation; the stored observations stay manual.
       difficulties=0;
+      if(++manualSuccesses>=2){level=Math.max(0,level-1);manualSuccesses=0;}
     }else if(needsHelp){
+      manualSuccesses=0;
       if(++difficulties>=2){level=Math.min(2,level+1);difficulties=0;}
     }
   }

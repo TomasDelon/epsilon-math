@@ -20,6 +20,17 @@ let application, page;
 const executablePath = process.env.EPSILON_TEST_EXECUTABLE;
 const kind = executablePath ? 'packaged' : 'development';
 
+// Await the IPC result before deciding whether native state is ready. An async
+// waitForFunction predicate is itself truthy before its Promise has resolved.
+async function waitForNative(predicate,argument){
+  const deadline=Date.now()+15000;
+  do{
+    const result=await page.evaluate(predicate,argument);
+    if(result)return result;
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for committed native state: '+predicate.toString());
+}
 async function launch() {
   figureRequests.length = 0;
   application = await electron.launch({
@@ -124,16 +135,16 @@ try {
   assert.equal(await page.evaluate(() => window.epsilon.chooseDataDirectory()), fresh.suggestedDirectory);
   await page.locator('[data-action="setup-directory"]').click();
   await page.locator('.dashboard-grid').waitFor();
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
+  await waitForNative(async () => (await window.epsilon.bootstrap()).state !== null);
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await selectSciencesPo();
-  assert.equal(await page.locator('.category-grid .category-card').count(),27);
+  assert.equal(await page.locator('.category-grid .category-card').count(),69);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
   await openSkill('test-sequences');await ready('sequence');await questionHasNoGraph('sequence');
   await openSkill('test-tangents');await ready('tangent');await questionHasNoGraph('tangent');
   await openSkill('test-quadratics');await ready('parabola');
   await questionHasNoGraph('parabola');
-  await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
+  await waitForNative(async () => (await window.epsilon.bootstrap()).state !== null);
   const initial = (await snapshot()).state;
   checks.push('Separate profile, Chromium session and fixed SQLite directory; stable folder redirection refused.');
 
@@ -271,7 +282,7 @@ try {
   await correctionReady('sequence');
   assert.deepEqual((await snapshot()).state, initial);
   await page.locator('[data-figure="exit"]').click();
-  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),6);
+  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),7);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   await page.locator('[data-course="algebra"]').click();
   await page.locator('[data-course="algebra"][aria-pressed="true"]').waitFor();

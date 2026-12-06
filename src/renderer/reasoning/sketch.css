@@ -1,0 +1,22 @@
+/* Offline learner sketch. No style escapes the component. */
+.sketch-surface{min-width:0;max-width:100%;margin:12px 0}
+.sketch-surface [hidden]{display:none!important}
+.sketch-surface .sketch-canvas{display:block;width:100%;height:clamp(220px,32vw,360px);min-width:0;max-width:100%;background:transparent;touch-action:none;user-select:none;border:0;border-radius:8px;outline:none;cursor:crosshair}
+.sketch-surface[data-read-only=true] .sketch-canvas{cursor:default}
+.sketch-surface .sketch-canvas:focus-visible{outline:2px solid var(--accentInk);outline-offset:3px}
+.sketch-surface .sketch-grid line{stroke:var(--line);stroke-width:1;stroke-opacity:.55}
+.sketch-surface .sketch-grid text{fill:var(--muted);font:11px system-ui,sans-serif}
+.sketch-surface .sketch-grid .sketch-axis-name{fill:var(--text);font-style:italic;font-size:13px}
+.sketch-surface .sketch-axes{stroke:var(--muted);stroke-width:1;fill:none}
+.sketch-surface .sketch-strokes polyline{stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.sketch-surface .sketch-strokes circle{fill:var(--text)}
+.sketch-surface .sketch-cursor path{stroke:var(--muted);stroke-width:1;fill:none}
+.sketch-surface .sketch-cursor .sketch-pen-down{stroke:var(--accentInk);stroke-width:1.6}
+.sketch-surface .sketch-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sketch-surface .sketch-button{font:inherit;font-size:13px;border:0;border-radius:8px;padding:8px 9px;background:transparent;color:var(--muted);cursor:pointer}
+.sketch-surface .sketch-button:hover{background:var(--surface2);color:var(--text)}
+.sketch-surface .sketch-button:disabled{opacity:.45;cursor:default}
+.sketch-surface .sketch-button:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
+.sketch-surface .sketch-position{margin-left:auto;font-size:11px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.sketch-surface .sketch-help{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+.sketch-surface .sketch-status{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0 0}

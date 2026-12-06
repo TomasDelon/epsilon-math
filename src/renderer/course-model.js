@@ -2,6 +2,7 @@ import { COURSE_ITEMS, COURSE_SKILLS, SKILL_MAP, RECALL_TOPICS } from './course-
 import { assistanceFor, gradePracticeItem, independentEvidence, validLesson as validBridge } from './adaptive-lesson-model.js';
 import { gradeRealSet } from './real-set.js';
 import { parse } from './math.js';
+import { validSketch,hasSketchContent } from './reasoning/sketch-model.mjs';
 
 const ITEMS=Object.values(COURSE_ITEMS), MINUTE=60000, DAY=24*60*MINUTE;
 export const COURSE_IDS=Object.freeze(['algebra','sciences-po']);
@@ -11,23 +12,24 @@ const phases=['question','feedback','selfcheck','done'];
 const bridgeTopics={'dist-recall':'negative-distribution','quot-recall':'quotient-formula'};
 export function newCourse(){return {version:1,selection:'algebra',history:[],session:null};}
 const isTime=n=>Number.isSafeInteger(n)&&n>=0;
-const isDraft=s=>typeof s==='string'&&s.length<=1000;
+const isDraft=s=>typeof s==='string'&&s.length<=12000;
+const validCourseDraft=(q,raw)=>isDraft(raw)&&(q?.inputType==='manual-sketch'?validSketch(raw):raw.length<=(q?.inputType==='manual-written'?4000:1000));
 const isLevel=n=>[0,1,2,3].includes(n);
 function validObservation(o){
   if(!o||!Object.hasOwn(COURSE_ITEMS,o.itemId))return false;
   const q=COURSE_ITEMS[o.itemId];
-  if(q.inputType==='manual-expression'&&o.grading==='automatic')return false;
+  if(['manual-expression','manual-written','manual-sketch'].includes(q.inputType)&&o.grading==='automatic')return false;
   const outcomes={automatic:['correct','wrong'],manual:['self-correct','self-practice'],reveal:['revealed'],skip:['skipped']};
   return o.skill===q.skill&&o.activity===q.activity&&o.delayed===!!q.delayed&&o.placement===!!q.placement&&o.fresh===true&&
     Object.hasOwn(outcomes,o.grading)&&outcomes[o.grading].includes(o.outcome)&&isLevel(o.maxSupport)&&
-    (o.grading==='automatic'?o.maxSupport<=2:o.grading==='skip'||o.maxSupport===3)&&isTime(o.at)&&isDraft(o.raw);
+    (o.grading==='automatic'?o.maxSupport<=2:o.grading==='skip'||o.maxSupport===3)&&isTime(o.at)&&validCourseDraft(q,o.raw);
 }
 export function validSession(s){
   if(!s||s.version!==1||!modes.includes(s.kind)||!(s.skill===null||Object.hasOwn(SKILL_MAP,s.skill)))return false;
   if((s.kind==='skill')!==(s.skill!==null))return false;
   if(!Array.isArray(s.queue)||!s.queue.length||s.queue.length>SESSION_LIMIT||new Set(s.queue).size!==s.queue.length||!s.queue.every(id=>Object.hasOwn(COURSE_ITEMS,id)))return false;
   if(!phases.includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>s.queue.length||(s.phase==='done')!==(s.index===s.queue.length))return false;
-  if(![0,1,2].includes(s.visible)||!isLevel(s.maxSupport)||s.visible>s.maxSupport||!isDraft(s.draft))return false;
+  if(![0,1,2].includes(s.visible)||!isLevel(s.maxSupport)||s.visible>s.maxSupport||!isDraft(s.draft)||s.phase!=='done'&&!validCourseDraft(active(s),s.draft))return false;
   if(!Array.isArray(s.observations)||s.observations.length!==s.index+(s.phase==='feedback'?1:0))return false;
   return s.observations.every((o,i)=>validObservation(o)&&o.itemId===s.queue[i]);
 }
@@ -61,8 +63,8 @@ export function courseSupport(skill,obs){
   const firstExecution=relevant.findIndex(execution);
   const placementIndex=relevant.findIndex(o=>o.placement&&diagnostic(o)&&independentEvidence(o));
   if(placementIndex>=0&&(firstExecution<0||placementIndex<firstExecution))
-    return assistanceFor(skill,relevant.slice(placementIndex+1),0);
-  return assistanceFor(skill,relevant);
+    return assistanceFor(skill,relevant.slice(placementIndex+1),0,{manualTrials:true});
+  return assistanceFor(skill,relevant,2,{manualTrials:true});
 }
 export function skillEvidence(skill,obs){
   const ex=lastExecution(obs,skill), d=lastDiagnostic(obs,skill);
@@ -116,7 +118,7 @@ export function reviewEntries(obs){
     const q=unused(obs,x=>x.skill===skill&&x.delayed)[0];
     if(!q)continue;
     const last=lastExecution(obs,skill);
-    if(!last||(!independentEvidence(last)&&!last.delayed))continue;
+    if(!last||(!independentEvidence(last)&&!(last.grading==='manual'&&last.outcome==='self-correct')&&!last.delayed))continue;
     const interval=last.delayed?(independentEvidence(last)?DAY:2*MINUTE):10*MINUTE;
     entries.push({id:q.id,skill,type:'mixed',at:last.at+interval});
   }
@@ -129,7 +131,7 @@ export function diagnosticQueue(obs){
   });
 }
 function readyFor(skill,obs){
-  return !!lastOf(obs,o=>o.skill===skill&&((execution(o)&&independentEvidence(o))||(diagnostic(o)&&o.placement&&independentEvidence(o))))&&
+  return !!lastOf(obs,o=>o.skill===skill&&((execution(o)&&(independentEvidence(o)||o.grading==='manual'&&o.outcome==='self-correct'))||(diagnostic(o)&&o.placement&&independentEvidence(o))))&&
     skillEvidence(skill,obs).status!=='Needs practice';
 }
 export function planQueue(obs,kind='recommended',skill=null,now=Date.now(),limit=SESSION_LIMIT){
@@ -212,9 +214,10 @@ function observe(s,raw,outcome,grading,now){
 function hasVar(n){return n.k==='var'||!!(n.a&&hasVar(n.a))||!!(n.b&&hasVar(n.b));}
 export function gradeCourseItem(q,raw){
   if(typeof raw!=='string'||!raw.trim())return {valid:false,error:'Enter an answer before checking.'};
-  if(raw.length>1000)return {valid:false,error:'Shorten the answer before checking.'};
+  if(raw.length>(q.inputType==='manual-sketch'?12000:q.inputType==='manual-written'?4000:1000))return {valid:false,error:'Shorten the answer before checking.'};
+  if(q.inputType==='manual-sketch'&&(!validSketch(raw)||!hasSketchContent(raw)))return {valid:false,error:'Draw your answer on the axes before checking.'};
   if(q.inputType==='real-set')return gradeRealSet(raw,q.answer);
-  if(q.inputType==='manual-expression')return {valid:true,manual:true};
+  if(['manual-expression','manual-written','manual-sketch'].includes(q.inputType))return {valid:true,manual:true};
   if(q.inputType==='number'){
     try{if(hasVar(parse(raw)))return {valid:false,error:'Enter a numerical value, not an expression containing variables.'};}
     catch(error){return {valid:false,error:error.message+' You can also use Self-check.'};}
@@ -238,7 +241,7 @@ export function skipCourse(s,raw='',now=Date.now()){
 }
 export function openCourseSelfCheck(s,raw){
   requireAnswer(raw);
-  if(!validSession(s)||s.phase!=='question'||!raw.trim())throw Error('Enter your answer before self-checking.');
+  if(!validSession(s)||s.phase!=='question'||!raw.trim()||active(s).inputType==='manual-sketch'&&(!validSketch(raw)||!hasSketchContent(raw)))throw Error('Enter your answer before self-checking.');
   return {...s,phase:'selfcheck',draft:raw,visible:0,maxSupport:3};
 }
 export function finishCourseSelfCheck(s,matches,now=Date.now()){

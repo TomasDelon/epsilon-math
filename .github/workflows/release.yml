@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   build:
+    # Review branches use preview.yml and cannot stage a stable release.
+    if: ${{ !startsWith(github.ref, 'refs/heads/preview/') }}
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +65,7 @@ jobs:
             release/latest*.yml
 
   draft:
+    if: ${{ !startsWith(github.ref, 'refs/heads/preview/') }}
     needs: build
     runs-on: ubuntu-24.04
     permissions:

@@ -1,10 +1,17 @@
 import { math } from './math.js';
+import { createSketchSurface } from './reasoning/sketch-editor.mjs';
 import * as standardModel from './adaptive-lesson-model.js';
 const {independentEvidence}=standardModel;
 const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tex = (v,displayMode=false) => window.katex.renderToString(v,{displayMode,throwOnError:true,trust:false,output:'mathml'});
 const btn = (a,t,style='secondary',disabled=false) => '<button type="button" class="btn '+style+'" data-lesson="'+a+'"'+(disabled?' disabled':'')+'>'+t+'</button>';
 const steps = list => '<div class="figure-solution lesson-steps">'+list.map(s=>'<div class="figure-solution-step">'+tex(s,true)+'</div>').join('')+'</div>';
+function courseFigure(q,corrected){
+  const id=q.figure?.purpose==='graph-reading'?q.figure.id:corrected?q.sketch?.figureId:null;
+  if(!id||!/^(reading|sketch)-[a-z-]+$/.test(id))return '';
+  const phase=corrected?'correction':'question',alt=q.figure?.alt||'A worked reference graph for comparison with your sketch.';
+  return '<figure class="math-figure course-reading-figure" data-course-figure="'+esc(id)+'"><img class="figure-light" width="420" height="240" alt="'+esc(alt)+'" src="./assets/figures/'+id+'-'+phase+'-light.svg"><img class="figure-dark" width="420" height="240" alt="'+esc(alt)+'" src="./assets/figures/'+id+'-'+phase+'-dark.svg"></figure>';
+}
 function feedbackLabel(o) {
   if(o.grading==='skip')return 'Not assessed';
   if(o.grading==='manual')return o.outcome==='self-correct'?'Self-checked: matches':'Self-checked: more practice';
@@ -29,18 +36,35 @@ function summary(s,course=false) {
 export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,playSound,model=standardModel}) {
   const {LESSON_ITEMS,validLesson,newLesson,submitLesson,revealLesson,openSelfCheck,finishSelfCheck,advanceLesson,startDelayed,skipLesson}=model;
   const course=typeof skipLesson==='function';
-  let root=null,currentId=null,dispose=()=>{},draftCache=new Map(),renderedState=null;
+  let root=null,currentId=null,dispose=()=>{},draftCache=new Map(),renderedState=null,applySavedDraft=()=>false,sketchSurface=null;
   function raw(){
+    if(sketchSurface)return sketchSurface.getValue();
     const choice=root?.querySelector('input[name="lesson-choice"]:checked'), field=root?.querySelector('#lesson-answer');
     return choice?.value??field?.getValue?.('latex')??field?.value??'';
   }
+  function pendingDraft(){
+    if(!root||!currentId||renderedState?.phase!=='question'||!validLesson(renderedState))return null;
+    const current=getState();
+    if(current!==renderedState&&JSON.stringify(current)!==JSON.stringify(renderedState))return null;
+    const value=raw();
+    if(value===renderedState.draft)return null;
+    const next={...renderedState,draft:value};
+    if(!validLesson(next))throw Error('Shorten the answer before leaving this question.');
+    return next;
+  }
   function capture(){
     if(root&&currentId&&renderedState?.phase==='question')draftCache.set(currentId,{state:renderedState,value:raw()});
-    dispose();dispose=()=>{};root=null;currentId=null;renderedState=null;
+    dispose();dispose=()=>{};root=null;currentId=null;renderedState=null;applySavedDraft=()=>false;
   }
   function render(container){
     capture();root=container;
-    const s=getState();renderedState=s;
+    let s=getState();renderedState=s;
+    applySavedDraft=next=>{
+      if(s?.phase!=='question'||next?.phase!=='question'||!validLesson(s)||!validLesson(next))return false;
+      const context=value=>{const copy={...value};delete copy.draft;return JSON.stringify(copy);};
+      if(context(s)!==context(next))return false;
+      s=next;renderedState=next;return true;
+    };
     let active=true,focusFrame=0,timer=null;
     const title='<div class="practice-head"><span class="eyebrow">Practice</span><span class="review-tag">Preview · Unscored</span>'+(course&&s?.queue?'<span class="course-session-count">'+Math.min(s.index+1,s.queue.length)+' / '+s.queue.length+'</span>':'')+btn('exit','Finish','ghost')+'</div>';
     const wrap=html=>'<div class="train-wrap adaptive-lesson">'+title+html+'</div>';
@@ -59,15 +83,19 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       }
     }else{
       const q=LESSON_ITEMS[s.queue[s.index]], answering=s.phase==='question';
-      const textInput=q.inputType==='real-set'||q.inputType==='manual-expression';
+      const textInput=['real-set','manual-expression','manual-written','manual-sketch'].includes(q.inputType);
       currentId=q.id;
       const cached=draftCache.get(q.id);
       const draft=answering&&cached?.state===s?cached.value:s.draft;
       const o=s.phase==='feedback'?s.observations.at(-1):null;
       const shown=answering&&q.rule&&s.visible?'<aside class="lesson-help" aria-label="Learning support"><h3>Rule</h3><p>'+esc(q.rule.text)+'</p>'+steps([q.rule.math])+(s.visible===2?'<h3 class="lesson-example-title">Example</h3>'+steps(q.rule.example):'')+'</aside>':'';
       let input;
-      if(answering&&q.options){
+      if(q.inputType==='manual-sketch'){
+        input=(answering?'':'<div class="eyebrow">Your submitted sketch</div>')+'<div id="lesson-sketch"></div>'+(answering?'<button type="submit" class="btn primary" id="lesson-check">Check</button>':'');
+      }else if(answering&&q.options){
         input='<fieldset class="lesson-choices"><legend class="visually-hidden">Choose an answer</legend>'+q.options.map(([key,label])=>'<label><input type="radio" name="lesson-choice" value="'+esc(key)+'"'+(draft===key?' checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'</fieldset><button type="submit" class="btn primary" id="lesson-check">Check</button>';
+      }else if(answering&&q.inputType==='manual-written'){
+        input='<p class="lesson-notation">Write your complete answer and reasoning. Compare it with the worked correction after submission.</p><div class="lesson-answer-row"><textarea id="lesson-answer" class="answer-field mp-written" rows="6" aria-label="Your written answer" autocomplete="off" maxlength="4000"></textarea></div><button class="btn primary" type="submit" id="lesson-check">Check</button>';
       }else if(answering&&textInput){
         const notation=q.inputType==='real-set'?'Use {a,b} for points, [a,b] or (a,b) for intervals, U for union, inf for infinity, R for all reals, or empty for the empty set. Fractions are exact.':'Enter an exact mathematical expression, for example ln(2) or e^3. This answer will be self-checked.';
         input='<p class="lesson-notation">'+esc(notation)+'</p><div class="lesson-answer-row"><input id="lesson-answer" class="answer-field lesson-set-input" placeholder="Answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220"><button class="btn primary" type="submit" id="lesson-check">Check</button></div>';
@@ -77,10 +105,13 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
         const label=q.options?.find(([key])=>key===draft)?.[1]??draft;
         input='<div class="lesson-submitted"><span class="eyebrow">Your answer</span>'+(q.options||textInput||!draft?'<p>'+esc(label||'No answer submitted')+'</p>':'<div id="lesson-submitted-math"></div>')+'</div>';
       }
-      const feedback=o?.grading==='skip'?'<section class="feedback assisted" id="lesson-feedback" aria-live="polite"><h3>Not assessed</h3><p>This question was skipped. No failure or independent success is recorded.</p>'+btn('continue','Continue','primary')+'</section>':!answering?'<section class="feedback '+(o&&independentEvidence(o)?'correct':o?.outcome==='wrong'?'wrong':'assisted')+'" id="lesson-feedback" aria-live="polite"><h3>'+(o?feedbackLabel(o):'Compare your answer')+'</h3><p>'+esc(q.explanation)+'</p>'+steps(q.steps)+(s.phase==='selfcheck'?'<p>Does your answer match the result, reasoning required, and domain?</p><div class="lesson-start-actions">'+btn('self-correct','My answer matches','primary')+btn('self-practice','I need more practice')+'</div>':'<p class="muted">'+(q.activity==='diagnostic'?'This probe is evidence about one prerequisite, not a diagnosis of every error.':o?.maxSupport?'Help was viewed or the solution was supplied. This is not independent evidence.':'This is one observation, not a mastery claim.')+'</p>'+btn('continue','Continue','primary'))+'</section>':'';
+      const feedback=o?.grading==='skip'?'<section class="feedback assisted" id="lesson-feedback" aria-live="polite"><h3>Not assessed</h3><p>This question was skipped. No failure or independent success is recorded.</p>'+btn('continue','Continue','primary')+'</section>':!answering?'<section class="feedback '+(o&&independentEvidence(o)?'correct':o?.outcome==='wrong'?'wrong':'assisted')+'" id="lesson-feedback" aria-live="polite"><h3>'+(o?feedbackLabel(o):'Compare your answer')+'</h3><p>'+esc(q.explanation)+'</p>'+(q.sketch?courseFigure(q,true):'')+steps(q.steps)+(s.phase==='selfcheck'?'<p>Does your answer match the result, reasoning required, and domain?</p><div class="lesson-start-actions">'+btn('self-correct','My answer matches','primary')+btn('self-practice','I need more practice')+'</div>':'<p class="muted">'+(q.activity==='diagnostic'?'This probe is evidence about one prerequisite, not a diagnosis of every error.':o?.maxSupport?'Help was viewed or the solution was supplied. This is not independent evidence.':'This is one observation, not a mastery claim.')+'</p>'+btn('continue','Continue','primary'))+'</section>':'';
       const tools=answering?'<div class="lesson-extra">'+btn('reveal','Show solution','ghost')+(!q.options?btn('selfcheck','Self-check','ghost'):'')+(course?btn('skip','Skip','ghost'):'')+'</div>':'';
-      root.innerHTML=wrap('<section class="panel question" data-lesson-item="'+q.id+'"><div class="question-head"><span class="category-pill">'+esc(course&&q.placement?'Diagnostic':q.title)+'</span><span class="review-tag">'+(q.delayed?'Fresh delayed check':q.activity==='diagnostic'?(q.placement?'Independent check':'Prerequisite probe'):q.activity==='recall'?'Recall':q.activity==='method'?'Method choice':'Practice')+'</span></div><div class="lesson-given given">'+tex(q.given,true)+'</div><p id="lesson-prompt" class="figure-instruction">'+esc(q.prompt)+'</p>'+shown+'<form id="lesson-form" autocomplete="off">'+input+'</form>'+tools+'<p id="lesson-notice" class="form-feedback" role="status" hidden></p>'+feedback+'</section>');
-      if(answering&&!q.options){
+      root.innerHTML=wrap('<section class="panel question" data-lesson-item="'+q.id+'"><div class="question-head"><span class="category-pill">'+esc(course&&q.placement?'Diagnostic':q.title)+'</span><span class="review-tag">'+(q.delayed?'Fresh delayed check':q.activity==='diagnostic'?(q.placement?'Independent check':'Prerequisite probe'):q.activity==='recall'?'Recall':q.activity==='method'?'Method choice':'Practice')+'</span></div><div class="lesson-given given">'+tex(q.given,true)+'</div>'+(q.figure?courseFigure(q,!answering):'')+'<p id="lesson-prompt" class="figure-instruction">'+esc(q.prompt)+'</p>'+shown+'<form id="lesson-form" autocomplete="off">'+input+'</form>'+tools+'<p id="lesson-notice" class="form-feedback" role="status" hidden></p>'+feedback+'</section>');
+      if(q.inputType==='manual-sketch'){
+        const target=root.querySelector('#lesson-sketch');
+        sketchSurface=createSketchSurface(target,{initial:draft,viewport:q.sketch.viewport,readOnly:!answering,onChange:()=>{notice('');target.dispatchEvent(new Event('input',{bubbles:true}));}});
+      }else if(answering&&!q.options){
         const fallback=root.querySelector('#lesson-answer');fallback.value=draft;fallback.focus({preventScroll:true});
         if(!textInput)customElements.whenDefined('math-field').then(()=>{
           if(!active)return;
@@ -114,7 +145,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       const action=e.target.closest('[data-lesson]')?.dataset.lesson;
       if(!action||!active)return;
       try{
-        if(action==='exit'){capture();onExit();return;}
+        if(action==='exit'){const next=pendingDraft();if(next)save(next,onExit);else onExit();return;}
         if(action==='start'){if(!s&&newLesson)persist(newLesson());return;}
         if(!validLesson(s))return;
         if(action==='keyboard'){
@@ -134,7 +165,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
     function onPointerDown(e){if(e.target.closest('#lesson-keyboard'))e.preventDefault();}
     container.addEventListener('pointerdown',onPointerDown);
     container.addEventListener('click',onClick);container.addEventListener('submit',onSubmit);container.addEventListener('input',onInput);keyboard?.addEventListener('geometrychange',geometry);
-    dispose=()=>{active=false;cancelAnimationFrame(focusFrame);if(timer!==null)clearInterval(timer);container.removeEventListener('pointerdown',onPointerDown);container.removeEventListener('click',onClick);container.removeEventListener('submit',onSubmit);container.removeEventListener('input',onInput);keyboard?.removeEventListener('geometrychange',geometry);};
+    dispose=()=>{active=false;sketchSurface?.dispose();sketchSurface=null;cancelAnimationFrame(focusFrame);if(timer!==null)clearInterval(timer);container.removeEventListener('pointerdown',onPointerDown);container.removeEventListener('click',onClick);container.removeEventListener('submit',onSubmit);container.removeEventListener('input',onInput);keyboard?.removeEventListener('geometrychange',geometry);};
   }
-  return {render,capture};
+  return {render,capture,pendingDraft,acceptSavedDraft:next=>applySavedDraft(next)};
 }

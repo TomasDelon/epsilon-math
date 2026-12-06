@@ -10,12 +10,15 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {DatabaseSync} from 'node:sqlite';
 import {_electron as electron} from 'playwright';
 
-const [oldImage,newImage,keyPath]=process.argv.slice(2);
+const [oldImage,newImage,keyPath,oldVersion,expectedVersion]=process.argv.slice(2);
+const versionParts=value=>/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value??'')?value.split('.').map(Number):null;
+const from=versionParts(oldVersion),to=versionParts(expectedVersion);
+if(!from||!to||[...from,...to].some(n=>!Number.isSafeInteger(n))||!(to[0]>from[0]||(to[0]===from[0]&&(to[1]>from[1]||(to[1]===from[1]&&to[2]>from[2])))))throw Error('Provide explicit increasing stable fixture versions after the image and key paths.');
+if(basename(oldImage??'')!==`epsilon-math-${oldVersion}-mac-arm64.dmg`||basename(newImage??'')!==`epsilon-math-${expectedVersion}-mac-arm64.dmg`)throw Error('Fixture image names must match the supplied versions.');
 if(process.platform!=='darwin'||process.env.CI!=='true'||!keyPath)throw Error('Use only on an isolated macOS CI runner.');
 const root=await realpath(await mkdtemp(join(tmpdir(),'epsilon-mac-upgrade-')));
 const applications=join(root,'Applications');
 const profile=join(homedir(),'Library','Application Support','epsilon-math');
-const expectedVersion='0.1.3',oldVersion='0.1.2';
 const target=join(applications,'ε-math.app');
 const executable=join(target,'Contents','MacOS','ε-math');
 const checks=[], errors=[];
@@ -50,7 +53,7 @@ function running(){
  });
 }
 const key=await readFile(keyPath);
-const manifest={format:1,version:expectedVersion,platform:'darwin',arch:'arm64',bundleId:'com.tomasdelon.epsilonmath',asset:'epsilon-math-0.1.3-mac-arm64.dmg',bytes:(await stat(newImage)).size,sha256:await hash(newImage)};
+const manifest={format:1,version:expectedVersion,platform:'darwin',arch:'arm64',bundleId:'com.tomasdelon.epsilonmath',asset:basename(newImage),bytes:(await stat(newImage)).size,sha256:await hash(newImage)};
 const payload=Buffer.from(JSON.stringify(manifest));
 const signed={payload:payload.toString('base64'),signature:sign(null,payload,key).toString('base64')};
 let mode='bad-signature',downloadRequests=0,manifestRequests=0;
@@ -70,7 +73,7 @@ try{
    const envelope=mode==='bad-signature'?{...signed,signature:Buffer.alloc(64).toString('base64')}:signed;
    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(envelope));return;
   }
-  if(req.url==='/assets/v0.1.3/'+manifest.asset){
+  if(req.url===`/assets/v${expectedVersion}/${manifest.asset}`){
    downloadRequests++;
    if(mode==='bad-image'){res.writeHead(200,{'Content-Type':'application/octet-stream'});res.end('corrupted update');return;}
    res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':manifest.bytes});
@@ -116,7 +119,7 @@ try{
  assert.equal(before.state.wins,1);assert.equal(before.state.attempts,1);
  const snapshot={revision:before.revision,state:before.state};
  assert.deepEqual(await dbSnapshot(dbFile),snapshot);
- checks.push('Actual 0.1.2 app from a DMG saved a correct answer and preferences.');
+ checks.push(`Actual ${oldVersion} app from a DMG saved a correct answer and preferences.`);
  // First check is automatic and must reject a forged publisher signature.
  await page.getByText('The update publisher signature is invalid. No update was installed.',{exact:true}).waitFor();
  assert.ok(manifestRequests>0);assert.equal(downloadRequests,0);

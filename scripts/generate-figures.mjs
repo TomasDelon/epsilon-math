@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createScene } from '../authoring/figures/scenes.mjs';
 import { models, serializableModels } from '../authoring/figures/models.mjs';
+import { readingModels, serializableReadingModels, createReadingScene } from '../authoring/figures/reading.mjs';
+const reading = process.argv.includes('--reading');
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const source = JSON.parse(await readFile(join(root, 'authoring/figures/engine-source.json'), 'utf8'));
@@ -35,10 +37,10 @@ try {
   });
   const api = createRequire(import.meta.url)(bridge);
   const outputs = [];
-  for (const id of Object.keys(models)) {
+  for (const id of Object.keys(reading ? readingModels : models)) {
     for (const state of ['question', 'correction']) {
       for (const theme of ['light', 'dark']) {
-        const scene = createScene(api, id, state, theme);
+        const scene = (reading ? createReadingScene : createScene)(api, id, state, theme);
         const svg = api.renderDiagram(scene, api.renderMath, { idPrefix: `epsilon-${id}-${state}-${theme}`, labelPlacementPrecision: 3 }) + '\n';
         // This is a fixed, reviewed authoring path. Imported SVG is never accepted.
         if (/<(?:script|foreignObject|image|iframe)\b|\son\w+=|(?:href|src)=["'](?!#)|url\(["']?(?!#)/i.test(svg)) {
@@ -52,8 +54,8 @@ try {
       }
     }
   }
-  const manifest = { schemaVersion: 1, engine: source, mathjax: { name: 'mathjax-full', version: '3.2.2', license: 'Apache-2.0' }, models: serializableModels(), figures: outputs };
-  await writeFile(join(root, 'src/renderer/assets/figures/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  const manifest = { schemaVersion: 1, engine: source, mathjax: { name: 'mathjax-full', version: '3.2.2', license: 'Apache-2.0' }, models: reading ? serializableReadingModels() : serializableModels(), figures: outputs };
+  await writeFile(join(root, reading ? 'src/renderer/assets/figures/reading-manifest.json' : 'src/renderer/assets/figures/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`Generated ${outputs.length} deterministic, offline SVG assets with the reviewed external engine.`);
 } finally {
   await rm(scratch, { recursive: true, force: true });

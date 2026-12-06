@@ -1,12 +1,14 @@
 // Small independently authored public review slice, not an import of the private course.
 import { dist, quot, signPractice } from './adaptive-lesson-model.js';
 import { STAGE4_SKILLS, STAGE4_ITEMS, STAGE4_RECALL_TOPICS } from './curriculum-stage4.js';
+import { STAGE5_SKILLS, STAGE5_ITEMS, STAGE5_RECALL_TOPICS } from './curriculum-stage5.js';
 
 export const COURSE_SKILLS = Object.freeze([
   { id:'F.sign', name:'Signs & opposites', icon:'±', family:'Foundations', prerequisites:[], priority:3 },
   { id:'F.dist', name:'Negative distribution', icon:'−( )', family:'Foundations', prerequisites:['F.sign'], priority:2 },
   { id:'D.quot', name:'Quotient rule', icon:'f′', family:'Differentiation', prerequisites:['F.dist'], priority:1 },
   ...STAGE4_SKILLS,
+  ...STAGE5_SKILLS,
 ].map(Object.freeze));
 // Only the edges represented by this review slice; the complete course has additional prerequisites.
 export const SKILL_MAP = Object.freeze(Object.fromEntries(COURSE_SKILLS.map(k=>[k.id,k])));
@@ -56,11 +58,12 @@ const items = [
 ];
 // Conditions use their own question-specific conclusion instead of a misleading generic equation.
 items.find(q=>q.id==='sp-quot-c3').steps=['v(a)=0\\quad\\text{is excluded}'];
-export const COURSE_ITEMS=Object.freeze(Object.fromEntries([...items,...STAGE4_ITEMS].map(q=>[q.id,Object.freeze(q)])));
+export const COURSE_ITEMS=Object.freeze(Object.fromEntries([...items,...STAGE4_ITEMS,...STAGE5_ITEMS].map(q=>[q.id,Object.freeze(q)])));
 export const RECALL_TOPICS=Object.freeze([
   {id:'negative-product',skill:'F.sign'},
   {id:'negative-distribution',skill:'F.dist'},
   {id:'quotient-formula',skill:'D.quot'},
   {id:'quotient-condition',skill:'D.quot'},
   ...STAGE4_RECALL_TOPICS,
+  ...STAGE5_RECALL_TOPICS,
 ].map(Object.freeze));

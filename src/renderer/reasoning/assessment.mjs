@@ -3,11 +3,13 @@
 // trusted saved grades, live CAS objects, or general proof certificates.
 import {validateReasoning,inspectReasoningTask,sourceLinkedDerivativeEvidence} from './validator.mjs';
 import {validateEquationReasoning,inspectEquationTask} from './equation-validator.mjs';
+import {gradeFinalExpressionReasoning} from './final-expression-assessment.mjs';
 
 const scopes=Object.freeze({
   derivative:'supported-rational-equalities',
   expand:'supported-rational-equalities',
-  solve:'finite-rational-solution-sets'
+  solve:'finite-rational-solution-sets',
+  'final-expression':'authored-final-expression'
 });
 const scopeFor=task=>scopes[task?.kind]||'unsupported';
 function unavailable(message,scope,authorIssue=false){
@@ -35,6 +37,7 @@ export function gradeReasoning(rows,task){
     !['math','text'].includes(row.kind)||typeof row.value!=='string'||row.value.length>1000))
     return incomplete('Use at most 24 supported lines, with at most 1,000 characters per line.',scope);
   try{
+    if(task.kind==='final-expression')return gradeFinalExpressionReasoning(rows,task);
     const authored=task.kind==='solve'?inspectEquationTask(task):inspectReasoningTask(task);
     if(!authored.valid)return unavailable(authored.message,scope,true);
     const report=task.kind==='solve'?validateEquationReasoning(rows,task):validateReasoning(rows,task);

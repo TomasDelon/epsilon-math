@@ -1,5 +1,11 @@
 # Iterative development
 
+## Autonomous completion authorization
+
+The latest owner instruction authorizes continued implementation, integration, tests and installable candidates without repeated per-preview pauses. [AUTONOMOUS_RELEASE_PLAN.md](AUTONOMOUS_RELEASE_PLAN.md) records the current execution and acceptance criteria. Preview.10 implements the remaining immediate source-pack curriculum, full compound/editor/table integration, original exam practice and draft recovery. Final source/package checks and genuine external acceptance remain distinct. [RECONCILIATION_PREVIEW10.md](RECONCILIATION_PREVIEW10.md) records the verified delivery as evidence becomes available.
+
+The earlier staged plan below is preserved as history. Its implementation sequence no longer requires a new permission request before each preview; material changes still require actual owner review before stable promotion. Long-term scheduling experiments beyond the immediate examination preparation remain a later, usage-informed scope.
+
 ## Active reconciliation before the next curriculum expansion
 
 The owner requested selective integration of the implemented Reasoning Lab r6 on 2026-12-06. See [RECONCILIATION.md](RECONCILIATION.md) for the concrete contracts and gates. Gate 1 is preview.9: a whole-question derivative response in the existing desktop shell, without prescribed intermediate calculations. Later checkpoints adapt dynamic sign and variation tables through the same controller, then connect bounded solution-set checking to existing curriculum activities. This work does not erase any outstanding Stage 4 objectives or approve preview.8.
@@ -51,4 +57,4 @@ Stage 3A follows the figure review and adaptive lesson/navigation foundations, b
 
 ## Release rule
 
-Preview installers are separate, explicitly named review builds. They do not consume or publish the stable updater feed. Publish a stable update only after design approval and the complete Linux/Mac release gates, including the signed Mac manifest and previous-version upgrade test. Do not publish a Linux-only draft as the latest stable release. Before a future stable release, parameterize the existing Mac update fixture's hardcoded versions and validate it again.
+Preview installers are separate, explicitly named review builds. They do not consume or publish the stable updater feed. Publish a stable update only after design approval and the complete Linux/Mac release gates, including the signed Mac manifest and previous-version upgrade test. Do not publish a Linux-only draft as the latest stable release. The Mac update fixture now derives explicit current/next versions from package.json, and preview branches cannot stage stable releases through the release workflows. Validate the real native updater at the candidate source before any future stable release.

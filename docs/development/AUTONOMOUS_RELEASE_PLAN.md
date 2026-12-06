@@ -1,0 +1,91 @@
+# Autonomous completion plan
+
+Date: 6 December 2026 (Europe/Paris).
+
+## Authorization and baseline
+
+The owner instructed: "haz todo tu de manera autonoma" after the comprehensive completion roadmap. Continue implementation, integration, testing, packaging and documentation through incremental checkpoints without repeatedly asking permission to begin the next preview. This instruction does not fabricate owner visual acceptance, physical-Mac evidence or successful tests. Preserve the stable release gates and previously approved designs. New preview candidates can accumulate reviewable work while acceptance remains pending.
+
+Accountable implementation owner: root. Source branch: `preview/reasoning-reconciliation`; initial clean HEAD `d99d579afda4c9157b496f559420f002e7605d95`. Preview.9 application source remains `bc99a33bad0ee425c9f65a0d4147c7cc662a6e7f`. Existing stable, earlier preview and lab worktrees remain preserved. Work is restricted to this integration worktree, its test artifacts and separate review installations. No private source material, learner data, signing keys or fixture copies enter Git, CI or packages.
+
+The preceding chat checklist was a planning proposal. Its version numbers were provisional, and a count of checked boxes was not a completion estimate. Actual syllabus coverage must be established from recovered source documents; the private revision pack is not proof of official syllabus completeness. Avoid adding infrastructure or unsupported automatic grading to satisfy speculative checklist wording.
+
+## Required work and evidence
+
+Status vocabulary: implemented, verified, in progress, pending, owner acceptance required, physical device required. Do not equate any of these statuses.
+
+| Workstream | Concrete completion criterion | Current status |
+| --- | --- | --- |
+| Reconciliation | Preserve main authority and v1/v2 records; reuse lab components with versioned contracts | Implemented; preview.10 final gates in progress |
+| Dynamic sign table | Learner-supplied points/signs, excluded values, exact bounded grading, saved raw answers, responsive native input | Implemented; final gates in progress |
+| Dynamic variation table | Learner-supplied points/values/arrows, bounded grading and explicit unsupported limits | Implemented; final gates in progress |
+| Full compound question flow | Five original whole questions, reasoning/tables/final quantities/manual interpretation, detailed correction and history | Implemented; final gates in progress |
+| Revision of completed work | Explicit downstream-reset confirmation, retained prior submissions, sticky help provenance | Implemented; final gates in progress |
+| Writing editor | MathLive text/math transitions, measured continuation, focus/keyboard, undo/paste and narrow-layout checks | Implemented; extended final gates in progress |
+| Bounded symbolic correction | Separate result, form and supported reasoning; equations/complete sets; domain exclusions; safe unknown | Implemented with explicit review boundaries |
+| Source-grounded curriculum | All recovered required objectives mapped to original content, conditions, explanations, practice and reserved checks | Implemented; 62-objective mapping and 352-answer audit pass |
+| Adaptive course | Existing per-skill 2/1/0 assistance and separate evidence extend to new skills; no unsupported mastery | Implemented across the expanded course |
+| Lessons | Concise definitions/conditions, examples and independently checked explanations available for all represented skills | Implemented; 1,512 new authored math blocks render |
+| Fresh exam practice | Original complete papers, free answers, no in-exam correction/hints, resume/revise, optional timer, post-submission correction | Implemented; final exam regression in progress |
+| Learning evidence | Independent/assisted/manual outcomes distinct, useful follow-up practice, no misleading readiness percentage or duplicate XP | Implemented; explicit practice links preserve existing evidence |
+| Persistence | Existing records retained; drafts and completed work recoverable; saves/retries/backup/restore verified | Implemented; crash/save-race recovery under final regression |
+| Interface | Existing four tabs/theme/layout preserved; understandable accessible focus, feedback and all states | Implemented; automated layout passes require owner acceptance |
+| Performance and boundedness | Offline assets, bounded input/evaluation/storage, long-session and large-record checks | Implemented; bounded inputs/history and offline assets |
+| Installer/update reliability | Exact Linux/macOS packages and signatures, existing-data upgrade/backup/rollback tests, recorded hashes | Final candidate package/native gates in progress |
+| Final documentation | Actual completion ledger, supported/unsupported math, installation/recovery guide, release notes | Implemented; final gates in progress |
+| Owner acceptance | Owner reviews new editor/tables/exam interactions in actual app | Required; never auto-mark |
+| Intended Mac acceptance | Install/use on Mariangeles' physical Mac | Required; native CI is separate evidence |
+| Stable promotion | Approved concrete candidate, Linux/macOS release and signed-update gates, published artifact verification | Pending final acceptance |
+
+## Execution order
+
+1. Reconcile tables and full compound exercise while independently authoring the missing curriculum content.
+2. Verify and package that integration; record a concrete review candidate, then continue authorized development.
+3. Connect supported equation/solution-set grading, full objective coverage and practical lessons.
+4. Add fresh examination sessions using the same semantic inputs and main persistence, without premature disclosure or universal proof/partial-credit claims.
+5. Close concrete reliability, accessibility, offline, storage and update risks; do not broaden testing without a remaining risk.
+6. Produce a final release candidate with exact artifacts and a truthful acceptance report. Keep only genuinely external acceptance gates pending.
+
+## Guardrails
+
+- Original question boundaries remain intact. Guided prerequisite repair is a different learning mode.
+- Optional declarations cannot override authored domains. Invalid earlier reasoning is not erased by a correct final result.
+- Manual checks, revealed answers, corrections and exact retries never become independent evidence.
+- Preserve original answer bytes and past attempt records; never silently truncate history or reinterpret older problem IDs.
+- Use original public variants, not private course questions or the lab fixture.
+- Unsupported mathematics has an explicit review path. A bounded equality checker is not a general proof verifier.
+- The complete app remains offline and local. No new account, server, cloud scheduler or second progress engine.
+- New preview work remains separate from stable installations and updater feeds.
+
+## Checkpoints
+
+Preview.9: 124 unit tests, original 107-answer Electron baseline, six development and exact packaged Linux suites, and native Linux/macOS CI passed. Installer, source and limitations are recorded in RECONCILIATION_PREVIEW9.md. Visual approval remains pending.
+
+Subsequent checkpoints are appended only after actual implementation and verification.
+
+## Completion checklist for the current candidate
+
+- [x] Recover the complete handoff, archive, source histories and preserved reference worktrees.
+- [x] Reconcile activity/version/raw-answer/help-provenance contracts without a second progress engine.
+- [x] Reuse free MathLive writing, invisible quote mode, measured continuation and line-level feedback.
+- [x] Adapt dynamic sign and variation tables and semantic quantity units.
+- [x] Preserve complete original question boundaries, submissions and dependent revision history.
+- [x] Map all 62 supplied source-pack objectives and author original public practice content.
+- [x] Add real graph-reading assets and a bounded manually reviewed sketch surface.
+- [x] Keep unsupported proofs and symbolic cases on explicit review paths.
+- [x] Preserve independent/assisted/manual distinctions while support fades and returns per skill.
+- [x] Add four original exam papers, final-only feedback, optional timer, archive and export continuation.
+- [x] Connect identified weaknesses to the existing course practice controls without granting mastery.
+- [x] Implement background draft saving, race coordination, Retry and abrupt-close recovery tests.
+- [x] Parameterize the native Mac update fixture and exclude preview refs from stable release staging.
+- [x] Write candidate usage, coverage, correction-boundary and recovery documentation.
+- [x] Full typecheck and 234 unit tests pass; original 107-answer stable Electron baseline passes.
+- [x] Complete all eleven final development interaction suites.
+- [ ] Freeze and push the source; package and test the exact Linux candidate.
+- [ ] Complete exact-source Linux/macOS CI and parameterized native Mac update verification.
+- [ ] Install the separate review candidate and record hashes, reports and preserved stable state.
+- [ ] Record genuine owner visual acceptance of the concrete candidate.
+- [ ] Install and use the accepted candidate on the intended learner's physical Mac.
+- [ ] Promote only after the stable release and signed-update gates are satisfied.
+
+The last three items require genuine acceptance or the corresponding physical device. They cannot be marked complete by an automated source/test review. Further scheduling experiments, a general proof prover, cloud accounts and unlimited generated examination content are outside the immediate completion scope.
