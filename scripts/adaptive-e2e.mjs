@@ -54,9 +54,9 @@ try{
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
   await selectSciencesPo();
-  assert.equal(await page.locator('.category-grid .category-card').count(),69);
+  assert.equal(await page.locator('.topic-choice[data-action="topic-open"]').count(),6);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
-  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),7);
+  assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),0);
   await waitForNative(async()=>!!(await window.epsilon.bootstrap()).state);
   baseline=(await snapshot()).state;
   await open();await ready('dist-guided');

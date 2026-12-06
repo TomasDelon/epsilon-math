@@ -3,6 +3,7 @@
 import {SKILL_MAP} from './course-items.js';
 import {validExam} from './exam-model.js';
 import {validMultipart} from './multipart-model.js';
+import {SCIENCES_PO_TOPIC_PAPERS,SCIENCES_PO_EXAM_PAPERS} from './sciences-po-papers.js';
 
 const mapping=entries=>Object.freeze(Object.fromEntries(Object.entries(entries).map(([id,skills])=>[id,Object.freeze([...skills])])));
 const functionStudy=mapping({
@@ -32,6 +33,7 @@ export const FOLLOW_UP_PART_SKILLS=Object.freeze({
  'exam-functions-b-v1':functionStudy,
  'exam-functions-c-v1':functionStudy,
  'exam-foundations-a-v1':foundations,
+ ...Object.fromEntries([...SCIENCES_PO_TOPIC_PAPERS,...SCIENCES_PO_EXAM_PAPERS].map(p=>[p.id,mapping(Object.fromEntries(p.parts.map(part=>[part.id,part.remediationSkills??[part.skill]])))])),
 });
 
 function resolveTargets(sourceId,partIds){
@@ -48,8 +50,9 @@ function resolveTargets(sourceId,partIds){
 
 /** Returns existing skill links after submission without recording new evidence. */
 export function examFollowUpTargets(record){
- if(!validExam(record)||record.phase!=='submitted')return [];
+ if(!validExam(record)||(record.phase!=='submitted'&&record.mode!=='practice'))return [];
  const partIds=record.results.filter(result=>{
+  if(!result)return false;
   const review=record.selfReviews[result.partId];
   if(review==='needs-practice'||review==='not-sure')return true;
   if(review==='matches')return false;

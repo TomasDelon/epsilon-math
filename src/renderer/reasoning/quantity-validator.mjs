@@ -27,7 +27,8 @@ function authoredNumber(input){
 
 // Two requested final quantities form one answer. Unit selection is semantic,
 // and is checked alongside the numbers; it does not prescribe solution steps.
-export function validateOptimum(draft,spec){
+// Opt-in pair-level feedback preserves the original serialized report by default.
+export function validateOptimum(draft,spec,{includeFields=false}={}){
  let expectedQuantity,expectedCost;
  // Validate the reference independently. A malformed authored answer must
  // never turn a valid learner answer into an incorrect grade.
@@ -49,7 +50,8 @@ export function validateOptimum(draft,spec){
   if(!quantity.correct)issues.push({path:'quantity',message:'Check the production quantity and the scale of its unit.'});
   if(!cost.correct)issues.push({path:draft.costUnit==='eur-total'?'costUnit':'cost',message:draft.costUnit==='eur-total'?'Average cost is a cost per item, not the total production cost.':'Check the minimum average cost per item and its currency unit.'});
   const correct=issues.length===0;
-  return {canReveal:true,completion:correct?'complete':'incorrect',final:correct?'correct':'incorrect',reasoning:'not-shown',issues,message:correct?'Both quantities and their units are correct.':'Compare your conclusion with the worked correction.'};
+  return {canReveal:true,completion:correct?'complete':'incorrect',final:correct?'correct':'incorrect',reasoning:'not-shown',issues,message:correct?'Both quantities and their units are correct.':'Compare your conclusion with the worked correction.',
+   ...(includeFields===true?{fields:{quantity:quantity.correct,cost:cost.correct}}:{})};
  }catch{
   return {canReveal:false,completion:'unfinished',final:'unknown',reasoning:'unverified',issues:[],message:'Enter an exact numerical quantity in each field. This input could not be checked; it was not marked incorrect.'};
  }

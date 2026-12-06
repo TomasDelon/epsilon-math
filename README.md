@@ -23,11 +23,13 @@ For Apple silicon Macs (macOS 13 or later), download the DMG from Releases, drag
 - Independent answers on new or due exercises count toward ranks and the optional daily goal.
 - Sound can be toggled from the interface. Streak milestones and achievements have visual feedback too.
 
-## Sciences Po review candidate
+## Sciences Po exam review candidate
 
-The isolated `0.2.0-preview.11` branch integrates the existing Reasoning Lab editor with whole-question practice, dynamic tables, original exam papers, automatic course assistance, graph reading/sketching and recoverable drafts. Preview.11 makes the expected response explicit before entry and supports wrapping written explanations with optional mathematical working. Its course catalogue represents 62 source-pack objectives with 710 original activities. The stable application and its progress remain separate.
+The isolated `0.2.0-preview.14` candidate focuses preparation on six topics: sequences, quadratics, reference functions, differentiation, tangents and function study. It presents complete exam-style questions, two original practice versions and a separate mixed exam, with automatic assistance, compact correction and recoverable free mathematical writing. Multivariable material is excluded from new preparation paths; historical records and the stable algebra application remain preserved.
 
-See the [candidate user guide](docs/development/PREVIEW11_USER_GUIDE.md), [coverage and correction limits](docs/development/CURRICULUM_STAGE5.md), and [exact delivery evidence](docs/development/USABILITY_PREVIEW11.md). This review candidate is not a new stable release or an official examination-readiness certificate.
+The 33 editorial question units per form describe a bounded practice bank, not a mandatory completion target or an official marking scheme. Manual reasoning review remains distinct from automatic checks. Native MathML uses XCharter Math; editable MathLive and outlined figure labels retain their existing fonts.
+
+See the [current user guide](docs/development/PREVIEW14_USER_GUIDE.md) and [scope, contracts and verification](docs/development/EXAM_FOCUS_PREVIEW14.md). Owner visual acceptance, the intended physical Mac trial and stable publication remain separate checkpoints.
 
 ## Your data
 

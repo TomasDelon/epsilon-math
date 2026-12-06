@@ -50,12 +50,22 @@ async function releaseGate(){await application.evaluate(()=>{globalThis.__draftG
 try{
  await launch();await page.locator('[data-action="setup-directory"]').click();await page.locator('.dashboard-grid').waitFor();await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();legacy=(await snapshot()).state;
  await open('test-free-derivative');await line(0).waitFor();await line(0).evaluate(el=>{el.dataset.testIdentity='same-live-field';el.focus();});
- await page.keyboard.type('"unfinished text');await page.locator('[data-mp-action="keyboard"]').click();await page.waitForFunction(()=>window.mathVirtualKeyboard?.visible);
+ await page.waitForFunction(()=>document.activeElement===document.querySelector('#mp-reasoning-editor math-field'));
+ // Check an actual text atom after typing. An empty quote switch need not yet
+ // expose a text-mode caret in MathLive's public mode getter.
+ await page.keyboard.type('"unfinished text');
+ assert.equal(await line(0).evaluate(el=>el.mode),'text');
+ assert.equal(await line(0).evaluate(el=>el.getValue()),'\\text{unfinished text}');
+ await page.locator('[data-mp-action="keyboard"]').click();await page.waitForFunction(()=>window.mathVirtualKeyboard?.visible);
  const live=await line(0).evaluate(el=>({value:el.getValue(),selection:el.selection,mode:el.mode}));await durableReasoning([live.value]);
  assert.equal(await line(0).getAttribute('data-test-identity'),'same-live-field');assert.equal(await line(0).evaluate(el=>el.mode),live.mode);
  assert.deepEqual(await line(0).evaluate(el=>el.selection),live.selection);assert.equal(await line(0).evaluate(el=>document.activeElement===el),true);
  assert.equal(await page.evaluate(()=>window.mathVirtualKeyboard.visible),true);assert.equal(await page.locator('#main').evaluate(el=>el.inert),false);
- await page.keyboard.type('!');const withBang=await line(0).evaluate(el=>el.getValue());await durableReasoning([withBang]);assert.equal(await line(0).getAttribute('data-test-identity'),'same-live-field');
+ // A real cursor movement establishes an explicit undo group. Background save
+ // must preserve it; it must not be required to split a single typing burst.
+ await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');
+ assert.equal(await line(0).evaluate(el=>el.getValue()),live.value);
+ await page.keyboard.type('!');const withBang=await line(0).evaluate(el=>el.getValue());assert.notEqual(withBang,live.value);await durableReasoning([withBang]);assert.equal(await line(0).getAttribute('data-test-identity'),'same-live-field');
  await page.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');await page.waitForFunction(expected=>document.querySelector('#mp-reasoning-editor math-field').getValue()===expected,live.value);await durableReasoning([live.value]);
  await abrupt();await open('test-free-derivative');assert.equal(await line(0).evaluate(el=>el.getValue()),live.value);assert.equal((await isolated()).previewReasoning.results.length,0);
  checks.push('Confirmed SQLite idle save survives SIGKILL and restart. Native field identity, caret/selection, text mode, visible shared keyboard, continued typing and undo remain intact across background saves; no result or mastery is recorded.');
@@ -84,11 +94,11 @@ try{
  await page.locator('[data-action="retry-save"]').click();await durable(s=>{const d=s.previewCompound.draft;return d.points[1]==='4'&&d.pointSigns[0]==='-'&&d.intervalSigns[0]==='-';});
  assert.equal(await tableField.getAttribute('data-test-identity'),'retained-table-field');assert.equal(await page.locator('#save-status').isVisible(),false);assert.equal((await isolated()).previewCompound.results.length,1);
  await page.locator('[data-nav="overview"]').click();await page.getByRole('button',{name:'Choose',exact:true}).click();await page.locator('[data-action="exam-open"]').click();
- await page.locator('#exam-paper').selectOption('exam-functions-c-v1');await page.locator('#exam-start-form button[type="submit"]').click();await page.locator('#exam-reasoning math-field').waitFor();
- await setMath(page.locator('#exam-reasoning math-field').first(),"C'(x)=4-\\frac{144}{x^2}");const examRaw=await page.locator('#exam-reasoning math-field').first().evaluate(el=>el.getValue());
- await durable(s=>s.previewExam.answers[0].rows[0].value===examRaw);
- await abrupt();assert.equal((await snapshot()).state.previewExam.answers[0].rows[0].value,examRaw,'SQLite exam raw after SIGKILL');await open('test-free-study');assert.equal(await page.locator('#mp-table-editor [data-path="points.1"] math-field').evaluate(el=>el.getValue()),'4');assert.equal(await page.locator('#mp-table-editor [data-path="pointSigns.0"] select').inputValue(),'-');
- await page.locator('[data-nav="overview"]').click();await page.getByRole('button',{name:'Choose',exact:true}).click();await page.locator('[data-action="exam-open"]').click();await page.locator('#exam-reasoning math-field').waitFor();assert.equal((await snapshot()).state.previewExam.answers[0].rows[0].value,examRaw,'SQLite exam raw after navigation');await page.waitForFunction(raw=>document.querySelector('#exam-reasoning math-field').getValue()===raw,examRaw);assert.equal(await page.locator('#exam-reasoning math-field').first().evaluate(el=>el.getValue()),examRaw);
+ await page.locator('#exam-paper').selectOption('sp-exam-c-v1');await page.locator('#exam-start-form button[type="submit"]').click();await page.locator('.exam-navigator > summary').click();await page.locator('[data-exam-action="question"][data-question="17"]').click();await page.locator('#exam-reasoning math-field').waitFor();
+ await setMath(page.locator('#exam-reasoning math-field').first(),"f'(x)=18x^2-10x+1");const examRaw=await page.locator('#exam-reasoning math-field').first().evaluate(el=>el.getValue());
+ await durable(s=>s.previewExam.answers[17].rows[0].value===examRaw);
+ await abrupt();assert.equal((await snapshot()).state.previewExam.answers[17].rows[0].value,examRaw,'SQLite exam raw after SIGKILL');await open('test-free-study');assert.equal(await page.locator('#mp-table-editor [data-path="points.1"] math-field').evaluate(el=>el.getValue()),'4');assert.equal(await page.locator('#mp-table-editor [data-path="pointSigns.0"] select').inputValue(),'-');
+ await page.locator('[data-nav="overview"]').click();await page.getByRole('button',{name:'Choose',exact:true}).click();await page.locator('[data-action="exam-open"]').click();await page.locator('#exam-reasoning math-field').waitFor();assert.equal((await snapshot()).state.previewExam.answers[17].rows[0].value,examRaw,'SQLite exam raw after navigation');await page.waitForFunction(raw=>document.querySelector('#exam-reasoning math-field').getValue()===raw,examRaw);assert.equal(await page.locator('#exam-reasoning math-field').first().evaluate(el=>el.getValue()),examRaw);
  assert.equal((await isolated()).previewExam.results.length,0);assert.equal(await page.locator('#exam-correction').count(),0);
  checks.push('A failed idle table save leaves the editor live, shows Retry and retains later edits. Retry preserves actual field nodes. Confirmed partial table and unsubmitted exam drafts both survive abrupt termination; neither causes automatic correction or progress credit.');
  await page.locator('[data-nav="overview"]').click();await chooseSkill(page,'[data-cat="test-distribution-derivative"]');await page.locator('#lesson-answer').waitFor();await page.waitForFunction(()=>!document.querySelector('#main')?.inert);

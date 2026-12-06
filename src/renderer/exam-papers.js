@@ -1,5 +1,9 @@
 // Independently authored public practice papers. These are not official exam papers.
 import {COMPOUND_PROBLEMS} from './compound-problem.js';
+import {SCIENCES_PO_EXAM_PAPERS} from './sciences-po-papers.js';
+// The old registry stays readable and replayable. New learner choices are
+// restricted to the approved examination scope.
+export const EXAM_ACTIVE_PAPERS=SCIENCES_PO_EXAM_PAPERS;
 const M=String.raw;
 const reasoning=(id,title,prompt,task,blocks)=>({id,title,prompt,kind:'reasoning',fields:[],skill:'exam.'+id,prerequisites:[],requires:[],provides:[],task,solution:{blocks}});
 const foundations={

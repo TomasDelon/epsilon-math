@@ -1,3 +1,4 @@
+import {SCIENCES_PO_TOPIC_PAPERS,SCIENCES_PO_EXAM_PAPERS} from '../src/renderer/sciences-po-papers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FOLLOW_UP_PART_SKILLS,examFollowUpTargets,compoundFollowUpTargets} from '../src/renderer/practice-follow-up.js';
@@ -30,7 +31,7 @@ function completedCompound(matches=true){
 }
 
 test('follow-up mapping explicitly covers every public paper and compound part with real catalogue skills',()=>{
- const sources=[...EXAM_PAPERS,...COMPOUND_PROBLEMS];
+ const sources=[...EXAM_PAPERS,...COMPOUND_PROBLEMS,...SCIENCES_PO_TOPIC_PAPERS,...SCIENCES_PO_EXAM_PAPERS];
  assert.deepEqual(new Set(Object.keys(FOLLOW_UP_PART_SKILLS)),new Set(sources.map(p=>p.id)));
  for(const source of sources){
   const mapping=FOLLOW_UP_PART_SKILLS[source.id as keyof typeof FOLLOW_UP_PART_SKILLS];

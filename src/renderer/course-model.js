@@ -3,6 +3,7 @@ import { assistanceFor, gradePracticeItem, independentEvidence, validLesson as v
 import { gradeRealSet } from './real-set.js';
 import { parse } from './math.js';
 import { validSketch,hasSketchContent } from './reasoning/sketch-model.mjs';
+import { EXAM_SCOPE_POLICY,EXAM_REMEDIATION_LIMIT,EXAM_SCOPE_TOPICS,EXAM_SKILL_IDS,EXAM_DIAGNOSTIC_SKILL_IDS,isExamSkill,isRemediationSkill } from './exam-scope.js';
 
 const ITEMS=Object.values(COURSE_ITEMS), MINUTE=60000, DAY=24*60*MINUTE;
 export const COURSE_IDS=Object.freeze(['algebra','sciences-po']);
@@ -28,17 +29,18 @@ export function validSession(s){
   if(!s||s.version!==1||!modes.includes(s.kind)||!(s.skill===null||Object.hasOwn(SKILL_MAP,s.skill)))return false;
   if((s.kind==='skill')!==(s.skill!==null))return false;
   if(!Array.isArray(s.queue)||!s.queue.length||s.queue.length>SESSION_LIMIT||new Set(s.queue).size!==s.queue.length||!s.queue.every(id=>Object.hasOwn(COURSE_ITEMS,id)))return false;
+  if(s.policy!==undefined&&(s.policy!==EXAM_SCOPE_POLICY||s.queue.length>EXAM_REMEDIATION_LIMIT||s.queue.some(id=>!isRemediationSkill(COURSE_ITEMS[id].skill))||s.skill!==null&&!isRemediationSkill(s.skill)))return false;
   if(!phases.includes(s.phase)||!Number.isInteger(s.index)||s.index<0||s.index>s.queue.length||(s.phase==='done')!==(s.index===s.queue.length))return false;
   if(![0,1,2].includes(s.visible)||!isLevel(s.maxSupport)||s.visible>s.maxSupport||!isDraft(s.draft)||s.phase!=='done'&&!validCourseDraft(active(s),s.draft))return false;
   if(!Array.isArray(s.observations)||s.observations.length!==s.index+(s.phase==='feedback'?1:0))return false;
   return s.observations.every((o,i)=>validObservation(o)&&o.itemId===s.queue[i]);
 }
 const pausedSessions=c=>c.paused??[];
-const sessionKey=s=>s.kind==='skill'?'skill:'+s.skill:s.kind;
+const sessionKey=s=>(s.policy??'legacy')+':'+(s.kind==='skill'?'skill:'+s.skill:s.kind);
 export function validCourse(c){
   if(!c||c.version!==1||!COURSE_IDS.includes(c.selection)||!Array.isArray(c.history)||c.history.length>ITEMS.length||!c.history.every(validObservation))return false;
   const seen=new Set(c.history.map(o=>o.itemId)),keys=new Set();
-  if(seen.size!==c.history.length||!Array.isArray(pausedSessions(c))||pausedSessions(c).length>COURSE_SKILLS.length+3)return false;
+  if(seen.size!==c.history.length||!Array.isArray(pausedSessions(c))||pausedSessions(c).length>2*(COURSE_SKILLS.length+3))return false;
   const sessions=[...pausedSessions(c),...(c.session===null?[]:[c.session])];
   for(const session of sessions){
     if(!validSession(session))return false;
@@ -283,7 +285,12 @@ export function finishCourseSelfCheck(s,matches,now=Date.now()){
 }
 export function advanceCourse(s,prior=[]){
   if(!validSession(s)||s.phase!=='feedback')throw Error('Finish this attempt before continuing.');
-  const index=s.index+1,next={...s,index,visible:0,maxSupport:0,draft:'',phase:index===s.queue.length?'done':'question'};
+  const index=s.index+1,last=s.observations.at(-1);
+  // One fresh independently solved target is enough for this short repair.
+  // Unseen remaining variants are released, never recorded as skips or success.
+  const complete=s.policy===EXAM_SCOPE_POLICY&&last&&execution(last)&&independentEvidence(last)&&s.queue.every(id=>COURSE_ITEMS[id].skill===last.skill);
+  const queue=complete?s.queue.slice(0,index):s.queue;
+  const next={...s,queue,index,visible:0,maxSupport:0,draft:'',phase:index===queue.length?'done':'question'};
   if(next.phase==='question')next.visible=next.maxSupport=initialSupport(next,prior);
   if(!validSession(next))throw Error('Invalid continuation.');
   return next;
@@ -298,6 +305,79 @@ export function endCourse(c,now=Date.now()){
   return next;
 }
 export function saveCourseSession(c,s){
-  if(!validCourse(c)||!validSession(s)||!c.session||c.session.queue.join('|')!==s.queue.join('|'))throw Error('Incompatible course session.');
+  if(!validCourse(c)||!validSession(s)||!c.session)throw Error('Incompatible course session.');
+  const current=c.session,last=s.observations.at(-1);
+  const finishedRepair=current.policy===EXAM_SCOPE_POLICY&&s.policy===current.policy&&current.phase==='feedback'&&s.phase==='done'&&s.index===current.index+1&&s.queue.length===s.index&&s.queue.length<current.queue.length&&s.queue.every((id,i)=>id===current.queue[i])&&JSON.stringify(s.observations)===JSON.stringify(current.observations)&&last&&execution(last)&&independentEvidence(last)&&current.queue.every(id=>COURSE_ITEMS[id].skill===last.skill);
+  if(current.queue.join('|')!==s.queue.join('|')&&!finishedRepair)throw Error('Incompatible course session.');
   const next={...c,session:s};if(!validCourse(next))throw Error('Invalid course progress.');return next;
+}
+
+
+// The exam-focused UI uses these entry points. Legacy APIs above remain readable
+// for earlier saved sessions and the separate original algebra application.
+const examObservations=obs=>obs.filter(o=>isRemediationSkill(o.skill));
+function examDiagnosticQueue(obs,reserved=new Set()){
+  const pending=new Set(diagnosticQueue(obs,reserved));
+  return EXAM_DIAGNOSTIC_SKILL_IDS.flatMap(skill=>{
+    const q=ITEMS.find(q=>q.skill===skill&&pending.has(q.id));return q?[q.id]:[];
+  });
+}
+export function savedExamSession(c,kind,skill=null){
+  const sessions=[...(c.session&&c.session.phase!=='done'?[c.session]:[]),...pausedSessions(c)].filter(s=>s.policy===EXAM_SCOPE_POLICY);
+  if(kind==='recommended')return sessions.find(s=>s===c.session)||sessions.find(s=>s.kind==='recommended'||s.kind==='diagnostic')||sessions[0]||null;
+  return sessions.find(s=>s.kind===kind&&s.skill===skill)||null;
+}
+export function planExamQueue(obs,kind='recommended',skill=null,now=Date.now(),reserved=new Set()){
+  if(!modes.includes(kind)||(kind==='skill')!==(skill!==null)||skill!==null&&!isRemediationSkill(skill))throw Error('This skill is outside the Sciences Po preparation scope.');
+  const relevant=examObservations(obs);
+  if(kind==='diagnostic')return examDiagnosticQueue(relevant,reserved).slice(0,EXAM_REMEDIATION_LIMIT);
+  const due=reviewEntries(relevant,reserved).filter(q=>isRemediationSkill(q.skill)&&q.at<=now&&(!skill||q.skill===skill));
+  if(kind==='review')return due.map(q=>q.id).slice(0,EXAM_REMEDIATION_LIMIT);
+  const freshFor=id=>unused(relevant,q=>q.skill===id&&execution(q)&&!q.delayed,reserved).slice(0,EXAM_REMEDIATION_LIMIT).map(q=>q.id);
+  if(kind==='skill')return freshFor(skill).length?freshFor(skill):due.map(q=>q.id).slice(0,EXAM_REMEDIATION_LIMIT);
+  // Repair only an observed difficulty. Unknown prerequisites are not failures,
+  // and a correct whole answer does not create an obligatory drill sequence.
+  const needs=COURSE_SKILLS.filter(k=>isRemediationSkill(k.id)&&skillEvidence(k.id,relevant).needsPractice&&freshFor(k.id).length)
+    .sort((a,b)=>(lastOf(relevant,o=>o.skill===b.id&&assessed(o))?.at??0)-(lastOf(relevant,o=>o.skill===a.id&&assessed(o))?.at??0));
+  const target=needs[0];
+  if(target){
+    const prerequisite=target.prerequisites.find(id=>isRemediationSkill(id)&&skillEvidence(id,relevant).needsPractice&&freshFor(id).length);
+    return freshFor(prerequisite??target.id);
+  }
+  return due.map(q=>q.id).slice(0,EXAM_REMEDIATION_LIMIT);
+}
+export function examCourseSummary(c,bridge=null,now=Date.now()){
+  const obs=examObservations(courseObservations(c,bridge)),reserved=reservedItems(c);
+  const skills=EXAM_SKILL_IDS.map(skill=>skillEvidence(skill,obs));
+  const entries=reviewEntries(obs,reserved).filter(e=>isRemediationSkill(e.skill));
+  const saved=savedExamSession(c,'recommended');
+  return {skills,total:skills.length,topics:EXAM_SCOPE_TOPICS.map(topic=>({id:topic.id,title:topic.title,skills:skills.filter(s=>topic.skills.includes(s.skill))})),
+    active:!!c.session&&c.session.phase!=='done'&&c.session.policy===EXAM_SCOPE_POLICY,
+    paused:pausedSessions(c).filter(s=>s.policy===EXAM_SCOPE_POLICY).length,
+    diagnostic:examDiagnosticQueue(obs,reserved).length,
+    due:entries.filter(e=>e.at<=now).length,nextDue:entries.find(e=>e.at>now)?.at??null,
+    unassessed:skills.filter(s=>!s.assessed).length,repair:skills.filter(s=>s.needsPractice).length,
+    recall:skills.filter(s=>s.recalled).length,independent:skills.filter(s=>s.independent).length,
+    retained:skills.filter(s=>s.retained).length,method:skills.filter(s=>s.method).length,
+    hasPractice:!!saved||planExamQueue(obs,'recommended',null,now,reserved).length>0};
+}
+export function openExamCourse(c,kind,skill=null,bridge=null,now=Date.now()){
+  if(!validCourse(c))throw Error('Course progress is incompatible.');
+  if(!modes.includes(kind)||(kind==='skill')!==(skill!==null)||skill!==null&&!isRemediationSkill(skill))throw Error('This skill is outside the Sciences Po preparation scope.');
+  const target=savedExamSession(c,kind,skill);
+  if(target===c.session&&target)return c;
+  const paused=pausedSessions(c).filter(s=>s!==target);
+  let history=c.history;
+  if(c.session?.phase==='done')history=[...history,...c.session.observations];
+  else if(c.session)paused.push(c.session);
+  const base={...c,history,session:target??null,paused};
+  if(!validCourse(base))throw Error('Incompatible saved practice.');
+  if(target)return base;
+  const prior=archivedObservations(base,bridge),queue=planExamQueue(prior,kind,skill,now,reservedItems(base));
+  if(!queue.length)return null;
+  const session={version:1,policy:EXAM_SCOPE_POLICY,kind,skill,queue,index:0,phase:'question',visible:0,maxSupport:0,draft:'',observations:[]};
+  session.visible=session.maxSupport=initialSupport(session,prior);
+  const result={...base,session};
+  if(!validCourse(result))throw Error('Invalid exam-focused practice session.');
+  return result;
 }

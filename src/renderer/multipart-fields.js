@@ -7,7 +7,7 @@ const attr=f=>'data-mp-field="'+esc(f.id)+'" id="mp-field-'+esc(f.id)+'" aria-la
 export function answerControl(f,draft,compact=false){
   const v=draft[f.id]??'';
   if(f.type==='math')return '<input class="answer-field mp-math'+(compact?' mp-compact':'')+'" '+attr(f)+' value="'+esc(v)+'" autocomplete="off" spellcheck="false" maxlength="1000" inputmode="text">';
-  if(f.type==='text')return writtenAnswerControl(v,{attributes:attr(f)});
+  if(f.type==='text')return writtenAnswerControl(v,{attributes:attr(f),format:f.writtenFormat??'justification'});
   return '<select class="mp-select'+(compact?' mp-compact':'')+'" '+attr(f)+'><option value="">'+(compact?'?':'Choose…')+'</option>'+f.options.map(([key,label])=>'<option value="'+esc(key)+'"'+(v===key?' selected':'')+'>'+esc(compact&&['down','flat','up'].includes(key)?label.split(' ')[0]:label)+'</option>').join('')+'</select>';
 }
 function labelled(f,draft){const tag=f.type==='text'?'div':'label';return '<'+tag+' class="mp-field"><span>'+esc(f.label)+'</span>'+answerControl(f,draft)+'</'+tag+'>'; }
@@ -27,7 +27,7 @@ export function renderAnswerFields(part,draft,spec){
   if(part.kind==='sign-table')return '<div class="mp-fields">'+labelled(f('factor'),draft)+labelled(f('zero'),draft)+'</div><p class="mp-note">Use r for the critical point you entered.</p>'+signTable(part,draft,spec);
   if(part.kind==='variation-table')return variationTable(part,draft,spec);
   if(part.kind==='quantities'||part.kind==='optimum')return '<div class="mp-quantity">'+labelled(f('quantity'),draft)+labelled(f('quantityUnit'),draft)+'</div><div class="mp-quantity">'+labelled(f('cost'),draft)+labelled(f('costUnit'),draft)+'</div>';
-  return '<div class="mp-fields">'+part.fields.map(f=>labelled(f,draft)).join('')+'</div>';
+  return '<div class="mp-fields">'+part.fields.map(f=>labelled({...f,writtenFormat:part.responseFormat==='calculation'?'calculations':'justification'},draft)).join('')+'</div>';
 }
 export function readFields(root,part){
   return Object.fromEntries(part.fields.map(f=>{

@@ -97,8 +97,8 @@ function validJSON(report,limit){
   try{return strictRecord(report)&&json(report)&&new TextEncoder().encode(JSON.stringify(report)).length<=limit;}
   catch{return false;}
 }
-function validAssessment(report){
-  return ['supported-rational-equalities','finite-rational-solution-sets','authored-table','quantities-with-units'].includes(report?.scope)&&validJSON(report,REASONING_LIMITS.assessmentBytes);
+function validAssessment(report,allowFinalExpression=false){
+  return (['supported-rational-equalities','finite-rational-solution-sets','authored-table','quantities-with-units'].includes(report?.scope)||allowFinalExpression&&report?.scope==='authored-final-expression')&&validJSON(report,REASONING_LIMITS.assessmentBytes);
 }
 function hasAnswer(part,raw){
   if(part.kind==='reasoning')return raw.rows.some(r=>r.value.trim());
@@ -194,19 +194,19 @@ export function gradePart(part,raw){
   if(tableKind(part)||part.kind==='optimum'){
     let report;
     try{
-      report=tableKind(part)?(tableKind(part)==='sign'?validateSignTable:validateVariationTable)(raw,part.tableSpec):{...validateOptimum(raw,part.quantitySpec),scope:'quantities-with-units',methodCertified:false};
+      report=tableKind(part)?(tableKind(part)==='sign'?validateSignTable:validateVariationTable)(raw,part.tableSpec):{...validateOptimum(raw,part.quantitySpec,{includeFields:part.assessmentPolicy==='quantities-v2'}),scope:'quantities-with-units',methodCertified:false};
       const automatic=report.canReveal===true&&['complete','incorrect'].includes(report.completion);
       report={...report,evaluation:automatic?'automatic':report.completion==='unfinished'?'pending':'review',canReveal:automatic};
     }catch{return {valid:false,error:'This answer could not be checked. Keep editing or use Self-check.'};}
     if(!validAssessment(report))return {valid:false,error:'This answer report could not be saved. Keep editing or use Self-check.'};
     if(report.evaluation!=='automatic')return {valid:false,error:report.message||'Complete your answer or use Self-check.',report};
-    return {valid:true,correct:report.completion==='complete',fields:{},report};
+    return {valid:true,correct:report.completion==='complete',fields:report.fields??{},report};
   }
   if(part.kind==='reasoning'){
     if(!hasAnswer(part,raw))return {valid:false,error:'Write your mathematical answer before checking.'};
     let report;
     try{report=gradeReasoning(raw.rows,part.task);}catch{return {valid:false,error:'This reasoning could not be checked. Keep editing or use Self-check.'};}
-    if(!validAssessment(report))return {valid:false,error:'This reasoning report could not be saved. Keep editing or use Self-check.'};
+    if(!validAssessment(report,part.assessmentPolicy==='authored-final-expression-v2'))return {valid:false,error:'This reasoning report could not be saved. Keep editing or use Self-check.'};
     if(report.evaluation!=='automatic'||report.canReveal!==true||!['complete','incorrect'].includes(report.completion))
       return {valid:false,error:report.message||'This work is not completely verified. Keep editing or use Self-check.',report};
     return {valid:true,correct:report.completion==='complete',fields:{},report};

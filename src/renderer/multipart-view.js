@@ -1,3 +1,4 @@
+import {assessmentFeedback,feedbackAttributes,renderFeedbackLabel} from './assessment-feedback.js';
 import { PROBLEM,PARTS } from './multipart-problem.js';
 import { SOLUTIONS,FACTS } from './multipart-solutions.js';
 import * as M from './multipart-model.js';
@@ -11,11 +12,15 @@ const dynamicTable=p=>['dynamic-sign-table','dynamic-variation-table'].includes(
 const reviseButton=p=>btn('revise','Edit answer','ghost','data-revise-part="'+esc(p.id)+'"');
 const number=(p,parts)=>parts.indexOf(p)+1;
 function prompt(part){return '<p class="mp-prompt">'+esc(part.prompt)+'</p>'+(part.promptMath?'<div class="mp-math-line">'+tex(part.promptMath,true)+'</div>':'');}
+function resultFeedback(r){
+  const status=r?.grading==='automatic'?(r.outcome==='correct'?'correct':'incorrect'):r?.grading==='reveal'?'revealed':r?.grading==='skip'?'skipped':'review';
+  return assessmentFeedback({status,assisted:r?.factSource==='assisted',fields:r?.fields});
+}
 function resultLabel(r){
   if(r.grading==='manual')return r.outcome==='self-correct'?'Self-checked: matches':'Self-checked: needs practice';
   if(r.grading==='reveal')return 'Solution revealed';
   if(r.grading==='skip')return 'Skipped';
-  if(r.outcome==='wrong')return 'Needs correction';
+  if(r.outcome==='wrong')return resultFeedback(r).label;
   return r.factSource==='assisted'?(r.assessment?'Correct after feedback':'Correct using supplied context'):'Correct, independently';
 }
 function factDisplay(f,facts=FACTS){
@@ -33,8 +38,8 @@ function solution(part,facts=FACTS){
     (s.rubric?'<div class="mp-rubric"><h4>What to look for</h4><ul>'+s.rubric.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':'')+'</div>';
 }
 function correction(part,result,raw,manual=false,facts=FACTS){
-  const status=manual?'Compare with the model answer':resultLabel(result);
-  return '<div class="mp-correction"'+(manual?' data-manual-check="true"':'')+'><div class="mp-correction-title"><h3>'+esc(status)+'</h3></div><h4>Your answer</h4>'+(part.kind==='reasoning'?'<div data-mp-reasoning-review="'+esc(part.id)+'"></div>':dynamicTable(part)?'<div data-mp-table-review="'+esc(part.id)+'"></div>':submittedFields(part,raw,result))+
+  const status=manual?'Compare with the model answer':resultLabel(result),visual=resultFeedback(manual?null:result);
+  return '<div class="mp-correction"'+feedbackAttributes(visual)+(manual?' data-manual-check="true"':'')+'><div class="mp-correction-title"><h3>'+renderFeedbackLabel(visual,status)+'</h3></div><h4>Your answer</h4>'+(part.kind==='reasoning'?'<div data-mp-reasoning-review="'+esc(part.id)+'"></div>':dynamicTable(part)?'<div data-mp-table-review="'+esc(part.id)+'"></div>':submittedFields(part,raw,result))+
     (result?.grading==='skip'?'<p class="mp-note">Not assessed. The correct result is supplied so the next question remains solvable.</p>':'')+
     (result?.factSource==='assisted'?'<p class="mp-note">'+(part.kind==='reasoning'?'The current answer is correct after earlier feedback. It is recorded with assistance.':'The current answer is correct. Some previous results were supplied; earlier questions are not retroactively credited.')+'</p>':'')+
     '<h4>Worked correction</h4>'+solution(part,facts)+(manual?'<p class="mp-note">Compare your result, reasoning and any conditions with the correction. Your choice is saved as your own review.</p>':'')+'</div>';
@@ -46,7 +51,7 @@ function history(results,opened,parts=PARTS,facts=FACTS,canRevise=false){
   if(!results.length)return '';
   return '<section class="mp-history" aria-label="Completed questions">'+results.map((r,i)=>{
     const p=parts[i];
-    return '<details class="panel mp-history-part" data-mp-disclosure="'+p.id+'"'+(opened.has(p.id)?' open':'')+'><summary><span class="mp-history-name">'+(i+1)+'. '+esc(p.title)+'</span><span class="mp-history-status">'+esc(resultLabel(r))+'</span></summary><div class="mp-history-body">'+prompt(p)+factsDisplay(results.slice(0,i),p,facts)+correction(p,r,r.raw,false,facts)+(canRevise?reviseButton(p):'')+'</div></details>';
+    return '<details class="panel mp-history-part" data-mp-disclosure="'+p.id+'"'+(opened.has(p.id)?' open':'')+'><summary><span class="mp-history-name">'+(i+1)+'. '+esc(p.title)+'</span><span class="mp-history-status"'+feedbackAttributes(resultFeedback(r))+'>'+renderFeedbackLabel(resultFeedback(r),resultLabel(r))+'</span></summary><div class="mp-history-body">'+prompt(p)+factsDisplay(results.slice(0,i),p,facts)+correction(p,r,r.raw,false,facts)+(canRevise?reviseButton(p):'')+'</div></details>';
   }).join('')+'</section>';
 }
 function revisionHistory(s,opened){

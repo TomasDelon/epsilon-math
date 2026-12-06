@@ -131,7 +131,7 @@ try{
   await page.locator('[data-course="sciences-po"]').click();
   await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
   assert.equal(await page.locator('[data-nav]').count(),4);
-  assert.equal(await page.locator('.category-grid .category-card').count(),69);
+  assert.equal(await page.locator('.topic-choice[data-action="topic-open"]').count(),6);
   // Keep a genuine v1 guided draft in the same profile throughout all new work.
   await chooseSkill(page,'[data-cat="test-function-study"]');
   await page.locator('math-field[data-mp-field="linear"]').waitFor();

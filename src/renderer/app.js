@@ -9,6 +9,7 @@ import * as courseEngine from "./course-model.js";
 import * as multipartEngine from "./multipart-model.js";
 import { createMultipartPractice } from "./multipart-view.js";
 import * as examEngine from "./exam-model.js";
+import * as topicEngine from "./topic-practice.js";
 import { createExamPractice } from "./exam-view.js";
 import { courseResponseExpectation,renderResponseExpectation } from "./response-expectations.js";
 import { coursePicker, renderCourseHome, renderCourseSetup, bindSkillBrowser } from "./course-view.js";
@@ -1192,9 +1193,13 @@ function courseRecord() {
   if (state.previewCourse === undefined) return courseEngine.newCourse();
   return courseEngine.validCourse(state.previewCourse) ? state.previewCourse : null;
 }
+function topicRecord() {
+  if (state.previewTopicPractice === undefined) return topicEngine.newTopicPractice();
+  return topicEngine.validTopicPractice(state.previewTopicPractice) ? state.previewTopicPractice : null;
+}
 function sciencesPoSelected() { return appInfo.channel === "preview" && courseRecord()?.selection === "sciences-po"; }
 function renderOverview() {
-  if (sciencesPoSelected()) { root.innerHTML = renderCourseHome(courseRecord(),state.previewAdaptive,testSkillCards()); bindSkillBrowser(root); return; }
+  if (sciencesPoSelected()) { root.innerHTML = renderCourseHome(courseRecord(),state.previewAdaptive,topicRecord()); bindSkillBrowser(root); return; }
   let o = overall(),
     l = levelInfo(),
     available = o.due + o.new;
@@ -1444,7 +1449,7 @@ function setup() {
   navTo("train");
 }
 function renderSetup() {
-  if (sciencesPoSelected()) { root.innerHTML = renderCourseSetup(courseRecord(),state.previewAdaptive,testSkillCards()); bindSkillBrowser(root); return; }
+  if (sciencesPoSelected()) { root.innerHTML = renderCourseSetup(courseRecord(),state.previewAdaptive,topicRecord()); bindSkillBrowser(root); return; }
   let o = overall();
   root.innerHTML =
     pageTitle("Practice") + (appInfo.channel === "preview" ? coursePicker(courseRecord()) : "") +
@@ -1708,6 +1713,7 @@ function renderSettings() {
     intervals: ["2 min", "10 min", "1 day", "3 days", "7 days", "14 days", "30 days"],
     weights: WEIGHTS,
   });
+  if (appInfo.channel === "preview") root.insertAdjacentHTML("beforeend", '<details id="practice-archive" class="panel practice-archive"><summary>Practice archive</summary><p class="mp-note">Earlier exercise examples remain available here. The exam preparation path is on Home.</p><div class="category-grid">'+testSkillCards()+'</div></details>');
   for (const id of open) {
     const disclosure = document.getElementById(id);
     if (disclosure) disclosure.open = true;
@@ -1761,6 +1767,22 @@ function storedMultipartPractice(key) {
 const multipartPractice = storedMultipartPractice("previewMultipart");
 const reasoningPractice = storedMultipartPractice("previewReasoning");
 const compoundPractice = storedMultipartPractice("previewCompound");
+const topicPractice = createExamPractice({
+  practiceMode:true,
+  getState:()=>topicEngine.activeTopicRecord(topicRecord()),
+  prepareRecord:paper=>topicEngine.prepareTopicNavigation(topicRecord(),paper,courseRecord(),state.previewAdaptive),
+  save:(paper,after)=>{
+    if(!sciencesPoSelected()||!examEngine.validExam(paper))return Promise.resolve(false);
+    const candidate=structuredClone(state);candidate.previewTopicPractice=topicEngine.saveTopicRecord(topicRecord(),paper);
+    return commitProgress(candidate,()=>{render();after?.();},"topic-practice");
+  },
+  onChooseVersion:form=>{
+    const paper=examEngine.paperForExam(topicEngine.activeTopicRecord(topicRecord()));
+    return openTopicActivity(paper.topicId,form,0);
+  },
+  onPractice:skillId=>openCourseActivity("skill",skillId),
+  configureKeyboard:configureNativeKeyboard,onExit:setup,
+});
 const examPractice = createExamPractice({
   getState:()=>state.previewExam??null,
   save:(paper,after)=>{
@@ -1797,6 +1819,8 @@ function pendingExerciseDraft() {
     const draft=practice.pendingDraft();
     if (draft) return {key,draft};
   }
+  const topicDraft=topicPractice.pendingDraft();
+  if(topicDraft)return {key:"previewTopicPractice",draft:topicEngine.saveTopicRecord(topicRecord(),topicDraft)};
   const examDraft=examPractice.pendingDraft();
   if(examDraft)return {key:"previewExam",draft:examDraft};
   const courseDraft=coursePractice.pendingDraft();
@@ -1805,6 +1829,17 @@ function pendingExerciseDraft() {
   if(adaptiveDraft)return {key:"previewAdaptive",draft:adaptiveDraft};
   return null;
 }
+async function openTopicActivity(topicId=null,form=null,index=null) {
+  if(!sciencesPoSelected()||!canWrite())return false;
+  try {
+    const candidate=structuredClone(state),pending=pendingExerciseDraft();
+    if(pending)candidate[pending.key]=pending.draft;
+    const saved=candidate.previewTopicPractice===undefined?topicEngine.newTopicPractice():candidate.previewTopicPractice;
+    const selected=topicId??topicEngine.recommendedTopic(saved);
+    candidate.previewTopicPractice=topicEngine.openTopicPractice(saved,selected,{form,index,course:candidate.previewCourse??courseRecord(),bridge:candidate.previewAdaptive});
+    return await commitProgress(candidate,()=>{topicPractice.beginVisit();screenMode="topic-practice";navTo("train");},"topic-practice");
+  }catch(error){toast(error.message);return false;}
+}
 async function openCourseActivity(kind,skill=null) {
   if(!sciencesPoSelected())return;
   const open=()=>{screenMode="course-practice";navTo("train");};
@@ -1812,7 +1847,7 @@ async function openCourseActivity(kind,skill=null) {
     let c=courseRecord();
     const pending=pendingExerciseDraft();
     if(pending?.key==="previewCourse")c=pending.draft;
-    const next=courseEngine.openCourse(c,kind,skill,state.previewAdaptive);
+    const next=courseEngine.openExamCourse(c,kind,skill,state.previewAdaptive);
     if(!next){toast("No fresh questions available for this topic. Try a saved practice or another topic.");return;}
     if(next===courseRecord()){open();return;}
     const candidate=structuredClone(state);candidate.previewCourse=next;
@@ -1829,6 +1864,7 @@ function render() {
   reasoningPractice.capture();
   compoundPractice.capture();
   examPractice.capture();
+  topicPractice.capture();
   syncSoundControl();
   hideMathKeyboard();
   if ($("#update-notice"))
@@ -1839,7 +1875,8 @@ function render() {
       renderOverview();
       break;
     case "train":
-      if (sciencesPoSelected() && screenMode === "exam-practice") examPractice.render(root);
+      if (sciencesPoSelected() && screenMode === "topic-practice") topicPractice.render(root);
+      else if (sciencesPoSelected() && screenMode === "exam-practice") examPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "compound-practice") compoundPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "reasoning-practice") reasoningPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "multipart-practice") multipartPractice.render(root);
@@ -1858,7 +1895,7 @@ function render() {
       break;
   }
   if(sciencesPoSelected()&&(view==="overview"||view==="train"&&screenMode==="setup")) {
-    const next=courseEngine.courseSummary(courseRecord(),state.previewAdaptive).nextDue;
+    const next=courseEngine.examCourseSummary(courseRecord(),state.previewAdaptive).nextDue;
     if(next!==null)courseRefreshTimer=setTimeout(()=>{if(canWrite())render();},Math.min(2147483647,Math.max(500,next-Date.now()+30)));
   }
 }
@@ -1943,6 +1980,12 @@ document.addEventListener("click", async (ev) => {
       }catch(error){toast(error.message);}
       break;
     }
+    case "topic-continue":
+      await openTopicActivity();
+      break;
+    case "topic-open":
+      await openTopicActivity(target.dataset.topic,target.dataset.form??null,target.dataset.question===undefined?null:Number(target.dataset.question));
+      break;
     case "exam-open":
       if(sciencesPoSelected()){screenMode="exam-practice";navTo("train");}
       break;
@@ -2118,6 +2161,7 @@ function acknowledgeSavedDrafts(){
   reasoningPractice.acceptSavedDraft(state.previewReasoning);
   compoundPractice.acceptSavedDraft(state.previewCompound);
   examPractice.acceptSavedDraft(state.previewExam);
+  topicPractice.acceptSavedDraft(topicEngine.activeTopicRecord(topicRecord()));
   coursePractice.acceptSavedDraft(courseRecord()?.session);
   adaptiveLesson.acceptSavedDraft(state.previewAdaptive);
 }

@@ -50,7 +50,7 @@ export function partResponseExpectation(part){
     if(task.kind==='final-expression')return {...CALCULATION,review:'method'};
     return CALCULATION;
   }
-  if(part.kind==='written')return JUSTIFICATION;
+  if(part.kind==='written')return part.responseFormat==='calculation'?{...CALCULATION,review:'answer',checkLabel:'Review answer'}:JUSTIFICATION;
   if(part.kind==='dynamic-sign-table')return SIGN;
   if(part.kind==='dynamic-variation-table')return VARIATION;
   if(part.kind==='optimum'||part.kind==='quantities')return QUANTITIES;

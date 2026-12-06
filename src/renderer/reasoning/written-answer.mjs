@@ -81,7 +81,7 @@ export function createWrittenAnswerSurface(container,{
       mathSurface=createReasoningSurface(mathHost,{
         task:{kind:'manual'},initial:initialRows,prefix:prefix+'math-',
         readOnly,externalControls:true,writingOnly:true,heading:false,
-        initialMode:'math',placeholder:'Start writing your calculations…',
+        initialMode:'math',placeholder:'',
         onFocus,onDraft:changed
       });
     }finally{mounting=false;}
