@@ -31,3 +31,12 @@ The preview bundles the unmodified XCharter Math 0.71 OTF from the local TeX Liv
 Initial navigation, figure and unit checks passed. The full local regression, packaging and cross-platform CI gates are tracked in the delivery record. Owner visual acceptance, unfamiliar learner trial, intended physical-Mac acceptance and stable publication are separate gates. This revision is not a complete curriculum-content audit or proof of faster learning.
 
 Local development: typecheck, 253 unit tests and all 13 preview interaction suites passed on Linux. Tests cover two themes, four widths, native font loading, topic navigation, session switching, two-coordinate entry and all previous exercises.
+
+## Local delivery
+
+- Application source: e3bebd7bd00a69f13ce357a7ef0e9605ca88be2d (clean).
+- Linux x64 AppImage: 128546851 bytes; SHA-256 a83b4dc9629296820f6a10e800bb12746ee7cf55acbf60b3358ca7b11e375bf0.
+- Typecheck, 253 unit tests, 107 stable-mode MathLive round trips, all 13 development preview suites, and the exact packaged figure/navigation/usability suites passed locally. Full packaged cross-platform regression is not yet confirmed.
+- Installed at ~/Applications/epsilon-math-preview.12-review/epsilon-math-preview.12.AppImage, launcher ε-math Preview.12 (Ergonomics review). New isolated profile ~/.config/epsilon-math-preview-reviews/0.2.0-preview.12/preview. Launch service active. Prior preview.11 binary hash and stable main source unchanged; no learner data copied.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47648287037 (both Linux and macOS in progress at local delivery).
+- Review: open the new launcher, complete first-run setup, choose Sciences Po, search for a skill or expand a topic. For vertex/sequence corrections, expand Practice examples. Visual acceptance remains pending.
