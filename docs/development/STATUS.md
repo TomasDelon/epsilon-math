@@ -161,3 +161,5 @@ Preview.12 exact clean Linux candidate e3bebd7 installed and launched separately
 ## Preview.13 interaction contracts (2026-12-06)
 
 Preview.12 owner feedback triggered a new isolated candidate. Preview.12 CI passed Linux and failed macOS installed draft recovery. Preview.13 implements fixed topic controls, paused sessions with reserved item IDs, MathLive set input and keyboard, 128 authored set corrections with two themed diagrams each, and primary-right action order. See INTERACTION_PREVIEW13.md for the research, contracts and human acceptance protocol. All 259 unit tests and focused Linux navigation tests passed; the remaining regression and packaging gates are tracked separately.
+
+Preview.13 exact clean Linux candidate af6fda6 installed and running in separate profile. AppImage SHA-256 eba803f8bdd5790e2f94b64c2f26635c670ff7100ef4cc23e3524a601293cfb7. 259 unit tests, all 13 local development suites, five focused packaged suites, stable 107 round trips passed. New CI 47657938871 in progress at delivery; prior preview.12 macOS draft-recovery timeout remains recorded. Visual and physical Mac acceptance pending. See INTERACTION_PREVIEW13.md.

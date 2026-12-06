@@ -46,3 +46,13 @@ Focused model/notation/figure tests and the real Linux navigation suite passed. 
 Preview.12 CI run 47648287037: Linux passed; macOS failed in the installed-app draft-recovery undo test (timeout at scripts/draft-recovery-e2e.mjs:59). Do not reinterpret it as a pass. Full regression, exact new package tests and new native CI are separate gates. Record their outcomes in the delivery ledger; owner and physical-Mac acceptance remain pending.
 
 Local development verification: typecheck, 259 unit tests and all 13 Electron preview suites passed on Linux. Exact installer and platform CI are still separate gates.
+
+## Local delivery (2026-12-06)
+
+- Application source: af6fda6a46475379a5c454106cdab1db20ecb0c5, clean.
+- Linux x64 AppImage: 128645133 bytes; SHA-256 eba803f8bdd5790e2f94b64c2f26635c670ff7100ef4cc23e3524a601293cfb7.
+- Typecheck, all 259 unit tests, original stable-mode 107 real MathLive round trips, all 13 development suites and five exact local packaged suites (navigation, course, curriculum, draft-recovery, usability) passed. Local verification: test-results/preview13-final-verification.json.
+- Actual packaged correction screenshots inspected at desktop light and narrow dark widths. Mathematical derivation and number line have the intended responsive placement; Continue is on the right. Topic selectors keep their desktop coordinates in the automated check. The compact navigation still retains all topic controls above search results: on shorter windows a matching result may require scrolling. This and the minor singular/plural count wording remain visual-review observations, not resolved learner-tested findings.
+- Installed at ~/Applications/epsilon-math-preview.13-review/epsilon-math-preview.13.AppImage; launcher ε-math Preview.13 (Interaction review); isolated profile ~/.config/epsilon-math-preview-reviews/0.2.0-preview.13. Launch service active. Prior preview.12 digest unchanged, stable checkout main still d765fbd. No existing learner data copied.
+- New CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47657938871 at exact source; Linux/macOS jobs in progress at delivery. Previous macOS installed draft-recovery timeout is not declared resolved by Linux tests. Physical Mac use and first-time learner trial remain unperformed.
+- Review: open the separate launcher, complete first-run setup, choose Sciences Po. Select Sequences, then Quadratics and verify fixed positions. Begin a skill, leave, select another skill and return. Use Reference functions > Logarithmic domains to test the MathLive interval keyboard, mathematical correction and number line. No new stable publication or visual acceptance.
