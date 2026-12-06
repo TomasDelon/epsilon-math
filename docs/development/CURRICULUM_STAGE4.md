@@ -1,6 +1,6 @@
 # Stage 4: first curriculum integration (preview.8)
 
-Status: initial stage 4 candidate. The owner approved stage 3A preview.7 on 2026-12-06; its Linux/macOS CI passed. The new answer interaction still needs its own review. The previous approved installations and stable channel are preserved.
+Status: preview.8 passed Linux/macOS CI 47586763554; visual approval is pending. The owner approved stage 3A preview.7 on 2026-12-06; its Linux/macOS CI passed. The new answer interaction still needs its own review. The previous approved installations and stable channel are preserved.
 
 ## Sources and scope
 
@@ -21,7 +21,7 @@ This adds 18 skills, 144 diagnostic/practice/delayed items and 66 recall items (
 - Numeric questions use the existing MathLive and conservative exact checker; numeric fields reject expressions containing variables. Real-set questions use a concise native text field and a syntax guide. Two exact transcendental equations use text expression entry followed by an explicit manual self-assessment. This new input design requires owner review.
 - No new dependency or backend. Existing versioned previewCourse records remain compatible because prior item IDs are preserved and new content is additive. All new questions receive stable IDs and reserved delayed variants. The scheduler continues to use the established finite-pool heuristics, not an asserted validated mastery model.
 - Local development verification: typecheck, 75 unit tests (69 previous + 6 curriculum), an explicit expected-answer ledger covering the 144 non-recall items (142 objective and two manual), all 66 recall answers checked against authored expected responses, set equivalence and edge cases, automatic fading, delayed eligibility, manual evidence, and all 946 authored math-block renderings. Electron exercises representative numeric, set and manual questions, themes and four widths, restart and original progress isolation. All five preview development suites and the stable regression with 107 actual MathLive round trips passed. This is representative interaction coverage plus a full authored-answer/rendering check, not a full learner trial or every item in the desktop UI.
-- New CI runs the curriculum suite in development and packaged previews alongside all existing suites. Final packaging/platform status and exact hashes are recorded in STATUS.md. Stage 4 content and new input interaction need owner review before further curriculum expansion.
+- New CI runs the curriculum suite in development and packaged previews alongside all existing suites. Linux/macOS CI 47586763554 passed at the exact source commit e6a4082. Packaging records and exact hashes are in STATUS.md. Stage 4 content and new input interaction need owner review before further curriculum expansion.
 
 ## Review
 
