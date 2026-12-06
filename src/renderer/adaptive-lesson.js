@@ -59,6 +59,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       }
     }else{
       const q=LESSON_ITEMS[s.queue[s.index]], answering=s.phase==='question';
+      const textInput=q.inputType==='real-set'||q.inputType==='manual-expression';
       currentId=q.id;
       const cached=draftCache.get(q.id);
       const draft=answering&&cached?.state===s?cached.value:s.draft;
@@ -66,19 +67,22 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       const shown=answering&&q.rule&&s.visible?'<aside class="lesson-help" aria-label="Learning support"><h3>Rule</h3><p>'+esc(q.rule.text)+'</p>'+steps([q.rule.math])+(s.visible===2?'<h3 class="lesson-example-title">Example</h3>'+steps(q.rule.example):'')+'</aside>':'';
       let input;
       if(answering&&q.options){
-        input='<fieldset class="lesson-choices"><legend class="visually-hidden">Choose an answer</legend>'+q.options.map(([key,label])=>'<label><input type="radio" name="lesson-choice" value="'+key+'"'+(draft===key?' checked':'')+'><span>'+label+'</span></label>').join('')+'</fieldset><button type="submit" class="btn primary" id="lesson-check">Check</button>';
+        input='<fieldset class="lesson-choices"><legend class="visually-hidden">Choose an answer</legend>'+q.options.map(([key,label])=>'<label><input type="radio" name="lesson-choice" value="'+esc(key)+'"'+(draft===key?' checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'</fieldset><button type="submit" class="btn primary" id="lesson-check">Check</button>';
+      }else if(answering&&textInput){
+        const notation=q.inputType==='real-set'?'Use {a,b} for points, [a,b] or (a,b) for intervals, U for union, inf for infinity, R for all reals, or empty for the empty set. Fractions are exact.':'Enter an exact mathematical expression, for example ln(2) or e^3. This answer will be self-checked.';
+        input='<p class="lesson-notation">'+esc(notation)+'</p><div class="lesson-answer-row"><input id="lesson-answer" class="answer-field lesson-set-input" placeholder="Answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220"><button class="btn primary" type="submit" id="lesson-check">Check</button></div>';
       }else if(answering){
         input='<div class="lesson-answer-row"><input id="lesson-answer" class="answer-field" placeholder="Answer" aria-label="Your answer" autocomplete="off" spellcheck="false" maxlength="220"><button class="btn primary" type="submit" id="lesson-check">Check</button></div><div class="editor-tools lesson-editor-tools"><button type="button" class="key-toggle" id="lesson-keyboard" data-lesson="keyboard" aria-expanded="false">Keyboard</button></div>';
       }else{
         const label=q.options?.find(([key])=>key===draft)?.[1]??draft;
-        input='<div class="lesson-submitted"><span class="eyebrow">Your answer</span>'+(q.options||!draft?'<p>'+esc(label||'No answer submitted')+'</p>':'<div id="lesson-submitted-math"></div>')+'</div>';
+        input='<div class="lesson-submitted"><span class="eyebrow">Your answer</span>'+(q.options||textInput||!draft?'<p>'+esc(label||'No answer submitted')+'</p>':'<div id="lesson-submitted-math"></div>')+'</div>';
       }
       const feedback=o?.grading==='skip'?'<section class="feedback assisted" id="lesson-feedback" aria-live="polite"><h3>Not assessed</h3><p>This question was skipped. No failure or independent success is recorded.</p>'+btn('continue','Continue','primary')+'</section>':!answering?'<section class="feedback '+(o&&independentEvidence(o)?'correct':o?.outcome==='wrong'?'wrong':'assisted')+'" id="lesson-feedback" aria-live="polite"><h3>'+(o?feedbackLabel(o):'Compare your answer')+'</h3><p>'+esc(q.explanation)+'</p>'+steps(q.steps)+(s.phase==='selfcheck'?'<p>Does your answer match the result, reasoning required, and domain?</p><div class="lesson-start-actions">'+btn('self-correct','My answer matches','primary')+btn('self-practice','I need more practice')+'</div>':'<p class="muted">'+(q.activity==='diagnostic'?'This probe is evidence about one prerequisite, not a diagnosis of every error.':o?.maxSupport?'Help was viewed or the solution was supplied. This is not independent evidence.':'This is one observation, not a mastery claim.')+'</p>'+btn('continue','Continue','primary'))+'</section>':'';
       const tools=answering?'<div class="lesson-extra">'+btn('reveal','Show solution','ghost')+(!q.options?btn('selfcheck','Self-check','ghost'):'')+(course?btn('skip','Skip','ghost'):'')+'</div>':'';
       root.innerHTML=wrap('<section class="panel question" data-lesson-item="'+q.id+'"><div class="question-head"><span class="category-pill">'+esc(course&&q.placement?'Diagnostic':q.title)+'</span><span class="review-tag">'+(q.delayed?'Fresh delayed check':q.activity==='diagnostic'?(q.placement?'Independent check':'Prerequisite probe'):q.activity==='recall'?'Recall':q.activity==='method'?'Method choice':'Practice')+'</span></div><div class="lesson-given given">'+tex(q.given,true)+'</div><p id="lesson-prompt" class="figure-instruction">'+esc(q.prompt)+'</p>'+shown+'<form id="lesson-form" autocomplete="off">'+input+'</form>'+tools+'<p id="lesson-notice" class="form-feedback" role="status" hidden></p>'+feedback+'</section>');
       if(answering&&!q.options){
         const fallback=root.querySelector('#lesson-answer');fallback.value=draft;fallback.focus({preventScroll:true});
-        customElements.whenDefined('math-field').then(()=>{
+        if(!textInput)customElements.whenDefined('math-field').then(()=>{
           if(!active)return;
           const old=root?.querySelector('#lesson-answer');if(!old||old.tagName==='MATH-FIELD')return;
           const field=document.createElement('math-field');field.id='lesson-answer';field.className='answer-field';field.setAttribute('aria-label','Your answer');field.setAttribute('aria-describedby','lesson-prompt lesson-notice');field.mathVirtualKeyboardPolicy='manual';field.setAttribute('math-virtual-keyboard-policy','manual');field.value=old.value;
@@ -89,7 +93,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
           old.replaceWith(field);
         });
       }
-      if(!answering&&draft&&!q.options){
+      if(!answering&&draft&&!q.options&&!textInput){
         root.querySelector('#lesson-submitted-math').append(math(draft));
       }
     }
@@ -103,7 +107,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       if(!active||s?.phase!=='question')return;
       const result=submitLesson(s,raw());
       if(!result.valid){notice(result.error);root.querySelector('#lesson-answer')?.focus({preventScroll:true});return;}
-      persist(result.state,result.correct?(s.maxSupport?'assisted':'correct'):'mistake');
+      persist(result.state,result.manual?null:result.correct?(s.maxSupport?'assisted':'correct'):'mistake');
     }
     function onSubmit(e){if(e.target.id!=='lesson-form')return;e.preventDefault();submit();}
     function onClick(e){

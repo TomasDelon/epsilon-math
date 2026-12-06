@@ -127,7 +127,7 @@ try {
   await page.waitForFunction(async () => (await window.epsilon.bootstrap()).state !== null);
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await selectSciencesPo();
-  assert.equal(await page.locator('.category-grid .category-card').count(),8);
+  assert.equal(await page.locator('.category-grid .category-card').count(),26);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
   await openSkill('test-sequences');await ready('sequence');await questionHasNoGraph('sequence');
   await openSkill('test-tangents');await ready('tangent');await questionHasNoGraph('tangent');

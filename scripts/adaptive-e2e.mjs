@@ -42,7 +42,7 @@ try{
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);
   await selectSciencesPo();
-  assert.equal(await page.locator('.category-grid .category-card').count(),8);
+  assert.equal(await page.locator('.category-grid .category-card').count(),26);
   assert.equal(await page.locator('.figure-preview-link, [data-action="adaptive-lesson"], [data-action="figure-preview"]').count(),0);
   assert.equal(await page.locator('.category-grid [data-cat^="test-"]').count(),5);
   await page.waitForFunction(async()=>!!(await window.epsilon.bootstrap()).state);

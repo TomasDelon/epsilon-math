@@ -21,7 +21,7 @@ test('44 new items have checked authored answers, distinct IDs and safe supporte
  'sp-quot-r1':'(xc-by)/c^2','sp-quot-r2':'(ay-xb)/y^2','sp-quot-r3':'(xc-az)/c^2',
  'sp-quot-c1':'nonzero','sp-quot-c2':'nonzero','sp-quot-c3':'zero','sp-quot-m1':'quotient','sp-quot-m2':'quotient',
  'sp-sign-l1':'17','sp-sign-l2':'29','sp-dist-l1':'-19x-6','sp-dist-l2':'-17x+8','sp-quot-l1':'-34/(x-7)^2','sp-quot-l2':'-51/(x-5)^2'};
- assert.deepEqual(Object.keys(COURSE_ITEMS).sort(),Object.keys(expected).sort());
+ assert.deepEqual(Object.keys(COURSE_ITEMS).filter(id=>id.startsWith('sp-')).sort(),Object.keys(expected).sort());
  for(const [id,value] of Object.entries(expected))assert.deepEqual(gradePracticeItem(COURSE_ITEMS[id],value),{valid:true,correct:true},id);
  assert.equal(gradePracticeItem(COURSE_ITEMS['sp-quot-p1'],'-17(x-1)/((x-2)^2*(x-1))').valid,false);
  assert.equal(gradePracticeItem(COURSE_ITEMS['sp-dist-p1'],'\\frac{2}{}').valid,false);
@@ -30,21 +30,21 @@ test('44 new items have checked authored answers, distinct IDs and safe supporte
 });
 test('diagnostic distinguishes passed, failed and skipped without claiming execution mastery',()=>{
  let c=begin(fresh(),'recommended');
- assert.equal(c.session.kind,'diagnostic');assert.deepEqual(c.session.queue,['sp-sign-d1','sp-dist-d1','sp-quot-d1']);
+ assert.equal(c.session.kind,'diagnostic');assert.deepEqual(c.session.queue,['sp-sign-d1','sp-dist-d1','sp-quot-d1','s4-s-index-d1','s4-s-arith-d1','s4-s-geom-d1']);
  assert.equal(c.session.maxSupport,0);
- c=answer(c,'13');c=answer(c,'0');c=skip(c);
+ c=answer(c,'13');c=answer(c,'0');c=skip(c);while(c.session.phase==='question')c=skip(c);
  assert.equal(c.session.phase,'done');
  const s=C.courseSummary(c,null,1000);
- assert.deepEqual(s.skills.map(x=>x.status),['Diagnostic passed','Needs practice','Not yet assessed']);
- assert.equal(s.independent,0);assert.equal(s.repair,1);assert.equal(s.unassessed,1);
- assert.equal(s.diagnostic,1);assert.equal(c.session.observations.at(-1).grading,'skip');
+ assert.deepEqual(s.skills.slice(0,3).map(x=>x.status),['Diagnostic passed','Needs practice','Not yet assessed']);
+ assert.equal(s.independent,0);assert.equal(s.repair,1);assert.equal(s.unassessed,COURSE_SKILLS.length-2);
+ assert.equal(s.diagnostic,COURSE_SKILLS.length-5);assert.equal(c.session.observations.at(-1).grading,'skip');
  assert.ok(C.planQueue(C.courseObservations(c),'diagnostic',null,1000).includes('sp-quot-d2'));
  assert.ok(C.planQueue(C.courseObservations(c),'recommended',null,1000)[0].startsWith('sp-dist-p'));
  const direct=begin(c,'skill','D.quot');
  assert.equal(current(direct),'sp-quot-p1');assert.equal(direct.session.maxSupport,2);
 });
 test('automatic support continues from initial placement and recovers after repeated difficulty',()=>{
- let c=begin(fresh(),'diagnostic');c=answer(c);c=answer(c);c=answer(c);
+ let c=begin(fresh(),'diagnostic');c=answer(c);c=answer(c);c=answer(c);while(c.session.phase==='question')c=skip(c);
  c=begin(c,'skill','D.quot'); // first recall entries may precede execution, but are never support evidence
  while(c.session.phase==='question'&&COURSE_ITEMS[current(c)].activity!=='solve')c=answer(c);
  assert.equal(c.session.maxSupport,0);
@@ -101,7 +101,7 @@ test('resume, course switch, explicit end and invalid records preserve unique at
 });
 test('unassessed skills are not failures and unused reserved questions are never scheduled early',()=>{
  const c=fresh();const s=C.courseSummary(c,null,1000);
- assert.equal(s.unassessed,3);assert.equal(s.repair,0);assert.equal(s.due,0);assert.deepEqual(C.planQueue([],'review',null,1000),[]);
- assert.deepEqual(C.planQueue([],'recommended',null,1000),['sp-sign-d1','sp-dist-d1','sp-quot-d1']);
+ assert.equal(s.unassessed,COURSE_SKILLS.length);assert.equal(s.repair,0);assert.equal(s.due,0);assert.deepEqual(C.planQueue([],'review',null,1000),[]);
+ assert.deepEqual(C.planQueue([],'recommended',null,1000),['sp-sign-d1','sp-dist-d1','sp-quot-d1','s4-s-index-d1','s4-s-arith-d1','s4-s-geom-d1']);
  assert.ok(C.planQueue([],'skill','D.quot',1000).every(id=>!COURSE_ITEMS[id].delayed));
 });

@@ -1,5 +1,7 @@
 import { COURSE_ITEMS, COURSE_SKILLS, SKILL_MAP, RECALL_TOPICS } from './course-items.js';
 import { assistanceFor, gradePracticeItem, independentEvidence, validLesson as validBridge } from './adaptive-lesson-model.js';
+import { gradeRealSet } from './real-set.js';
+import { parse } from './math.js';
 
 const ITEMS=Object.values(COURSE_ITEMS), MINUTE=60000, DAY=24*60*MINUTE;
 export const COURSE_IDS=Object.freeze(['algebra','sciences-po']);
@@ -14,6 +16,7 @@ const isLevel=n=>[0,1,2,3].includes(n);
 function validObservation(o){
   if(!o||!Object.hasOwn(COURSE_ITEMS,o.itemId))return false;
   const q=COURSE_ITEMS[o.itemId];
+  if(q.inputType==='manual-expression'&&o.grading==='automatic')return false;
   const outcomes={automatic:['correct','wrong'],manual:['self-correct','self-practice'],reveal:['revealed'],skip:['skipped']};
   return o.skill===q.skill&&o.activity===q.activity&&o.delayed===!!q.delayed&&o.placement===!!q.placement&&o.fresh===true&&
     Object.hasOwn(outcomes,o.grading)&&outcomes[o.grading].includes(o.outcome)&&isLevel(o.maxSupport)&&
@@ -206,10 +209,24 @@ function observe(s,raw,outcome,grading,now){
   if(!validSession(next))throw Error('Invalid observation.');
   return next;
 }
+function hasVar(n){return n.k==='var'||!!(n.a&&hasVar(n.a))||!!(n.b&&hasVar(n.b));}
+export function gradeCourseItem(q,raw){
+  if(typeof raw!=='string'||!raw.trim())return {valid:false,error:'Enter an answer before checking.'};
+  if(raw.length>1000)return {valid:false,error:'Shorten the answer before checking.'};
+  if(q.inputType==='real-set')return gradeRealSet(raw,q.answer);
+  if(q.inputType==='manual-expression')return {valid:true,manual:true};
+  if(q.inputType==='number'){
+    try{if(hasVar(parse(raw)))return {valid:false,error:'Enter a numerical value, not an expression containing variables.'};}
+    catch(error){return {valid:false,error:error.message+' You can also use Self-check.'};}
+  }
+  return gradePracticeItem(q,raw);
+}
 export function submitCourse(s,raw,now=Date.now()){
   if(!validSession(s)||s.phase!=='question')return {valid:false,error:'This attempt has already ended.'};
-  const r=gradePracticeItem(active(s),raw);
-  return r.valid?{...r,state:observe(s,raw,r.correct?'correct':'wrong','automatic',now)}:r;
+  const r=gradeCourseItem(active(s),raw);
+  if(!r.valid)return r;
+  if(r.manual)return {...r,state:openCourseSelfCheck(s,raw)};
+  return {...r,state:observe(s,raw,r.correct?'correct':'wrong','automatic',now)};
 }
 export function revealCourse(s,raw='',now=Date.now()){
   if(!validSession(s)||s.phase!=='question')throw Error('This attempt has already ended.');

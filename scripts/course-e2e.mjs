@@ -78,8 +78,8 @@ try{
   assert.equal(await page.locator('[data-course="algebra"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('.category-grid .category-card').count(),12);
   await choose('sciences-po');
-  assert.equal(await page.locator('.category-grid .category-card').count(),8);
-  assert.equal(await page.locator('.course-skill').count(),3);
+  assert.equal(await page.locator('.category-grid .category-card').count(),26);
+  assert.equal(await page.locator('.course-skill').count(),21);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   assert.equal(await page.locator('[data-nav]').count(),4);
   assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Not yet assessed');
@@ -96,7 +96,7 @@ try{
   await click('skip');await ready('sp-quot-d1','feedback');
   assert.equal(await page.locator('#lesson-feedback h3').textContent(),'Not assessed');
   assert.equal(await page.locator('#lesson-feedback .lesson-steps').count(),0);
-  await next();assert.equal((await course()).session.observations.at(-1).grading,'skip');
+  await next('s4-s-index-d1');await click('skip');await ready('s4-s-index-d1','feedback');await next('s4-s-arith-d1');await click('skip');await ready('s4-s-arith-d1','feedback');await next('s4-s-geom-d1');await click('skip');await ready('s4-s-geom-d1','feedback');await next();assert.equal((await course()).session.observations.at(-1).grading,'skip');
   await finish();await home();
   assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Diagnostic passed');
   assert.equal(await skill('F.dist').locator('.course-skill-evidence').textContent(),'Needs practice');

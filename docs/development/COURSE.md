@@ -16,3 +16,7 @@ Status: preview.6 verified on Linux/macOS and visually approved on 2026-12-06. P
 - Original 107 items, SQLite profile, settings, photos, rank/prize semantics and updater remain protected. Course attempts are unscored and separate from the original counters. No broad content import, full graph, stable release, general CAS, indefinite generated variants, or multi-part interaction yet. Exhausted pools stay unavailable rather than repeating known answers as fresh evidence.
 - Tests: 7 new model tests, full existing unit suite, course Electron interaction suite (course selection, passed/failed/skipped diagnostic, direct skill access, automatic support, persisted feedback across restart and course switch, atomic recall, due queue, both themes and four widths, legacy state unchanged). Due review is tested with simulated elapsed time. All prior stable, figure and adaptive regression suites remain required on Linux and macOS. Exact artifact evidence and approval are recorded in STATUS.md and DESIGN_APPROVALS.md.
 - Next gate: owner reviews real preview.6 course selection, diagnostic, skill cards, review queue and evidence. Stage 3A multi-part exercise must be reviewed separately before bulk course import.
+
+## Stage 4 extension
+
+The stage 3 baseline above is preserved. Preview.8 extends the same course with 18 additional skills, 210 new activities and a semantic real-set input. Current totals and limitations are in [CURRICULUM_STAGE4.md](CURRICULUM_STAGE4.md); no schema change or reset of earlier IDs.

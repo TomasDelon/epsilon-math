@@ -1,5 +1,8 @@
 .lesson-intro{display:grid;gap:16px;text-align:left}
 .lesson-intro p{line-height:1.55}
+.lesson-notation{font-size:12px;line-height:1.55;color:var(--muted);text-align:left;margin:12px 0}
+.lesson-set-input{font-size:16px;width:100%;min-width:0}
+.lesson-submitted p{overflow-wrap:anywhere;white-space:pre-wrap}
 .lesson-start-actions{display:flex;flex-wrap:wrap;gap:10px}
 .lesson-help{border:1px solid var(--line);border-radius:12px;padding:14px;margin:18px 0;text-align:left;background:var(--surface2)}
 .lesson-help h3{margin:0 0 8px;font-size:15px}

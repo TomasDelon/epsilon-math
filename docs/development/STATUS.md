@@ -109,3 +109,7 @@ Preview.7 implements one unscored independently authored five-question function-
 ## Stage 3A approval and stage 4 authorization (2026-12-06)
 
 Owner approved preview.7 (`cdef873`). Live CI 47584165929 passed both platforms at that source; installed Linux digest confirmed. The private handoff and original revision worksheet were recovered for stage 4. Prioritize revision objectives from exercises 1–3, author original variants, validate new answer types and record gaps; do not copy private source material. Physical Mac acceptance and stable publication are not claimed.
+
+## Stage 4 initial curriculum checkpoint
+
+Preview.8 adds 18 skills, 210 original activities (144 diagnostic/practice/delayed, 66 recall) and 33 atomic recall objectives. The course now has 21 adaptive skills, 254 activities and 37 recall objectives, excluding the previous review fixtures. Exact rational set grading and a manual transcendental expression route are implemented. The private source was rechecked; no original worksheet was shipped. All 75 unit tests, typecheck, 946 authored math-block render checks, all five local development preview suites and stable 107-item MathLive regression passed. The scope and remaining proof/chart/symbolic limitations are recorded in CURRICULUM_STAGE4.md. Final packaged/CI verification and visual approval remain pending. No new stable publication.
