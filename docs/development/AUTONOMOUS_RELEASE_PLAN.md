@@ -108,10 +108,17 @@ After the preceding delivery, the owner identified a concrete remaining usabilit
 - [x] Distinguish checking, manual comparison, revealing the solution, saving/leaving and submitting a paper.
 - [x] Replace internal progress terminology with plain learner language.
 - [x] Document response formats, controls, correction boundaries and recovery in PREVIEW11_USER_GUIDE.md.
-- [ ] Complete the final development and exact packaged regression gates.
-- [ ] Verify the exact source in Linux/macOS CI and native Mac update checks.
-- [ ] Install the separate preview.11 review copy and record its source and hashes.
+- [x] Complete the final development and exact packaged regression gates.
+- [x] Verify the exact source in Linux/macOS CI and native Mac update checks.
+- [x] Install the separate preview.11 review copy and record its source and hashes.
 - [ ] Observe a first-time learner completing representative result, reasoning and written-response tasks without an external explanation.
 - [ ] Record genuine owner acceptance, intended physical-Mac acceptance and subsequent stable promotion.
 
 The first-time learner trial is a usability observation, not an automatic test result. It can be combined with owner review on the intended Mac. The stable application remains a separate release until its accepted scope has passed the production activation and update gates.
+
+
+## Verified preview.11 delivery
+
+Application source: `10bab89570c690e844bd8541da8321f791fe7a03`. Typecheck, 251 unit tests, the 107-answer stable baseline and all twelve development/packaged suites pass. Native Linux/macOS preview CI [47637374007](https://github.com/TomasDelon/epsilon-math/actions/runs/47637374007) and native Mac updater CI [47637373039](https://github.com/TomasDelon/epsilon-math/actions/runs/47637373039) succeed at that source. The exact tested Linux candidate is installed and open in a separate atlas profile, initialized with zero submitted attempts. Stable, preview.9 and preview.10 installed binaries and the three protected source worktrees remain unchanged. [Usability delivery, hashes and evidence](USABILITY_PREVIEW11.md).
+
+Implementation, automated verification and the reviewable installation are complete for this checkpoint. The remaining observation is whether an unfamiliar learner understands the requirements and controls without an external explanation. Owner review and intended physical-Mac acceptance can provide that observation together. Stable activation and production publication remain the subsequent accepted-release work, not an already completed action.
