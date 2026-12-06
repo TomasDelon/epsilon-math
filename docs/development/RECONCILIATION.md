@@ -45,7 +45,7 @@ Unchanged surfaces are protected by regression tests: shell, Skills cards, prior
 
 ## Current status
 
-Gate 0 completed. Gate 1 implemented. Typecheck, 124 unit tests, the stable Electron baseline (107 MathLive answers), and all six development preview suites pass on Linux. Packaged Linux and native macOS verification are the remaining delivery gates. No visual approval has been recorded.
+Gate 0 completed. Gate 1 is installed for review as preview.9, source `bc99a33bad0ee425c9f65a0d4147c7cc662a6e7f`. Typecheck, 124 unit tests, the stable Electron baseline (107 MathLive answers), and all six development and exact packaged Linux preview suites pass. Native CI [47591842339](https://github.com/TomasDelon/epsilon-math/actions/runs/47591842339) passed Ubuntu 24.04 and macOS 15 for that exact source, including the installed macOS app checks. The separate atlas launcher and profile are ready. See [RECONCILIATION_PREVIEW9.md](RECONCILIATION_PREVIEW9.md) for hashes, evidence and review instructions. Visual approval remains pending; no physical Mac acceptance is claimed.
 
 
 ## Port inventory
