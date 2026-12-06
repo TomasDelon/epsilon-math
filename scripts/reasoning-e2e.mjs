@@ -236,7 +236,7 @@ try{
   await page.locator('#mp-current .mp-correction').waitFor();assert.deepEqual(await state(),held);
   await click('continue');await page.locator('#mp-summary').waitFor();
   s=await state();assert.equal(s.phase,'done');assert.equal(s.results.length,1);
-  await page.locator('[data-mp-disclosure="derivative"] summary').click();
+  await page.locator('[data-mp-disclosure="derivative"] > summary').click();
   assert.equal(await page.locator('[data-mp-disclosure="derivative"] .mp-correction').isVisible(),true);
   checks.push('Nonterminal feedback persists sticky assistance; final result and bounded reasoning are separate; an intentional native save failure shows no premature correction and Retry commits exactly one assisted result; line tooltips, final feedback, history and Continue survive restart.');
   await fresh();

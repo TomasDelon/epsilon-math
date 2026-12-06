@@ -1,0 +1,15 @@
+.written-answer{min-width:0;max-width:100%;text-align:left}
+.written-answer [hidden]{display:none!important}
+.written-answer .written-block-label{display:block;color:var(--text);font-size:13px;font-weight:600;margin:8px 0}
+.written-answer .written-prose{display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:110px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:400 16px/1.6 var(--font,system-ui,sans-serif);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;resize:vertical}
+.written-answer .written-prose:focus{border-color:var(--accentInk);outline:1px solid var(--accentInk);outline-offset:0}
+.written-answer .written-prose::placeholder{color:var(--muted);opacity:1}
+.written-answer .written-prose-block+.written-math-block,.written-answer .written-math-block+.written-prose-block{margin-top:14px}
+.written-answer .written-math{min-width:0;max-width:100%}
+.written-answer .written-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.written-answer .written-add{border:0;border-radius:8px;padding:8px 9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.written-answer .written-add:hover{background:var(--surface2);color:var(--text)}
+.written-answer .written-add:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
+.written-answer .written-note{font-size:12px;line-height:1.55;color:var(--muted);margin:7px 0}
+.written-answer .written-status{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:8px;background:var(--amberbg);color:var(--amber);margin:10px 0}
+.written-answer .written-plain{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;color:var(--text);text-align:left}

@@ -1,5 +1,11 @@
 # Development status
 
+## Learner usability checkpoint, preview.11
+
+The owner asked whether an unfamiliar learner could understand the required response, then authorized the usability work with “let’s go.” Preview.11 adds explicit response expectations, discoverable writing controls, wrapping prose with optional mathematical working, clearer correction language and distinct save/submit actions. Original question boundaries, IDs, manual/independent evidence and the approved application shell are preserved.
+
+Implementation is complete; final packaging and Linux/macOS verification are in progress. This checkpoint extends the earlier technical-completion record with actual learner-facing improvements. Owner visual acceptance and use on the intended physical Mac remain separate gates. See [the usability record](USABILITY_PREVIEW11.md), [the candidate guide](PREVIEW11_USER_GUIDE.md) and [the completion plan](AUTONOMOUS_RELEASE_PLAN.md).
+
 ## Autonomous reconciliation checkpoint, preview.10
 
 The owner authorized autonomous completion on 6 December 2026. Development now proceeds through the remaining implementable work without repeatedly asking to begin another preview. This does not invent visual approval, physical-Mac acceptance or permission to publish an unaccepted stable release. The preserved chronological milestones below remain evidence of their respective earlier candidates.

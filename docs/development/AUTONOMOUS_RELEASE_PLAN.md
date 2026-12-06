@@ -63,7 +63,7 @@ Preview.9: 124 unit tests, original 107-answer Electron baseline, six developmen
 
 Subsequent checkpoints are appended only after actual implementation and verification.
 
-## Completion checklist for the current candidate
+## Verified preview.10 implementation checklist
 
 - [x] Recover the complete handoff, archive, source histories and preserved reference worktrees.
 - [x] Reconcile activity/version/raw-answer/help-provenance contracts without a second progress engine.
@@ -95,3 +95,23 @@ The last three items require genuine acceptance or the corresponding physical de
 Application source: `9b6a2d2e6508268df0331dbca6b4a0378f70043a`. Typecheck, 234 unit tests, the 107-answer stable baseline and all eleven development/packaged suites pass. Native Linux/macOS preview CI 47600887298 and native Mac updater CI 47600904843 succeed at that source. The exact Linux candidate is installed and running in its own atlas profile with zero submitted attempts; stable and preview.9 installed binaries remain unchanged. [Delivery, hashes and evidence](RECONCILIATION_PREVIEW10.md).
 
 The remaining checklist items are genuine owner acceptance, the intended physical Mac trial, and the resulting stable-promotion work. This completes the current implementation and automated-verification checkpoint without pretending that a preview has already become the stable application.
+
+
+## Preview.11 usability checkpoint
+
+After the preceding delivery, the owner identified a concrete remaining usability question: a new learner must know whether to give a final answer, calculations or written justification. “Let’s go” authorized implementing the proposed preview.11. The earlier completed technical gates did not establish first-time learner usability, and this work extends that checkpoint.
+
+- [x] Display the required response before entry without revealing a solution method.
+- [x] Make mathematical input discoverable, including words, quotes, new lines and the keyboard.
+- [x] Preserve wrapping prose and reuse mathematical working within one manually reviewed answer.
+- [x] Keep earlier plain answers byte-for-byte, and retain mixed written answers through saving and review.
+- [x] Distinguish checking, manual comparison, revealing the solution, saving/leaving and submitting a paper.
+- [x] Replace internal progress terminology with plain learner language.
+- [x] Document response formats, controls, correction boundaries and recovery in PREVIEW11_USER_GUIDE.md.
+- [ ] Complete the final development and exact packaged regression gates.
+- [ ] Verify the exact source in Linux/macOS CI and native Mac update checks.
+- [ ] Install the separate preview.11 review copy and record its source and hashes.
+- [ ] Observe a first-time learner completing representative result, reasoning and written-response tasks without an external explanation.
+- [ ] Record genuine owner acceptance, intended physical-Mac acceptance and subsequent stable promotion.
+
+The first-time learner trial is a usability observation, not an automatic test result. It can be combined with owner review on the intended Mac. The stable application remains a separate release until its accepted scope has passed the production activation and update gates.

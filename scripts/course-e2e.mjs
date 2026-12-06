@@ -93,7 +93,7 @@ try{
   assert.equal(await page.locator('.course-skill').count(),62);
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   assert.equal(await page.locator('[data-nav]').count(),4);
-  assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Not yet assessed');
+  assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Not checked yet');
   await layouts('home-new');
   await page.getByRole('button',{name:'Choose',exact:true}).click();
   await page.locator('.course-setup').waitFor();
@@ -109,9 +109,9 @@ try{
   assert.equal(await page.locator('#lesson-feedback .lesson-steps').count(),0);
   await next('s4-s-index-d1');await click('skip');await ready('s4-s-index-d1','feedback');await next('s4-s-arith-d1');await click('skip');await ready('s4-s-arith-d1','feedback');await next('s4-s-geom-d1');await click('skip');await ready('s4-s-geom-d1','feedback');await next();assert.equal((await course()).session.observations.at(-1).grading,'skip');
   await finish();await home();
-  assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Diagnostic passed');
+  assert.equal(await skill('F.sign').locator('.course-skill-evidence').textContent(),'Starting check passed');
   assert.equal(await skill('F.dist').locator('.course-skill-evidence').textContent(),'Needs practice');
-  assert.equal(await skill('D.quot').locator('.course-skill-evidence').textContent(),'Not yet assessed');
+  assert.equal(await skill('D.quot').locator('.course-skill-evidence').textContent(),'Not checked yet');
   await layouts('home-diagnostic');
   checks.push('Course choice and original Skills shell; diagnostic passed, failed and skipped stay distinct, with no help, automatic solution disclosure on skip or false mastery.');
   await openSkill('D.quot');await ready('sp-quot-p1');assert.equal((await course()).session.maxSupport,2);
@@ -153,8 +153,8 @@ try{
   }
   await finish();await home();const c=await course(),all=[...c.history,...c.session.observations];
   assert.equal(new Set(all.map(o=>o.itemId)).size,all.length);
-  assert.equal(await skill('F.dist').locator('.course-skill-evidence').textContent(),'Rechecked later');
-  assert.equal(await skill('D.quot').locator('.course-skill-evidence').textContent(),'Rechecked later');
+  assert.equal(await skill('F.dist').locator('.course-skill-evidence').textContent(),'Solved again later');
+  assert.equal(await skill('D.quot').locator('.course-skill-evidence').textContent(),'Solved again later');
   await layouts('home-rechecked');
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
   checks.push('Due queue contains fresh recall and mixed execution variants only after simulated eligibility; distinct retention evidence, unique attempts, unchanged original progress, no network requests.');

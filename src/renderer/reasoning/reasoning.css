@@ -10,7 +10,10 @@
 .reasoning-surface .editor-row+.editor-row{margin-top:8px}
 .reasoning-surface .editor:not(.reviewed) .editor-row:hover,.reasoning-surface .editor:not(.reviewed) .editor-row:focus-within{background:color-mix(in srgb,var(--surface2) 58%,transparent)}
 .reasoning-surface .field-slot{min-width:0;padding-inline-start:var(--align-indent,0px)}
+.reasoning-surface .editor[data-empty=true]:not(.reviewed) .field-slot{border-bottom:1px solid var(--line)}
+.reasoning-surface .editor[data-empty=true]:not(.reviewed) .editor-row:focus-within .field-slot{border-bottom-color:var(--accentInk)}
 .reasoning-surface math-field{display:block;width:100%;font-size:22px;min-height:38px;min-width:0;max-width:100%;border:0!important;border-radius:0;background:transparent!important;color:var(--text);padding:5px 4px;outline:0!important;box-shadow:none!important;--caret-color:var(--text);--selection-background-color:var(--accent2);--contains-highlight-background-color:var(--surface2);--primary:var(--accentInk)}
+.reasoning-surface math-field::part(placeholder){font:400 15px/1.5 var(--font,system-ui,sans-serif);color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 .reasoning-surface math-field::part(virtual-keyboard-toggle),.reasoning-surface math-field::part(menu-toggle){display:none}
 .reasoning-surface math-field:focus,.reasoning-surface math-field:focus-within{outline:0!important;border:0!important;box-shadow:none!important}
 .reasoning-surface .remove{color:var(--muted);font-size:16px;padding:4px 0;opacity:0;pointer-events:none;border:0;background:transparent;border-radius:5px}
@@ -22,6 +25,13 @@
 .reasoning-surface .tool:hover{background:var(--surface2);color:var(--text)}
 .reasoning-surface .keyboard{margin-left:auto}
 .reasoning-surface .editor-note{margin:7px 0 0;font-size:12px;line-height:1.55}
+.reasoning-surface .writing-help{margin-top:5px;font-size:12px;color:var(--muted)}
+.reasoning-surface .writing-help summary{display:list-item;width:fit-content;max-width:100%;padding:5px 0;cursor:pointer;border-radius:4px}
+.reasoning-surface .writing-help-content{padding:0 0 3px;max-width:65ch}
+.reasoning-surface .writing-help p{margin:7px 0;line-height:1.6}
+.reasoning-surface .writing-help strong{font-weight:600;color:var(--text)}
+.reasoning-surface .writing-help kbd{font-family:inherit;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--surface2);color:var(--text)}
+.reasoning-surface .tool:focus-visible,.reasoning-surface .writing-help summary:focus-visible{outline:2px solid var(--accentInk);outline-offset:3px}
 .reasoning-surface .actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px}
 .reasoning-surface .notice{padding:10px 12px;background:var(--amberbg);color:var(--amber);border-radius:8px;margin-top:13px;font-size:13px;line-height:1.55}
 .reasoning-surface .row-indicator{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
@@ -29,11 +39,12 @@
 .reasoning-surface .row-status:hover{background:var(--surface2)}
 .reasoning-surface .editor-row[data-status=valid] .row-status{color:var(--good)}
 .reasoning-surface .editor-row[data-status=invalid] .row-status,.reasoning-surface .editor-row[data-status=domain] .row-status{color:var(--red)}
-.reasoning-surface .editor-row[data-status=unknown] .row-status,.reasoning-surface .editor-row[data-status=incomplete] .row-status{color:var(--amber)}
+.reasoning-surface .editor-row[data-status=unknown] .row-status{color:var(--muted)}
+.reasoning-surface .editor-row[data-status=incomplete] .row-status{color:var(--amber)}
 .reasoning-surface .row-tooltip{visibility:hidden;opacity:0;position:absolute;z-index:30;right:0;bottom:calc(100% + 6px);width:max-content;max-width:min(310px,calc(100vw - 56px));padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);box-shadow:0 5px 20px #0002;font-size:12px;font-weight:400;line-height:1.5;pointer-events:none;white-space:normal;overflow-wrap:break-word}
 .reasoning-surface .row-indicator:hover .row-tooltip,.reasoning-surface .row-status:focus+.row-tooltip,.reasoning-surface .row-indicator[data-open=true] .row-tooltip{visibility:visible;opacity:1}
 .reasoning-surface [data-role=text-mode][aria-pressed=true]{color:var(--accentInk);background:var(--accent2)}
-.reasoning-surface .workspace:has(.editor.reviewed) .editor-note{display:none}
+.reasoning-surface .workspace:has(.editor.reviewed) .editor-note,.reasoning-surface .workspace:has(.editor.reviewed) .writing-help,.reasoning-surface .workspace:has(.editor.reviewed) [data-role=input-mode]{display:none}
 .reasoning-surface .editor.reviewed .remove{display:none!important}
 .reasoning-surface [data-role=feedback]{margin-top:16px}
 .reasoning-surface .reasoning-summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -41,7 +52,8 @@
 .reasoning-surface .reasoning-summary strong{font-size:15px}
 .reasoning-surface [data-tone=good]{color:var(--good)}
 .reasoning-surface [data-tone=bad]{color:var(--red)}
-.reasoning-surface [data-tone=unknown]{color:var(--amber)}
+.reasoning-surface [data-tone=pending]{color:var(--amber)}
+.reasoning-surface [data-tone=review]{color:var(--muted)}
 .reasoning-surface [data-role=feedback-note]{margin:0;padding:10px 2px;line-height:1.6}
 .reasoning-surface [data-role=presentation-reminders] p{margin:8px 2px;line-height:1.6}
 @media(max-width:500px){

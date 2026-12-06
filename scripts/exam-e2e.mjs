@@ -75,7 +75,7 @@ try{
  await tableChoice('directions.0','decreasing');await tableChoice('directions.1','increasing');await noDisclosure();
  await navigate(3,'optimum');await setMath(page.locator('[data-mp-field="quantity"]'),'500');await page.locator('[data-mp-field="quantityUnit"]').selectOption('items');
  await setMath(page.locator('[data-mp-field="cost"]'),'24');await page.locator('[data-mp-field="costUnit"]').selectOption('eur-per-item');
- await navigate(4,'interpretation');await page.locator('[data-mp-field="explanation"]').fill('Average cost decreases from 100 to 500 items and increases from 500 to 1000 items. The minimum is EUR24 per item. This relationship does not establish an economic cause.');
+ await navigate(4,'interpretation');await page.locator('[data-mp-field="explanation"] textarea.written-prose').fill('Average cost decreases from 100 to 500 items and increases from 500 to 1000 items. The minimum is EUR24 per item. This relationship does not establish an economic cause.');
  await navigate(0,'derivative');await reasoning(["C'(x)=2-\\frac{50}{x^2}",'=\\frac{2x^2-50}{x^2}']);
  await navigate(4,'interpretation');await noDisclosure();
  await page.evaluate(async()=>{window.__examTestClock=Date.now;const s=(await window.epsilon.bootstrap()).state.previewExam;Date.now=()=>s.startedAt+31*60000;});
@@ -97,7 +97,7 @@ try{
  await navigate(3,'rational-equation');await reasoning(['x+3=0','S=\\{-3\\}']);
  await navigate(4,'tangent');await reasoning(["f'(x)=2x",'f(2)=5','y=4(x-2)+5']);
  await navigate(5,'partial-derivative');await reasoning(['F_x=2(3x+y)']);
- await navigate(6,'sign-explanation');await page.locator('[data-mp-field="explanation"]').fill('The two linear factors have the same sign outside the roots and opposite signs between them. The product is zero at each root.');
+ await navigate(6,'sign-explanation');await page.locator('[data-mp-field="explanation"] textarea.written-prose').fill('The two linear factors have the same sign outside the roots and opposite signs between them. The product is zero at each root.');
  await finalSubmit();s=await state();assert.deepEqual(s.results.map(r=>r.status),['unverified','correct','correct','correct','unverified','unverified','manual']);
  assert.equal(s.results[2].assessment.scope,'finite-rational-solution-sets');assert.equal(s.results[3].assessment.scope,'finite-rational-solution-sets');assert.ok(s.results.every(r=>r.methodCertified===false));
  await click('self-review','[data-choice="matches"]');await durable(s=>s.previewExam.selfReviews['sign-explanation']==='matches');

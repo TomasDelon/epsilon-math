@@ -162,21 +162,21 @@ try{
  await setMath(page.locator('math-field[data-mp-field="cost"]'),'2900');await page.locator('select[data-mp-field="costUnit"]').selectOption('cent-per-item');
  await checkFeedback();s=await state();assert.equal(s.results[3].outcome,'correct');assert.equal(s.results[3].factSource,'assisted');assert.equal(s.results[3].raw.cost,'2900');assert.equal(s.results[3].raw.costUnit,'cent-per-item');
  await next('interpretation');const written='Average cost decreases until production reaches 400 items, then increases. At that production the minimum average cost is EUR 29 per item, not the total cost.';
- await page.locator('textarea[data-mp-field="explanation"]').fill(written);await page.locator('#mp-check').click();await page.locator('[data-manual-check="true"]').waitFor();
+ await page.locator('[data-mp-field="explanation"] textarea.written-prose').fill(written);await page.locator('#mp-check').click();await page.locator('[data-manual-check="true"]').waitFor();
  assert.equal((await state()).phase,'selfcheck');assert.equal((await state()).results.length,4);assert.ok((await page.locator('#mp-current .mp-submitted').innerText()).includes(written));
  await action('self-correct');await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewCompound.phase==='feedback');
  s=await state();assert.equal(s.results[4].grading,'manual');assert.equal(s.results[4].factSource,'correction');assert.equal(s.results[4].raw.explanation,written);
  await action('continue');await page.locator('#mp-summary').waitFor();s=await state();assert.equal(s.phase,'done');assert.equal(s.results.length,5);
  const done=s;await restart();await page.locator('#mp-summary').waitFor();assert.deepEqual(await state(),done);
- for(const details of await page.locator('.mp-history-part').all())if(await details.getAttribute('open')===null)await details.locator('summary').click();
+ for(const details of await page.locator('.mp-history-part').all())if(await details.getAttribute('open')===null)await details.locator(':scope > summary').click();
  await layouts('completed');
  checks.push('The complete original five-question flow remains Continue-controlled. Quantity and currency units are checked, compatible scaled units accepted, and the written interpretation stays explicitly manual. All original answers, outcomes, history and completion survive an actual application restart without XP or old-record changes.');
  // Correct completed work has no remedial navigation. A later explicit manual
  // needs-practice result can suggest an existing skill without granting credit.
  assert.equal(await page.locator('#mp-summary [data-mp-action="practice"]').count(),0);
  await page.locator('[data-mp-disclosure="interpretation"] [data-mp-action="revise"]').click();
- await page.locator('textarea[data-mp-field="explanation"]').waitFor();
- assert.equal(await page.locator('textarea[data-mp-field="explanation"]').inputValue(),written);
+ await page.locator('[data-mp-field="explanation"] textarea.written-prose').waitFor();
+ assert.equal(await page.locator('[data-mp-field="explanation"] textarea.written-prose').inputValue(),written);
  await page.locator('#mp-check').click();await page.locator('[data-manual-check="true"]').waitFor();
  await action('self-practice');await waitForNative(async()=>(await window.epsilon.bootstrap()).state.previewCompound.phase==='feedback');
  s=await state();assert.equal(s.results[4].grading,'manual');assert.equal(s.results[4].outcome,'self-practice');assert.equal(s.results[4].raw.explanation,written);
@@ -198,7 +198,7 @@ try{
  legacy={...legacy,previewCourse:practiceCourse};
  await open();await page.locator('#mp-summary').waitFor();assert.deepEqual(await state(),completedForPractice);
  assert.deepEqual((await snapshot()).state.previewCourse,practiceCourse,'Returning to the completed compound exercise awards no credit.');
- for(const details of await page.locator('.mp-history-part').all())if(await details.getAttribute('open')===null)await details.locator('summary').click();
+ for(const details of await page.locator('.mp-history-part').all())if(await details.getAttribute('open')===null)await details.locator(':scope > summary').click();
  checks.push('A completed manual needs-practice result offers the existing O.cost skill. Clicking it opens an unanswered course session, retains the exact compound record and earlier adaptive evidence, and awards no observation, mastery or reward simply for opening or returning.');
  const beforeReset=await state(),oldDialogCount=dialogs.length;dialogDecision='dismiss';
  await page.locator('[data-mp-disclosure="derivative"] [data-mp-action="revise"]').click();

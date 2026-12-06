@@ -1,0 +1,5 @@
+/* A compact answer instruction within the existing question card. */
+.response-expectation{margin:16px 0;text-align:left;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.response-expectation .response-expectation-title{margin:0 0 4px;font-size:13px;line-height:1.45;color:var(--text)}
+.response-expectation .response-expectation-detail,.response-expectation .response-expectation-review{margin:0;font-size:12px;line-height:1.55;color:var(--muted)}
+.response-expectation .response-expectation-review{margin-top:4px}

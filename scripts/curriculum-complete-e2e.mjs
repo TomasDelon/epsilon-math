@@ -42,12 +42,20 @@ async function ready(id,phase='question'){
  await current(id).locator('#lesson-check').waitFor();
  const q=items[id];assert.ok(q,id);
  if(!q.options&&q.inputType!=='manual-sketch'){
-  const tag=q.inputType==='manual-written'?'TEXTAREA':['real-set','manual-expression'].includes(q.inputType)?'INPUT':'MATH-FIELD';
-  await page.waitForFunction(t=>document.querySelector('#lesson-answer')?.tagName===t,tag);
+  if(q.inputType==='manual-written')await page.locator('#lesson-answer[data-written-answer] textarea.written-prose').waitFor({state:'attached'});
+  else{
+   const tag=['real-set','manual-expression'].includes(q.inputType)?'INPUT':'MATH-FIELD';
+   await page.waitForFunction(t=>document.querySelector('#lesson-answer')?.tagName===t,tag);
+  }
  }
 }
 async function setAnswer(value){
  if(await page.locator('.lesson-choices').count())await page.locator('input[name="lesson-choice"][value="'+value+'"]').check();
+ else if(await page.locator('#lesson-answer[data-written-answer]').count()){
+  const prose=page.locator('#lesson-answer textarea.written-prose');
+  if(!await prose.isVisible())await page.locator('#lesson-answer [data-written-action="explanation"]').click();
+  await prose.fill(value);
+ }
  else if(['INPUT','TEXTAREA'].includes(await page.locator('#lesson-answer').evaluate(e=>e.tagName)))await page.locator('#lesson-answer').fill(value);
  else await page.locator('#lesson-answer').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
 }
@@ -95,7 +103,7 @@ async function layouts(name){
    });
    assert.ok(layout.pageWidth<=layout.inner+1,name+' '+theme+' '+width+' '+JSON.stringify(layout));
    assert.deepEqual(layout.bad,[],name+' '+theme+' '+width+' overflow');
-   if(name==='written-question'&&process.env.EPSILON_TRACE_DRAFT){const stored=(await snapshot()).state.previewCourse.session;draftTrace.push({theme,width,stored:stored.draft.length,typed:(await page.locator('#lesson-answer').inputValue()).length,at:Date.now()});}
+   if(name==='written-question'&&process.env.EPSILON_TRACE_DRAFT){const stored=(await snapshot()).state.previewCourse.session;draftTrace.push({theme,width,stored:stored.draft.length,typed:(await page.locator('#lesson-answer textarea.written-prose').inputValue()).length,at:Date.now()});}
   }
   await page.screenshot({path:join(results,'curriculum-complete-'+name+'-'+theme+'-'+kind+'.png'),fullPage:true});
  }
@@ -155,7 +163,7 @@ try{
  checks.push('Requested factorised forms and unsupported exponential derivative expressions use explicit self-review without automatic correctness or method credit.');
 
  id=await start('M.domain');assert.equal(items[id].inputType,'manual-written');
- assert.equal(await page.locator('#lesson-answer').getAttribute('maxlength'),'4000');
+ assert.equal(await page.locator('#lesson-answer').evaluate(el=>typeof el.getValue),'function');
  await page.locator('#lesson-check').click();
  assert.equal(await page.locator('#lesson-feedback').count(),0);
  assert.equal((await state()).session.observations.length,0);
@@ -168,11 +176,11 @@ try{
  if(process.env.EPSILON_TRACE_DRAFT)console.log(JSON.stringify({draftTrace,heldLength:held.draft.length}));
  await application.close();application=null;await launch();await page.locator('.dashboard-grid').waitFor();
  await page.getByRole('button',{name:'Resume',exact:true}).click();await ready(id);
- assert.equal(await page.locator('#lesson-answer').inputValue(),written);
+ assert.equal(await page.locator('#lesson-answer textarea.written-prose').inputValue(),written);
  assert.deepEqual((await state()).session,held);
  s=await submit(id,written);
  assert.equal(s.phase,'selfcheck');assert.equal(s.observations.length,0);
- assert.equal(await page.locator('.lesson-submitted').textContent(),'Your answer'+written);
+ assert.equal(await page.locator('.lesson-submitted .written-plain').textContent(),written);
  await layouts('written-correction');
  await selfcheck();
  id=await next();assert.equal((await state()).session.visible,2,'One self-review does not yet lower help');

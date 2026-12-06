@@ -4,7 +4,7 @@ import {gradeReasoning} from './assessment.mjs';
 import {onlyText, continuationValue, createDocumentAlignment} from './document-editor.mjs';
 
 const SURFACE = String.raw`<section class="workspace" aria-label="Your reasoning">
-<div class="workspace-heading"><h2>Your answer</h2><span class="muted">Write freely, in your own steps.</span></div>
+<div class="workspace-heading"><h2>Your answer</h2><span class="muted" data-role="input-mode" aria-live="polite">Writing mathematics</span></div>
 <div class="editor" data-role="editor"></div>
 <div class="editor-tools" data-role="editor-tools">
 <button type="button" data-role="add-math" class="tool">+ Line</button>
@@ -12,12 +12,18 @@ const SURFACE = String.raw`<section class="workspace" aria-label="Your reasoning
 <button type="button" data-role="reset" class="tool">Clear</button>
 <button type="button" data-role="keyboard" class="tool keyboard" aria-label="Toggle mathematical keyboard">Keyboard</button>
 </div>
-<p class="muted editor-note">Enter continues an equality. Press &quot; to switch between text and mathematics.</p>
+<p class="muted editor-note" data-role="editor-note">Write with your keyboard. Use Text for words and Enter for a new line.</p>
+<details class="writing-help" data-role="writing-tips"><summary>Writing tips</summary>
+<div class="writing-help-content">
+<p><strong>Words and mathematics.</strong> Use Text or press <kbd>&quot;</kbd> to switch. The quote marks do not appear in your answer.</p>
+<p data-role="enter-tip"><strong>New lines.</strong> Enter continues a calculation on the next line. After an equality, the new line starts with <kbd>=</kbd>. Press Backspace on that empty continuation to remove it.</p>
+<p><strong>Symbols.</strong> Use Keyboard, or type <kbd>/</kbd> for a fraction and <kbd>^</kbd> for a power while writing mathematics.</p>
+</div></details>
 <div data-role="validation-message" class="notice" role="status" hidden></div>
-<div class="actions" data-role="actions"><button type="button" data-role="edit" class="btn secondary" hidden>Edit answer</button><button type="button" data-role="check" class="btn primary">Check</button></div>
+<div class="actions" data-role="actions"><button type="button" data-role="edit" class="btn secondary" hidden>Edit answer</button><button type="button" data-role="check" class="btn primary">Check answer</button></div>
 </section>
 <section data-role="feedback" aria-label="Assessment" hidden>
-<div class="reasoning-summary"><div><span class="muted">Final result</span><strong data-role="final-status"></strong></div><div><span class="muted">Supported reasoning</span><strong data-role="reasoning-status"></strong></div></div>
+<div class="reasoning-summary"><div><span class="muted">Final result</span><strong data-role="final-status"></strong></div><div><span class="muted">Your reasoning</span><strong data-role="reasoning-status"></strong></div></div>
 <p data-role="feedback-note" class="muted"></p>
 <div data-role="presentation-reminders" hidden></div>
 </section>`;
@@ -25,9 +31,13 @@ const SURFACE = String.raw`<section class="workspace" aria-label="Your reasoning
 export function createReasoningSurface(container,{
   task,initial=[],report=null,onDraft=()=>{},onCheck=()=>{},onEdit=null,
   prefix='',allowEdit=true,externalControls=false,readOnly=false,
-  heading=true,onKeyboard=()=>{},onFocus=()=>{},validationMessage=''
+  heading=true,onKeyboard=()=>{},onFocus=()=>{},validationMessage='',
+  initialMode='math',placeholder='',writingOnly=false
 }={}){
   container.classList.add('reasoning-surface');
+  initialMode=initialMode==='text'?'text':'math';
+  const emptyHint=placeholder||(writingOnly?'Start writing your explanation…':'Start writing your calculations…');
+  container.dataset.writingOnly=String(Boolean(writingOnly));
   container.innerHTML=SURFACE;
   for(const el of container.querySelectorAll('[data-role]'))el.id=prefix+el.dataset.role;
   const $=s=>container.querySelector(s.startsWith('#')?'[data-role="'+s.slice(1)+'"]':s);
@@ -35,7 +45,7 @@ export function createReasoningSurface(container,{
   if(!Field)throw Error('MathLive did not load.');
   Field.fontsDirectory=null;Field.soundsDirectory=null;
   let checked=false,lastMath=null,lastReport=null,disposed=false;
-  const changed=()=>{if(!disposed)onDraft(currentRows());};
+  const changed=()=>{if(!disposed){updateWritingState();onDraft(currentRows());}};
   const alignment=createDocumentAlignment(editor);
   const rows=()=>[...editor.querySelectorAll('.editor-row')];
   const icon={valid:'✓',invalid:'×',domain:'×',unknown:'?',incomplete:'!'};
@@ -43,12 +53,32 @@ export function createReasoningSurface(container,{
   function rowField(row){return row.querySelector('math-field');}
   function renumber(){
     const current=rows();
-    current.forEach((row,i)=>rowField(row).setAttribute('aria-label','Answer line '+(i+1)));
+    current.forEach((row,i)=>{
+      const field=rowField(row);
+      field.setAttribute('aria-label','Answer line '+(i+1));
+      field.setAttribute('aria-describedby',[container.getAttribute('aria-describedby'),prefix+'editor-note'].filter(Boolean).join(' '));
+      // MathLive parses placeholder content as LaTeX in math mode.
+      // Text wrapping keeps spaces and upright letters out of the answer value.
+      const hint=i===0?emptyHint:'Continue writing…';
+      const escaped=String(hint).replace(/[\\{}%$&#_^~]/g,char=>({
+        '\\':'\\textbackslash{}','{':'\\{','}':'\\}','%':'\\%','$':'\\$',
+        '&':'\\&','#':'\\#','_':'\\_','^':'\\textasciicircum{}','~':'\\textasciitilde{}'
+      })[char]);
+      field.placeholder='\\text{'+escaped+'}';
+    });
     current.forEach(row=>row.querySelector('.remove').disabled=current.length===1);
+    updateWritingState();
+  }
+  function updateWritingState(){
+    if(disposed)return;
+    editor.dataset.empty=String(!rows().some(row=>rowField(row).getValue().trim()));
   }
   function updateMode(){
-    const field=lastMath?.isConnected?lastMath:null;
-    $('#text-mode').setAttribute('aria-pressed',String(field?.mode==='text'));
+    const field=lastMath?.isConnected?lastMath:editor.querySelector('math-field');
+    const mode=field?.mode||initialMode;
+    $('#text-mode').setAttribute('aria-pressed',String(mode==='text'));
+    const caption=mode==='text'?'Writing words':'Writing mathematics';
+    if($('#input-mode').textContent!==caption)$('#input-mode').textContent=caption;
   }
   function focusRow(row,end=false){
     if(!row||disposed)return;
@@ -76,7 +106,7 @@ export function createReasoningSurface(container,{
     if(emptyContinuation(field)){cancelContinuation(field);return;}
     const nextMode=field.mode==='text'?'text':'math';
     if(rows().length>=24){showValidation('This answer supports up to 24 lines. Continue in an existing line.');return;}
-    addRow(row,task.kind==='solve'?'':continuationValue(field.getValue(),nextMode),nextMode);
+    addRow(row,task?.kind==='solve'?'':continuationValue(field.getValue(),nextMode),nextMode);
     changed();
   }
   function addRow(after=null,initial='',mode='math',focus=true){
@@ -138,7 +168,8 @@ export function createReasoningSurface(container,{
   }
   function clearFeedback(){
     lastReport=null;checked=false;$('#feedback').hidden=true;$('#validation-message').hidden=true;
-    $('#editor-tools').hidden=false;$('#check').hidden=false;$('#edit').hidden=true;
+    $('#editor-tools').hidden=false;$('#check').hidden=writingOnly;$('#edit').hidden=true;
+    for(const id of ['#editor-note','#writing-tips','#input-mode'])$(id).hidden=false;
     editor.classList.remove('reviewed');
     rows().forEach(row=>{
       row.hidden=false;delete row.dataset.status;row.querySelector('.row-indicator')?.remove();
@@ -149,7 +180,7 @@ export function createReasoningSurface(container,{
   function reset(focus=false){
     clearFeedback();
     rows().forEach(row=>alignment.forget(rowField(row)));
-    editor.replaceChildren();lastMath=null;addRow(null,'','math',focus);updateMode();
+    editor.replaceChildren();lastMath=null;addRow(null,'',initialMode,focus);updateMode();
   }
   function showValidation(message){
     if(disposed)return;
@@ -160,7 +191,8 @@ export function createReasoningSurface(container,{
     if(!row)return;
     row.dataset.status=status;row.querySelector('.remove').hidden=true;
     const indicator=make('span','row-indicator'),mark=make('button','row-status',icon[status]||'?');
-    mark.type='button';mark.setAttribute('aria-label',message);
+    const statusLabels={valid:'Calculation checked',invalid:'Needs correction',domain:'Domain needs correction',unknown:'Review this line',incomplete:'Finish this line'};
+    mark.type='button';mark.setAttribute('aria-label',(statusLabels[status]||'Line feedback')+': '+message);
     const tip=make('span','row-tooltip',message);
     tip.id=prefix+'reasoning-tip-'+index;tip.setAttribute('role','tooltip');
     mark.setAttribute('aria-describedby',tip.id);
@@ -176,26 +208,28 @@ export function createReasoningSurface(container,{
       row.hidden=!rowField(row).getValue().trim();
     });
     $('#editor-tools').hidden=true;$('#check').hidden=true;
+    for(const id of ['#editor-note','#writing-tips','#input-mode'])$(id).hidden=true;
     $('#edit').hidden=!allowEdit||externalControls;alignment.schedule();
   }
   function showSummary(assessment){
-    const finals={correct:['Correct','good'],incorrect:['Incorrect','bad'],unfinished:['Equivalent, but unfinished','unknown'],unknown:['Not verified','unknown']};
-    const reasons={verified:['Supported steps checked','good'],invalid:['Invalid step detected','bad'],'result-only':['Reasoning not demonstrated','unknown'],unverified:['Not fully verified','unknown'],'not-shown':['Not shown','unknown']};
+    const finals={correct:['Correct','good'],incorrect:['Needs correction','bad'],unfinished:['Finish your answer','pending'],incomplete:['Finish your answer','pending'],unknown:['Check with the correction','review']};
+    const reasons={verified:['Calculation steps checked','good'],invalid:['A step needs correction','bad'],'result-only':[task?.requiresReasoning?'Show your calculations':'Result only','pending'],unverified:['Review your reasoning','review'],'not-shown':['Not shown','review']};
     for(const [id,pair] of [['#final-status',finals[assessment.final]],['#reasoning-status',reasons[assessment.reasoning]]]){
-      const el=$(id);el.textContent=pair?.[0]||'Not verified';el.dataset.tone=pair?.[1]||'unknown';
+      const el=$(id);el.textContent=pair?.[0]||'Review required';el.dataset.tone=pair?.[1]||'review';
       el.dataset.value=id==='#final-status'?assessment.final:assessment.reasoning;
     }
     const notes=[];
-    if(assessment.firstIssue!==null)notes.push('Consult the status icons for details.');
-    if(assessment.reasoning==='verified')notes.push('These supported transformations were checked on the given domain. This is not a general verification of proofs or written justifications.');
-    if(assessment.reasoning==='result-only')notes.push('A correct result alone does not demonstrate the method.');
-    if(assessment.completion==='incorrect'&&assessment.final==='correct')notes.push('The final result does not erase an invalid earlier step.');
-    if(assessment.evidence?.writtenJustification)notes.push('Written explanations require manual review.');
-    if(assessment.reasoning==='unverified')notes.push('Not verified does not mean incorrect. Use Self-check for unsupported reasoning.');
+    if(Number.isInteger(assessment.firstIssue))notes.push('Select a line icon to see its feedback.');
+    if(assessment.reasoning==='verified')notes.push('The displayed calculation steps were checked for this question. This does not certify a written proof.');
+    if(assessment.reasoning==='result-only'&&task?.requiresReasoning)notes.push('Add the calculations that lead to your result.');
+    if(assessment.completion==='incorrect'&&assessment.final==='correct')notes.push('Your final answer is correct, but an earlier calculation needs correction.');
+    if(assessment.reasoning==='unverified')notes.push('The app cannot check this reasoning automatically. This does not mean it is wrong. Compare it with the correction.');
+    else if(assessment.evidence?.writtenJustification)notes.push('Compare your written explanation with the correction.');
     $('#feedback-note').textContent=notes.join(' ');
     const reminders=$('#presentation-reminders');reminders.replaceChildren();
     for(const reminder of assessment.presentationReminders||[]){
-      const note=make('p','muted',reminder.message);
+      const note=make('p','muted');
+      note.append(make('strong','','Presentation tip: '),document.createTextNode(String(reminder.message||'').replace(/^Presentation reminder:\s*/i,'')));
       if(reminder.latex){
         note.append(document.createTextNode(' For example, '));
         const expression=make('span','domain-example');
@@ -215,7 +249,7 @@ export function createReasoningSurface(container,{
     showSummary(assessment);
   }
   function check(){
-    if(checked||disposed)return;
+    if(checked||disposed||writingOnly)return;
     // The owner may commit and remount this report. Never lock optimistically.
     const assessment=gradeReasoning(currentRows(),task);
     onCheck(assessment,currentRows());
@@ -233,19 +267,21 @@ export function createReasoningSurface(container,{
   $('#reset').addEventListener('click',()=>{
     if(!currentRows().some(row=>row.value.trim())||confirm('Clear this answer?')){reset(true);changed();}
   });
-  if(task.kind==='solve')container.querySelector('.editor-note').textContent='Enter starts a new line. Press " to switch between text and mathematics.';
+  if(task?.kind==='solve')$('#enter-tip').textContent='Enter starts a new line. Equations do not add an equals sign automatically.';
   if(externalControls){$('#keyboard').hidden=true;$('#actions').hidden=true;}
+  if(writingOnly)$('#actions').hidden=true;
   if(!heading)container.querySelector('.workspace-heading').hidden=true;
   reset();
   if(initial.length){
     rows().forEach(row=>alignment.forget(rowField(row)));editor.replaceChildren();
-    for(const row of initial.slice(0,24))addRow(null,row.value||'',row.kind==='text'?'text':'math',false);
+    for(const row of initial.slice(0,24))addRow(null,row.value||'',row.kind==='text'?'text':row.value?'math':initialMode,false);
   }
+  updateMode();
   if(report)applyReport(report);else if(readOnly)lockRows();
   if(validationMessage&&!checked)showValidation(validationMessage);
   return {
     getValue:currentRows,getReport:()=>lastReport,showValidation,showReport:applyReport,check,
-    focus:()=>focusRow(rows()[0]),
+    focus:()=>focusRow(rows()[0]),getLastFocusedField:()=>lastMath?.isConnected?lastMath:editor.querySelector('math-field'),
     dispose(){disposed=true;alignment.dispose();container.replaceChildren();lastMath=null;}
   };
 }

@@ -1,15 +1,16 @@
 // Semantic answer controls shared by multipart input layouts.
 import { math } from './math.js';
+import { createWrittenAnswerSurface } from './reasoning/written-answer.mjs';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const tex=(v,displayMode=false)=>window.katex.renderToString(v,{displayMode,throwOnError:true,trust:false,output:'mathml'});
 const attr=f=>'data-mp-field="'+esc(f.id)+'" id="mp-field-'+esc(f.id)+'" aria-label="'+esc(f.label)+'" aria-describedby="mp-notice"';
 export function answerControl(f,draft,compact=false){
   const v=draft[f.id]??'';
   if(f.type==='math')return '<input class="answer-field mp-math'+(compact?' mp-compact':'')+'" '+attr(f)+' value="'+esc(v)+'" autocomplete="off" spellcheck="false" maxlength="1000" inputmode="text">';
-  if(f.type==='text')return '<textarea class="answer-field mp-written" rows="5" maxlength="4000" '+attr(f)+'>'+esc(v)+'</textarea>';
+  if(f.type==='text')return writtenAnswerControl(v,{attributes:attr(f)});
   return '<select class="mp-select'+(compact?' mp-compact':'')+'" '+attr(f)+'><option value="">'+(compact?'?':'Choose…')+'</option>'+f.options.map(([key,label])=>'<option value="'+esc(key)+'"'+(v===key?' selected':'')+'>'+esc(compact&&['down','flat','up'].includes(key)?label.split(' ')[0]:label)+'</option>').join('')+'</select>';
 }
-function labelled(f,draft){return '<label class="mp-field"><span>'+esc(f.label)+'</span>'+answerControl(f,draft)+'</label>';}
+function labelled(f,draft){const tag=f.type==='text'?'div':'label';return '<'+tag+' class="mp-field"><span>'+esc(f.label)+'</span>'+answerControl(f,draft)+'</'+tag+'>'; }
 function tableControl(part,draft,id){return answerControl(part.fields.find(f=>f.id===id),draft,true);}
 export function signTable(part,draft,spec){
   const input=!!part;
@@ -32,7 +33,7 @@ export function readFields(root,part){
   return Object.fromEntries(part.fields.map(f=>{
     const el=root.querySelector('[data-mp-field="'+f.id+'"]');
     if(!el)throw Error('An answer field is missing.');
-    return [f.id,String(el.getValue?.('latex')??el.value??'')];
+    return [f.id,String(el.getValue?.('latex')??(el.hasAttribute('data-written-value')?JSON.parse(el.dataset.writtenValue):el.value)??'')];
   }));
 }
 export function mountMathFields(root,active,onSubmit){
@@ -55,7 +56,7 @@ export function submittedFields(part,raw,result){
   return '<dl class="mp-submitted">'+part.fields.map(f=>{
     const value=raw[f.id]??'', correct=result?.fields?.[f.id];
     const label=f.type==='choice'?f.options.find(([k])=>k===value)?.[1]??value:value;
-    return '<div><dt>'+esc(f.label)+(typeof correct==='boolean'?'<span class="mp-field-result '+(correct?'mp-ok':'mp-bad')+'">'+(correct?'Correct':'Incorrect')+'</span>':'')+'</dt><dd>'+(f.type==='math'&&value?'<span class="mp-raw-math" data-mp-raw="'+esc(value)+'"></span>':esc(label||'No answer'))+'</dd></div>';
+    return '<div><dt>'+esc(f.label)+(typeof correct==='boolean'?'<span class="mp-field-result '+(correct?'mp-ok':'mp-bad')+'">'+(correct?'Correct':'Incorrect')+'</span>':'')+'</dt><dd>'+(f.type==='math'&&value?'<span class="mp-raw-math" data-mp-raw="'+esc(value)+'"></span>':f.type==='text'?writtenAnswerControl(value,{readOnly:true,attributes:'aria-label="'+esc(f.label)+'"'}):esc(label||'No answer'))+'</dd></div>';
   }).join('')+'</dl>';
 }
 export function renderSubmittedMath(root){
@@ -63,4 +64,24 @@ export function renderSubmittedMath(root){
     // Use the existing safe renderer; raw expressions never become markup.
     el.replaceChildren(math(el.dataset.mpRaw));
   }
+}
+
+// Rich written responses still occupy the established text field. JSON in the
+// attribute preserves original newlines and quotes before the editor mounts.
+export function writtenAnswerControl(value,{attributes='',readOnly=false,format='justification'}={}){
+  return '<div class="written-answer" data-written-answer="'+esc(format)+'" data-written-value="'+esc(JSON.stringify(String(value??'')))+'" data-written-read-only="'+String(readOnly)+'" '+attributes+'></div>';
+}
+export function mountWrittenFields(root,active,onFocus=()=>{}){
+  let disposed=false;const surfaces=[];
+  const mount=()=>{
+    if(disposed||!active())return;
+    for(const target of root.querySelectorAll('[data-written-value]')){
+      if(target.dataset.writtenMounted)continue;
+      const raw=JSON.parse(target.dataset.writtenValue);
+      const surface=createWrittenAnswerSurface(target,{raw,readOnly:target.dataset.writtenReadOnly==='true',format:target.dataset.writtenAnswer,onFocus});
+      target.getValue=surface.getValue;target.focus=surface.focus;target.dataset.writtenMounted='true';surfaces.push(surface);
+    }
+  };
+  if(customElements.get('math-field'))mount();else customElements.whenDefined('math-field').then(mount);
+  return {dispose(){disposed=true;for(const surface of surfaces)surface.dispose();}};
 }

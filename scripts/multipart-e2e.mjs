@@ -49,7 +49,12 @@ async function ready(id,phase='question'){
 }
 async function set(id,value){
  const f=field(id);const tag=await f.evaluate(el=>el.tagName);
- if(tag==='SELECT')await f.selectOption(value);
+ if(await f.getAttribute('data-written-answer')!==null){
+  const prose=f.locator('textarea.written-prose');
+  if(!await prose.isVisible())await f.locator('[data-written-action="explanation"]').click();
+  await prose.fill(value);
+ }
+ else if(tag==='SELECT')await f.selectOption(value);
  else if(tag==='TEXTAREA'||tag==='INPUT')await f.fill(value);
  else await f.evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
 }
@@ -83,10 +88,10 @@ try{
  await open();await ready('derivative');
  assert.equal(await page.locator('[data-mp-field]').count(),4);
  assert.equal(await page.locator('.mp-correction,.mp-facts,.math-figure').count(),0);
- await page.locator('[data-mp-disclosure="statement"] summary').click();assert.equal(await page.locator('.mp-statement ol>li').count(),5);
+ await page.locator('[data-mp-disclosure="statement"] > summary').click();assert.equal(await page.locator('.mp-statement ol>li').count(),5);
  assert.equal(await page.locator('.mp-statement [data-mp-field]').count(),0);
  assert.equal(await page.locator('.mp-statement .mp-correction').count(),0);
- await page.locator('[data-mp-disclosure="statement"] summary').click();
+ await page.locator('[data-mp-disclosure="statement"] > summary').click();
  await page.locator('#mp-check').click();assert.equal(await page.locator('.mp-correction').count(),0);
  await fill({derivative:answers.derivative.derivative});await page.locator('#mp-check').click();assert.equal((await state()).results.length,0);
  await layouts('derivative-input');
@@ -135,7 +140,7 @@ try{
  s=await state();assert.equal(s.results[3].outcome,'wrong');assert.equal(s.results[3].fields.costUnit,false);
  await layouts('optimum-correction');await next('interpretation');
  assert.equal(await page.locator('#mp-current [data-fact-source="correction"][data-fact-id="optimum"]').count(),1);
- assert.equal(await page.locator('#mp-current textarea').count(),1);
+ assert.equal(await page.locator('#mp-current [data-written-answer] textarea.written-prose').count(),1);
  assert.equal(await page.locator('#mp-current .mp-rubric').count(),0);
  await check('interpretation');s=await state();assert.equal(s.phase,'selfcheck');assert.equal(s.results.length,4);
  assert.equal(await page.locator('#mp-current [data-manual-check="true"]').count(),1);
@@ -144,9 +149,9 @@ try{
  s=await state();assert.equal(s.results[4].grading,'manual');assert.equal(s.results[4].outcome,'self-correct');
  await next();assert.equal(await page.locator('.mp-history-part').count(),5);assert.equal(await page.locator('[data-mp-field]').count(),0);
  s=await state();assert.equal(s.phase,'done');assert.equal(s.results.length,5);assert.equal(new Set(s.results.map(r=>r.partId)).size,5);
- assert.match(await page.locator('#mp-summary').textContent(),/Correct with supplied context1/);
- await page.locator('[data-mp-disclosure="derivative"] summary').click();assert.equal(await page.locator('[data-mp-disclosure="derivative"] .mp-correction').isVisible(),true);
- await page.locator('[data-mp-disclosure="signs"] summary').click();
+ assert.match(await page.locator('#mp-summary').textContent(),/Correct with help1/);
+ await page.locator('[data-mp-disclosure="derivative"] > summary').click();assert.equal(await page.locator('[data-mp-disclosure="derivative"] .mp-correction').isVisible(),true);
+ await page.locator('[data-mp-disclosure="signs"] > summary').click();
  await layouts('complete-history');
  await page.locator('[data-nav="overview"]').click();await page.locator('.dashboard-grid').waitFor();await open();await page.locator('#mp-summary').waitFor();assert.deepEqual(await state(),s);
  checks.push('Wrong derivative and signs do not cause cascading incorrect grades. Correct established facts carry explicit provenance; correct variation uses supplied context. Wrong cost unit rejected; written answer requires explicit self-assessment.');

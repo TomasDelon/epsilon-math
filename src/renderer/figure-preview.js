@@ -1,4 +1,5 @@
 import { checkAnswer, grade, parse } from './math.js';
+import { courseResponseExpectation,renderResponseExpectation } from './response-expectations.js';
 
 // Review-only exercises, deliberately outside the frozen study bank and its rewards.
 export const FIGURE_EXERCISES = [
@@ -97,15 +98,16 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     const q = current();
     const attempt = attempts[index];
     root.innerHTML = `<div class="train-wrap figure-review" data-figure-id="${q.id}">
-      <div class="practice-head"><span class="eyebrow">Practice</span><span class="session-counter">${index + 1} / ${FIGURE_EXERCISES.length}</span><button type="button" class="btn ghost" data-figure="exit">Finish</button></div>
+      <div class="practice-head"><span class="eyebrow">Practice</span><span class="session-counter">${index + 1} / ${FIGURE_EXERCISES.length}</span><button type="button" class="btn ghost" data-figure="exit">Back to practice</button></div>
       <section class="panel question">
         <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Preview · Unscored</span></div>
         <div class="given figure-given">${tex(q.given)}</div>
         <p class="figure-instruction" id="figure-instruction">${q.id === 'tangent' ? 'Find the tangent line at ' + tex('x=1') + '.' : q.instruction}</p>
+        ${renderResponseExpectation(courseResponseExpectation({prompt:q.instruction,answer:q.answer}),{id:"figure-expectation"})}
         <form class="answer-form figure-answer-form" autocomplete="off">
           <span class="figure-answer-prefix" aria-hidden="true">${tex(q.prompt)}</span>
           <label for="figure-answer" class="visually-hidden">Your answer</label>
-          <input id="figure-answer" class="answer-field" placeholder="Answer" aria-describedby="figure-instruction figure-input-feedback" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220">
+          <input id="figure-answer" class="answer-field" placeholder="Answer" aria-describedby="figure-instruction figure-expectation figure-input-feedback" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220">
           <button type="submit" class="btn primary check-button" id="figure-check" aria-label="Check answer">Check</button>
         </form>
         <div class="editor-tools figure-editor-tools"><button type="button" class="key-toggle" id="figure-keyboard" data-figure="keyboard" aria-expanded="false" aria-label="Show math keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 13h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg>Keyboard</button><button type="button" class="btn ghost" data-figure="reveal">Show solution</button></div>
@@ -193,7 +195,8 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
       mf.id = old.id;
       mf.className = old.className;
       mf.setAttribute('aria-label', 'Your answer');
-      mf.setAttribute('aria-describedby', 'figure-instruction figure-input-feedback');
+      mf.setAttribute('aria-describedby', 'figure-instruction figure-expectation figure-input-feedback');
+      mf.placeholder='Enter your final answer…';
       mf.mathVirtualKeyboardPolicy = 'manual';
       mf.setAttribute('math-virtual-keyboard-policy', 'manual');
       mf.value = attempt.draft;

@@ -17,7 +17,7 @@ if ((target === 'mac' && process.platform !== 'darwin') || (target === 'linux' &
 }
 if (target === 'mac' && process.arch !== 'arm64') throw new Error('The Mac preview requires an Apple Silicon runner.');
 
-const version = process.env.EPSILON_PREVIEW_VERSION ?? '0.2.0-preview.10';
+const version = process.env.EPSILON_PREVIEW_VERSION ?? '0.2.0-preview.11';
 if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-preview\.[1-9]\d*$/.test(version)) {
   throw new Error('EPSILON_PREVIEW_VERSION must be a version such as 0.2.0-preview.3.');
 }
