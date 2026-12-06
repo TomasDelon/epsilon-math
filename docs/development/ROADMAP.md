@@ -16,6 +16,8 @@ Owner visually approved the corrected automatic-help and Skills-grid candidate p
 
 Owner visually approved preview.6 (`e4987de`) on 2026-12-06. CI 47580350620 passed Linux and macOS. Stage 3A is authorized, with its own visual review gate.
 
+Owner visually approved preview.7 (`cdef873`) on 2026-12-06; CI 47584165929 passed Linux and macOS. Stage 4 progressive curriculum integration is authorized. New answer types still have a review gate.
+
 ## Stages
 
 | Stage | Deliverable | Review gate |

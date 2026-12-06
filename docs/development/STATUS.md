@@ -48,7 +48,7 @@ Owner explicitly approved preview.3 (`4b03a36`) on 2026-12-05 and authorized sta
 
 ## Next checkpoint
 
-Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Preview.6 approved. Stage 3A first multipart function-study exercise is implemented; see MULTIPART.md. Review preview.7 before broad course import. Keep stable unchanged.
+Preview.5 approved. Stage 3 course selection, diagnostic and recall queue are implemented in the review branch; [COURSE.md](COURSE.md) documents the scope. Preview.6 approved. Stage 3A first multipart function-study exercise is implemented; see MULTIPART.md. Preview.7 approved; proceed with progressive stage 4 curriculum integration. Keep stable unchanged.
 
 ## Stage 2 local review delivery (2026-12-05)
 
@@ -103,5 +103,9 @@ Preview.7 implements one unscored independently authored five-question function-
 - Linux x64 AppImage: 127210307 bytes; SHA-256 3375c2944f4ee00c19bde8543f8b2baabb323ef9387fee0870341082c8bef44c.
 - Typecheck and all 69 unit tests passed (62 prior + 7 multipart). Stable development E2E passed all 107 authored MathLive round trips. Figure, adaptive, course and multipart E2E passed in development and the exact packaged Linux AppImage. Multipart tests verified one active question, authored corrections, genuine multi-field MathLive keyboard routing, incomplete inputs, incorrect derivative/sign/unit grading, fact provenance, no cascading incorrect grades, manual written rubric, Continue-only progression, expandable history, unique evidence, saved drafts on navigation/graceful close, exact restart feedback, two themes/four widths, original progress unchanged, zero renderer errors and zero remote practice requests. Narrow sign and variation input screenshots were inspected.
 - Separate local review install: ~/Applications/epsilon-math-preview.7-review/epsilon-math-preview.7.AppImage; launcher ε-math Preview.7 (Function study review); isolated profile ~/.config/epsilon-math-preview-reviews/0.2.0-preview.7/preview. Approved preview.6 digest unchanged; stable checkout main remains d765fbd. No existing learner data was copied.
-- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47584165929. Linux and macOS final status pending at local delivery; no new public release, stable publication or visual approval claimed.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47584165929. Linux and macOS subsequently confirmed successful; no new public release, stable publication or visual approval claimed.
 - To review: complete first-run setup if needed, select Home > Sciences Po > Skills > Function study. This is the independently authored analogous exercise, not the private original worksheet. The review fixture lists topics needing fresh practice without yet scheduling new variants. Abrupt termination can lose unsubmitted edits; normal navigation/Finish/graceful close are saved. Stage 3A design remains pending review; do not begin broad import before approval.
+
+## Stage 3A approval and stage 4 authorization (2026-12-06)
+
+Owner approved preview.7 (`cdef873`). Live CI 47584165929 passed both platforms at that source; installed Linux digest confirmed. The private handoff and original revision worksheet were recovered for stage 4. Prioritize revision objectives from exercises 1–3, author original variants, validate new answer types and record gaps; do not copy private source material. Physical Mac acceptance and stable publication are not claimed.

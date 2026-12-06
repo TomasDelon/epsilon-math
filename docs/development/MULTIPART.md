@@ -1,6 +1,6 @@
 # Multi-part exercise milestone (3A)
 
-Status: owner approved the stage 3 preview.6 on 2026-12-06. Initial stage 3A implementation is preview.7, with separate packaging, CI and visual review gates. The stable and previously approved candidates remain unchanged. The original interaction and privacy contract below is preserved.
+Status: owner approved the stage 3 preview.6 on 2026-12-06. Stage 3A preview.7 passed Linux/macOS CI and was explicitly visually approved on 2026-12-06. The stable and previously approved candidates remain unchanged. The original interaction and privacy contract below is preserved.
 
 ## Interaction contract
 
