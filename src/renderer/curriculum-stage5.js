@@ -656,9 +656,9 @@ supplement('S.arith','whole',[[0,17,-6,7],[2,9,4,5]],([p,a,d,k])=>{
  const index=p+k-1,last=a+(k-1)*d,total=frac(k*(a+last),2);
  return written('u_n='+a+'+('+d+')(n-'+p+'),\\quad n\\ge'+p,
   'Identify the sequence type and justify it. Give its initial term and recurrence, then find term number '+k+' and the sum of its first '+k+' terms.',
-  'Arithmetic; difference '+d+'; u_'+p+'='+a+'; u_(n+1)=u_n+('+d+'); u_'+index+'='+last+'; sum '+total,
+  'Arithmetic; d='+d+'; u_'+p+'='+a+'; u_(n+1)=u_n+('+d+'); u_'+index+'='+last+'; sum '+total,
   'The consecutive difference is constant. Count from the actual initial index and use k terms, not k+1, in the sum.',
-  ['u_{n+1}-u_n='+d,'u_{'+p+'}='+a+',\\quad u_{n+1}=u_n+('+d+')',
+  ['d=u_{n+1}-u_n='+d,'u_{'+p+'}='+a+',\\quad u_{n+1}=u_n+('+d+')',
    'u_{'+index+'}='+last,'S=\\frac{'+k+'('+a+'+('+last+'))}2='+tex(total)]);
 },support('An arithmetic classification must be justified by a constant consecutive difference. Use the actual starting index when counting terms.',
  M`u_{n+1}-u_n=d,\quad S_k=\frac{k(u_{\mathrm{first}}+u_{\mathrm{last}})}2`,
@@ -669,9 +669,9 @@ supplement('S.geom','whole',[[1,5,3,1,4],[0,243,1,3,4]],([p,a,rn,rd,k])=>{
  const sum=frac(numerator,rd**(k-1));
  return written('u_n='+a+'\\left('+tex(ratio)+'\\right)^{n-'+p+'},\\quad n\\ge'+p,
   'Identify the sequence type and justify it. Give its initial term and recurrence, then find term number '+k+' and the sum of its first '+k+' terms.',
-  'Geometric; ratio '+ratio+'; u_'+p+'='+a+'; u_(n+1)=('+ratio+')u_n; u_'+index+'='+last+'; sum '+sum,
+  'Geometric; r='+ratio+'; u_'+p+'='+a+'; u_(n+1)=('+ratio+')u_n; u_'+index+'='+last+'; sum '+sum,
   'The ratio of consecutive terms is constant and the terms here are nonzero. Count k−1 multiplications from the initial term and sum exactly k terms.',
-  ['\\frac{u_{n+1}}{u_n}='+tex(ratio),'u_{'+p+'}='+a+',\\quad u_{n+1}=\\left('+tex(ratio)+'\\right)u_n',
+  ['r=\\frac{u_{n+1}}{u_n}='+tex(ratio),'u_{'+p+'}='+a+',\\quad u_{n+1}=\\left('+tex(ratio)+'\\right)u_n',
    'u_{'+index+'}='+tex(last),'S='+a+'\\frac{1-('+tex(ratio)+')^{'+k+'}}{1-('+tex(ratio)+')}='+tex(sum)]);
 },support('A geometric classification uses a fixed multiplication factor. For a nonzero current term, the consecutive ratio reveals that factor.',
  M`u_{n+1}=ru_n,\quad r\ne1:\ S_k=u_{\mathrm{first}}\frac{1-r^k}{1-r}`,

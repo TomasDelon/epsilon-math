@@ -105,3 +105,15 @@ test('unassessed skills are not failures and unused reserved questions are never
  assert.deepEqual(C.planQueue([],'recommended',null,1000),['sp-sign-d1','sp-dist-d1','sp-quot-d1','s4-s-index-d1','s4-s-arith-d1','s4-s-geom-d1']);
  assert.ok(C.planQueue([],'skill','D.quot',1000).every(id=>!COURSE_ITEMS[id].delayed));
 });
+
+test('ending an unfinished skill preserves the raw draft without awarding mastery',()=>{
+ let c=begin(fresh(),'skill','F.sign');
+ c=C.saveCourseSession(c,{...c.session,draft:'23'});
+ const ended=C.endCourse(c,3000);
+ assert.equal(ended.session,null);assert.equal(c.session.draft,'23');
+ assert.equal(ended.history.at(-1).raw,'23');
+ assert.equal(ended.history.at(-1).outcome,'skipped');
+ assert.equal(ended.history.at(-1).grading,'skip');
+ assert.equal(C.courseSummary(ended,null,3000).independent,0);
+ assert.ok(C.validCourse(ended));
+});

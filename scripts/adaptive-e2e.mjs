@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -29,7 +30,7 @@ async function launch(){
 const snapshot=()=>page.evaluate(()=>window.epsilon.bootstrap());
 const click=a=>page.locator('[data-lesson="'+a+'"]').click();
 async function selectSciencesPo(){const b=page.locator('[data-course="sciences-po"]');if(await b.getAttribute('aria-pressed')!=='true')await b.click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();}
-async function open(){await page.locator('[data-nav="overview"]').click();await selectSciencesPo();await page.locator('[data-action="category"][data-cat="test-distribution-derivative"]').click();}
+async function open(){await page.locator('[data-nav="overview"]').click();await selectSciencesPo();await chooseSkill(page,'[data-action="category"][data-cat="test-distribution-derivative"]');}
 async function ready(id,phase='question'){
   await page.locator('[data-lesson-item="'+id+'"]').waitFor();
   if(phase==='question'&&id!=='quot-method')await page.waitForFunction(()=>document.querySelector('#lesson-answer')?.tagName==='MATH-FIELD');

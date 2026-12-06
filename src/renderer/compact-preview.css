@@ -1,0 +1,39 @@
+@font-face{font-family:"Epsilon XCharter Math";src:url("./assets/fonts/XCharter-Math.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+:root[data-channel=preview] math{font-family:"Epsilon XCharter Math","STIX Two Math","Cambria Math",math,serif}
+:root[data-channel=preview] math mtext{font-family:var(--font,system-ui,sans-serif)}
+:root[data-channel=preview] .question{padding:clamp(15px,3vw,22px)}
+:root[data-channel=preview] .question-head{margin-bottom:10px}
+:root[data-channel=preview] .figure-given,:root[data-channel=preview] .lesson-given{margin-block:10px 12px}
+:root[data-channel=preview] .answer-form{margin-top:10px}
+:root[data-channel=preview] .feedback{margin-top:10px;padding-top:12px}
+:root[data-channel=preview] .figure-navigation{margin-top:12px}
+:root[data-channel=preview] .lesson-help{margin-block:12px;padding:12px}
+:root[data-channel=preview] .lesson-extra{margin-top:6px}
+:root[data-channel=preview] .mp-statement{padding:clamp(14px,3vw,21px);gap:7px}
+:root[data-channel=preview] .multipart-practice{gap:10px}
+:root[data-channel=preview] .mp-correction{margin-top:10px;padding-top:12px}
+:root[data-channel=preview] .mp-fields{margin-block:10px}
+:root[data-channel=preview] .mp-actions{margin-top:12px}
+:root[data-channel=preview] .reasoning-surface .workspace{padding-top:6px}
+:root[data-channel=preview] .reasoning-surface .workspace-heading{margin-bottom:7px}
+:root[data-channel=preview] .reasoning-surface .editor{min-height:64px}
+:root[data-channel=preview] .reasoning-surface .editor-row+.editor-row{margin-top:5px}
+:root[data-channel=preview] .reasoning-surface .actions{margin-top:12px}
+.figure-answer-form{grid-template-columns:minmax(0,1fr) auto}
+.figure-answer-form.figure-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.figure-field{display:flex;align-items:center;gap:7px;min-width:0}
+.figure-field .figure-input{min-width:0;width:100%;flex:1}
+.figure-field math-field::part(virtual-keyboard-toggle){display:none}
+.figure-field math-field::part(menu-toggle){display:none}
+.figure-correction-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.figure-correction-grid .figure-solution{margin:0;font-size:clamp(14px,2.4vw,17px)}
+.figure-correction-grid .math-figure{margin:0 auto;width:min(100%,420px)}
+@media(min-width:740px){.figure-correction-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}}
+@media(max-width:540px){.figure-answer-form.figure-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figure-pair .check-button{grid-column:1/-1;justify-self:end}.figure-field .figure-answer-prefix{font-size:17px}}
+
+:root[data-channel=preview] .train-wrap{max-width:840px}
+.figure-checked .figure-editor-tools,.figure-checked #figure-check{display:none}
+.figure-checked .figure-answer-form{grid-template-columns:minmax(0,1fr)}
+.figure-checked .figure-answer-form.figure-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-channel=preview] .lesson-answer-row{margin-top:10px}
+:root[data-channel=preview] .lesson-submitted{margin-top:10px}

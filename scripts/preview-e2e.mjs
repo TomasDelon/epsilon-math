@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -58,7 +59,7 @@ async function launch() {
 }
 async function snapshot() { return page.evaluate(() => window.epsilon.bootstrap()); }
 async function selectSciencesPo(){const b=page.locator('[data-course="sciences-po"]');if(await b.getAttribute('aria-pressed')!=='true')await b.click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();}
-async function openSkill(id) { await page.locator('[data-nav="overview"]').click(); await selectSciencesPo(); await page.locator('[data-action="category"][data-cat="'+id+'"]').click(); }
+async function openSkill(id) { await page.locator('[data-nav="overview"]').click(); await selectSciencesPo(); await chooseSkill(page,'[data-action="category"][data-cat="'+id+'"]'); }
 async function ready(id) {
   await page.locator(`[data-figure-id="${id}"]`).waitFor();
   await page.waitForFunction(() => document.querySelector('#figure-answer')?.tagName === 'MATH-FIELD');
@@ -77,6 +78,8 @@ async function correctionReady(id) {
     assert.ok((await page.locator('.figure-' + mode).getAttribute('src')).endsWith(`${id}-correction-${mode}.svg`));
   }
   await solutionFits();
+  const placement=await page.locator('.figure-correction-grid').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:innerWidth,calc:el.querySelector('.figure-solution').getBoundingClientRect().right,graph:el.querySelector('figure').getBoundingClientRect().left}));
+  if(placement.width>=740){assert.equal(placement.columns,2);assert.ok(placement.calc<=placement.graph+1);}
 }
 async function solutionFits() {
   const layout = await page.locator('.figure-solution').evaluate(block => {
@@ -156,7 +159,7 @@ try {
   checks.push('Every manual updater operation and Mac confirmation are inert in the preview.');
 
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
-  assert.match(await page.locator('#figure-input-feedback').textContent(), /Enter an answer/);
+  assert.match(await page.locator('#figure-input-feedback').textContent(), /Enter both coordinates/);
   assert.equal(await page.locator('#figure-feedback').isVisible(), false);
   await setAnswer(String.raw`\frac{2}{}`);
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
@@ -183,6 +186,9 @@ try {
   }
   await theme('light');
   await setAnswer('2');
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await questionHasNoGraph('parabola');
+  await page.locator('#figure-beta').evaluate(field=>{field.value='-1';field.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('#figure-feedback.correct').waitFor();
   await correctionReady('parabola');
@@ -266,7 +272,8 @@ try {
   await openSkill('test-quadratics');await ready('parabola');
   await questionHasNoGraph('parabola');
   assert.deepEqual((await snapshot()).state, initial);
-  await setAnswer('-1');
+  await setAnswer('2');
+  await page.locator('#figure-beta').evaluate(field=>{field.value='1';field.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('#figure-feedback.wrong').waitFor();
   await correctionReady('parabola');
@@ -286,7 +293,7 @@ try {
   assert.equal(await page.locator('.figure-preview-link').count(),0);
   await page.locator('[data-course="algebra"]').click();
   await page.locator('[data-course="algebra"][aria-pressed="true"]').waitFor();
-  await page.locator('[data-action="category"][data-cat="negative"]').click();
+  await chooseSkill(page,'[data-action="category"][data-cat="negative"]');
   await page.waitForFunction(() => document.querySelector('#answer')?.tagName === 'MATH-FIELD');
   checks.push('Restart preserves SQLite state; wrong and revealed answers stay unscored; existing algebra practice remains accessible.');
   assert.equal(await readFile(join(container, 'config.json'), 'utf8'), stableConfig);

@@ -151,3 +151,7 @@ Preview.8 adds 18 skills, 210 original activities (144 diagnostic/practice/delay
 ## Stage 4 CI verification (2026-12-06)
 
 Live CI 47586763554 completed successfully on Ubuntu 24.04 and macOS 15 for exact source `e6a40829d2fb596f65c177682e2e5adf9bd726f8`. The installed Linux candidate digest was rechecked and the review service is active. All five packaged local suites report success with zero renderer errors and zero remote practice requests. The checkout and stable channel are unchanged. Visual review of preview.8 remains pending. Do not treat successful CI or the instruction to continue an interrupted delivery as approval. No test on the physical Mac is claimed.
+
+## Preview.12 ergonomics checkpoint (2026-12-06)
+
+See [ERGONOMICS_PREVIEW12.md](ERGONOMICS_PREVIEW12.md). Typecheck, 253 unit tests and all 13 development preview suites passed on Linux. Exact installer and cross-platform delivery tracked separately. Visual acceptance remains pending.

@@ -11,7 +11,7 @@ import { createMultipartPractice } from "./multipart-view.js";
 import * as examEngine from "./exam-model.js";
 import { createExamPractice } from "./exam-view.js";
 import { courseResponseExpectation,renderResponseExpectation } from "./response-expectations.js";
-import { coursePicker, renderCourseHome, renderCourseSetup } from "./course-view.js";
+import { coursePicker, renderCourseHome, renderCourseSetup, bindSkillBrowser } from "./course-view.js";
 import "./vendor/mathlive-0.111.4.js";
 import "./vendor/katex-0.16.27.js";
 import { CATEGORIES, BANK } from "./content.js";
@@ -1185,7 +1185,7 @@ function courseRecord() {
 }
 function sciencesPoSelected() { return appInfo.channel === "preview" && courseRecord()?.selection === "sciences-po"; }
 function renderOverview() {
-  if (sciencesPoSelected()) { root.innerHTML = renderCourseHome(courseRecord(),state.previewAdaptive,testSkillCards()); return; }
+  if (sciencesPoSelected()) { root.innerHTML = renderCourseHome(courseRecord(),state.previewAdaptive,testSkillCards()); bindSkillBrowser(root); return; }
   let o = overall(),
     l = levelInfo(),
     available = o.due + o.new;
@@ -1435,7 +1435,7 @@ function setup() {
   navTo("train");
 }
 function renderSetup() {
-  if (sciencesPoSelected()) { root.innerHTML = renderCourseSetup(courseRecord(),state.previewAdaptive,testSkillCards()); return; }
+  if (sciencesPoSelected()) { root.innerHTML = renderCourseSetup(courseRecord(),state.previewAdaptive,testSkillCards()); bindSkillBrowser(root); return; }
   let o = overall();
   root.innerHTML =
     pageTitle("Practice") + (appInfo.channel === "preview" ? coursePicker(courseRecord()) : "") +
@@ -1798,14 +1798,14 @@ function pendingExerciseDraft() {
 }
 async function openCourseActivity(kind,skill=null) {
   if (!sciencesPoSelected()) return;
-  const c=courseRecord();
+  let c=courseRecord();
   const open=()=>{screenMode="course-practice";navTo("train");};
-  if(c.session&&c.session.phase!=="done") {
-    if(kind==="recommended"||c.session.kind===kind&&c.session.skill===skill)open();
-    else{setup();toast("Resume or end your current course session first.");}
-    return;
-  }
   try {
+  if(c.session&&c.session.phase!=="done") {
+    if(kind==="recommended"||c.session.kind===kind&&c.session.skill===skill){open();return;}
+    if(!confirm("Start a different practice? Your completed answers are kept. Any unfinished answer is saved as skipped."))return;
+    c=courseEngine.endCourse(c);
+  }
     const next=courseEngine.beginCourse(c,kind,skill,state.previewAdaptive);
     if(!next){toast("No fresh activity available right now.");return;}
     const candidate=structuredClone(state);candidate.previewCourse=next;
@@ -2411,6 +2411,7 @@ async function setupDirectory() {
 
 async function activateDesktop(snapshot) {
   appInfo = snapshot;
+  document.documentElement.dataset.channel=appInfo.channel;
   if (snapshot.channel === "preview") {
     document.title = "ε-math Preview";
     if (!document.querySelector(".preview-badge")) document.querySelector(".brand").insertAdjacentHTML("beforeend", '<span class="preview-badge">Preview</span>');

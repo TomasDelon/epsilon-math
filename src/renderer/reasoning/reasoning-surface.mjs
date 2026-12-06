@@ -36,7 +36,6 @@ export function createReasoningSurface(container,{
 }={}){
   container.classList.add('reasoning-surface');
   initialMode=initialMode==='text'?'text':'math';
-  const emptyHint=placeholder||(writingOnly?'Start writing your explanation…':'Start writing your calculations…');
   container.dataset.writingOnly=String(Boolean(writingOnly));
   container.innerHTML=SURFACE;
   for(const el of container.querySelectorAll('[data-role]'))el.id=prefix+el.dataset.role;
@@ -57,14 +56,7 @@ export function createReasoningSurface(container,{
       const field=rowField(row);
       field.setAttribute('aria-label','Answer line '+(i+1));
       field.setAttribute('aria-describedby',[container.getAttribute('aria-describedby'),prefix+'editor-note'].filter(Boolean).join(' '));
-      // MathLive parses placeholder content as LaTeX in math mode.
-      // Text wrapping keeps spaces and upright letters out of the answer value.
-      const hint=i===0?emptyHint:'Continue writing…';
-      const escaped=String(hint).replace(/[\\{}%$&#_^~]/g,char=>({
-        '\\':'\\textbackslash{}','{':'\\{','}':'\\}','%':'\\%','$':'\\$',
-        '&':'\\&','#':'\\#','_':'\\_','^':'\\textasciicircum{}','~':'\\textasciitilde{}'
-      })[char]);
-      field.placeholder='\\text{'+escaped+'}';
+      field.placeholder='';
     });
     current.forEach(row=>row.querySelector('.remove').disabled=current.length===1);
     updateWritingState();

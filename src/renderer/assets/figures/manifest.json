@@ -76,10 +76,10 @@
       "viewport": {
         "x": [
           -0.5,
-          6.5
+          4.65
         ],
         "y": [
-          -0.3,
+          -0.35,
           3.8
         ]
       },
@@ -88,11 +88,9 @@
         1,
         2,
         3,
-        4,
-        5,
-        6
+        4
       ],
-      "questionAlt": "Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined.",
+      "questionAlt": "Five separate points of a geometric sequence, indexed from n equals 0. The points are not joined.",
       "correctionAlt": "The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16."
     },
     "tangent": {
@@ -188,30 +186,30 @@
       "state": "question",
       "theme": "light",
       "filename": "sequence-question-light.svg",
-      "sha256": "2aff78f9c005c861d8e2303caa6866ddc65054021093a94ff0d77b56a8ce81ae",
-      "bytes": 17649,
+      "sha256": "c688897f7ec091d007158547bdd4c539f1cac9581febb618f1ccd0c0a62d72e5",
+      "bytes": 14732,
       "width": 420,
       "height": 240,
-      "alt": "Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined."
+      "alt": "Five separate points of a geometric sequence, indexed from n equals 0. The points are not joined."
     },
     {
       "id": "sequence",
       "state": "question",
       "theme": "dark",
       "filename": "sequence-question-dark.svg",
-      "sha256": "7de25bb873ac494b40ac23bb21b30ac06810ded276fba38cbde8b1455c175b57",
-      "bytes": 17646,
+      "sha256": "5e1c980b107c87a90929fb3b05af03594f5f4b7ea3569aa9760ac59a10c36399",
+      "bytes": 14729,
       "width": 420,
       "height": 240,
-      "alt": "Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined."
+      "alt": "Five separate points of a geometric sequence, indexed from n equals 0. The points are not joined."
     },
     {
       "id": "sequence",
       "state": "correction",
       "theme": "light",
       "filename": "sequence-correction-light.svg",
-      "sha256": "dd6fb4c501ee6fa7cc3b557c370d4bea9728521b99fe521ca4b90fa914f31e12",
-      "bytes": 25857,
+      "sha256": "03019a654d3bce6709002660ac22656ab3813c30180f6c80be9945a4ec9a4e86",
+      "bytes": 23299,
       "width": 420,
       "height": 240,
       "alt": "The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16."
@@ -221,8 +219,8 @@
       "state": "correction",
       "theme": "dark",
       "filename": "sequence-correction-dark.svg",
-      "sha256": "5d6b02e1ee73928915c8a75aaf544c0ac08e04136b0552022114a27166780b2c",
-      "bytes": 25854,
+      "sha256": "acda801bff56fa1f848cb52c61407be197ddd7f006a1d325c9d2da7876fa3b3e",
+      "bytes": 23296,
       "width": 420,
       "height": 240,
       "alt": "The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16."

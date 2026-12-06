@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -39,8 +40,8 @@ async function launch(){
  await page.waitForLoadState('domcontentloaded');
  await application.evaluate(({session})=>session.defaultSession.enableNetworkEmulation({offline:true}));
 }
-async function open(){await page.locator('[data-nav="overview"]').click();await page.locator('[data-cat="test-free-study"]').click();await page.locator('.multipart-practice').waitFor();await ready();}
-async function restart(){await application.close();application=null;await launch();await page.locator('.category-grid').waitFor();await open();}
+async function open(){await page.locator('[data-nav="overview"]').click();await chooseSkill(page,'[data-cat="test-free-study"]');await page.locator('.multipart-practice').waitFor();await ready();}
+async function restart(){await application.close();application=null;await launch();await page.locator('.skill-browser').waitFor();await open();}
 async function setMath(locator,value){await locator.waitFor();await locator.evaluate((el,v)=>{el.setValue(v);el.dispatchEvent(new Event('input',{bubbles:true}));},value);}
 async function fillReasoning(){
  await math(0).waitFor();await setMath(math(0),"C'(x)=3-\\frac{48}{x^2}");
@@ -92,9 +93,9 @@ try{
  await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-course="sciences-po"][aria-pressed="true"]').waitFor();
  assert.equal(await page.locator('[data-nav]').count(),4);
  // Both earlier record formats coexist with the new complete exercise.
- await page.locator('[data-cat="test-function-study"]').click();await setMath(page.locator('math-field[data-mp-field="linear"]'),'3');
- await page.locator('[data-nav="overview"]').click();await page.locator('[data-cat="test-free-derivative"]').click();
- await setMath(math(0),"C'(x)=3-\\frac{48}{x^2}");await page.locator('[data-nav="overview"]').click();await page.locator('.category-grid').waitFor();
+ await chooseSkill(page,'[data-cat="test-function-study"]');await setMath(page.locator('math-field[data-mp-field="linear"]'),'3');
+ await page.locator('[data-nav="overview"]').click();await chooseSkill(page,'[data-cat="test-free-derivative"]');
+ await setMath(math(0),"C'(x)=3-\\frac{48}{x^2}");await page.locator('[data-nav="overview"]').click();await page.locator('.skill-browser').waitFor();
  legacy=(await snapshot()).state;assert.equal(legacy.previewMultipart.version,1);assert.equal(legacy.previewReasoning.version,2);
  await open();await math(0).waitFor();
  assert.equal((await state()).version,3);assert.equal((await state()).problem,'workshop-free-study-v1');

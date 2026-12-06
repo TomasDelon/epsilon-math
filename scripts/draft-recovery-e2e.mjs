@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -19,7 +20,7 @@ async function launch(){
  page=await application.firstWindow();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});page.on('dialog',d=>d.accept());
  await page.waitForLoadState('domcontentloaded');await application.evaluate(({session})=>session.defaultSession.enableNetworkEmulation({offline:true}));
 }
-async function open(category){await page.locator('[data-nav="overview"]').click();await page.locator('[data-cat="'+category+'"]').click();await page.locator('#mp-current').waitFor();await page.waitForFunction(()=>!document.querySelector('#main')?.inert);}
+async function open(category){await page.locator('[data-nav="overview"]').click();await chooseSkill(page,'[data-cat="'+category+'"]');await page.locator('#mp-current').waitFor();await page.waitForFunction(()=>!document.querySelector('#main')?.inert);}
 async function setMath(field,value){await field.waitFor();await field.evaluate((el,v)=>{el.setValue(v);el.dispatchEvent(new Event('input',{bubbles:true}));},value);}
 async function durableReasoning(values){await durable(s=>JSON.stringify(s.previewReasoning.draft.rows.map(r=>r.value))===JSON.stringify(values));}
 async function abrupt(){
@@ -66,7 +67,7 @@ try{
  legacy.settings.theme=theme;await page.waitForFunction(()=>!document.querySelector('#main')?.inert);assert.equal(await line(0).getAttribute('data-test-identity'),'preference-race-field');assert.equal(await line(0).evaluate(el=>el.getValue()),'x+2');await isolated();
  // Undo can return to the saved value while a different draft is still writing.
  await installGate();await setMath(line(0),'x+9');await gateStarted();await setMath(line(0),'x+2');
- await page.locator('[data-nav="overview"]').click();assert.equal(await page.locator('#main').evaluate(el=>el.inert),true);await releaseGate();await page.locator('.category-grid').waitFor();
+ await page.locator('[data-nav="overview"]').click();assert.equal(await page.locator('#main').evaluate(el=>el.inert),true);await releaseGate();await page.locator('.skill-browser').waitFor();
  assert.equal((await isolated()).previewReasoning.draft.rows[0].value,'x+2');await open('test-free-derivative');assert.equal(await line(0).evaluate(el=>el.getValue()),'x+2');
  await installGate();await setMath(line(0),"C'(x)=3-\\frac{48}{x^2}");await gateStarted();
  await page.locator('#mp-reasoning-editor [data-role="add-math"]').click();await setMath(line(1),'=\\frac{3x^2-48}{x^2}');const submitted=await page.locator('#mp-reasoning-editor math-field').evaluateAll(fields=>fields.map(el=>el.getValue()));
@@ -90,7 +91,7 @@ try{
  await page.locator('[data-nav="overview"]').click();await page.getByRole('button',{name:'Choose',exact:true}).click();await page.locator('[data-action="exam-open"]').click();await page.locator('#exam-reasoning math-field').waitFor();assert.equal((await snapshot()).state.previewExam.answers[0].rows[0].value,examRaw,'SQLite exam raw after navigation');await page.waitForFunction(raw=>document.querySelector('#exam-reasoning math-field').getValue()===raw,examRaw);assert.equal(await page.locator('#exam-reasoning math-field').first().evaluate(el=>el.getValue()),examRaw);
  assert.equal((await isolated()).previewExam.results.length,0);assert.equal(await page.locator('#exam-correction').count(),0);
  checks.push('A failed idle table save leaves the editor live, shows Retry and retains later edits. Retry preserves actual field nodes. Confirmed partial table and unsubmitted exam drafts both survive abrupt termination; neither causes automatic correction or progress credit.');
- await page.locator('[data-nav="overview"]').click();await page.locator('[data-cat="test-distribution-derivative"]').click();await page.locator('#lesson-answer').waitFor();await page.waitForFunction(()=>!document.querySelector('#main')?.inert);
+ await page.locator('[data-nav="overview"]').click();await chooseSkill(page,'[data-cat="test-distribution-derivative"]');await page.locator('#lesson-answer').waitFor();await page.waitForFunction(()=>!document.querySelector('#main')?.inert);
  await setMath(page.locator('#lesson-answer'),'x+2');await durable(s=>s.previewAdaptive.draft==='x+2');
  await installGate();await setMath(page.locator('#lesson-answer'),'x+9');await gateStarted();await setMath(page.locator('#lesson-answer'),'x+2');
  await page.locator('[data-lesson="exit"]').click();assert.equal(await page.locator('#main').evaluate(el=>el.inert),true);await releaseGate();await page.locator('.course-setup').waitFor();

@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -72,7 +73,7 @@ async function selfcheck(matches=true){
  return s;
 }
 async function start(skill){
- await page.locator('[data-cat="course-'+skill+'"]').click();
+ await chooseSkill(page,'[data-cat="course-'+skill+'"]');
  await page.locator('[data-lesson-item]').waitFor();
  const s=(await state()).session;assert.equal(s.skill,skill);
  const id=s.queue[s.index];await ready(id);return id;

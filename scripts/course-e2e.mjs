@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -46,7 +47,7 @@ async function choose(id){
   await page.locator('[data-course="'+id+'"][aria-pressed="true"]').waitFor();
 }
 const skill=id=>page.locator('[data-cat="course-'+id+'"]');
-async function openSkill(id){await skill(id).click();await page.locator('[data-lesson-item]').waitFor();}
+async function openSkill(id){await chooseSkill(page,skill(id));await page.locator('[data-lesson-item]').waitFor();}
 async function ready(id,phase='question'){
   const item=page.locator('[data-lesson-item="'+id+'"]');await item.waitFor();
   if(phase==='question'){

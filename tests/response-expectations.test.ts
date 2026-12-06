@@ -96,7 +96,7 @@ test('instructions are escaped, include no answer content and do not claim expec
   assert.equal(renderResponseExpectation(null),'');
   const value=courseResponseExpectation({prompt:'Evaluate.',answer:'DO_NOT_DISCLOSE'});
   assert.doesNotMatch(renderResponseExpectation(value),/DO_NOT_DISCLOSE/);
-  const html=renderResponseExpectation({...value!,title:'<img onerror="bad">',detail:'A & B'},{id:'a" onfocus="bad'});
+  const html=renderResponseExpectation({...value!,kind:'justification',title:'<img onerror="bad">',detail:'A & B'},{id:'a" onfocus="bad'});
   assert.doesNotMatch(html,/<img|id="a" onfocus=/);
   assert.match(html,/&lt;img/);
   assert.match(html,/A &amp; B/);

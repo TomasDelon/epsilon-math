@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -48,7 +49,7 @@ async function isolated(){
 async function home(){await page.locator('[data-nav="overview"]').click();await page.locator('.dashboard-grid').waitFor();await idle();}
 async function restart(){await application.close();application=null;await launch();await page.locator('.dashboard-grid').waitFor();await idle();}
 async function courseSkill(skill){
- await home();await page.locator('[data-cat="course-'+skill+'"]').click();await page.locator('[data-lesson-item]').waitFor();await idle();
+ await home();await chooseSkill(page,'[data-cat="course-'+skill+'"]');await page.locator('[data-lesson-item]').waitFor();await idle();
  const session=(await isolated()).previewCourse.session;assert.equal(session.skill,skill);
  return session.queue[session.index];
 }
@@ -61,7 +62,8 @@ async function expectation(scope,format){
  await hint.waitFor();assert.equal(await hint.getAttribute('data-response-format'),format);
  assert.equal(await hint.getAttribute('role'),'note');assert.equal(await hint.getAttribute('aria-label'),'Expected answer');
  assert.ok((await hint.locator('.response-expectation-title').textContent()).trim());
- assert.ok((await hint.locator('.response-expectation-detail').textContent()).trim());
+ if(['result','choice','recall','fields'].includes(format))assert.equal(await hint.locator('.response-expectation-detail').count(),0);
+ else assert.ok((await hint.locator('.response-expectation-detail').textContent()).trim());
  return hint;
 }
 async function setMath(field,value){await field.waitFor();await field.evaluate((el,text)=>{el.setValue(text);el.dispatchEvent(new Event('input',{bubbles:true}));},value);}
@@ -121,11 +123,11 @@ try{
  assert.equal(await page.locator('#lesson-answer').evaluate(el=>el.tagName),'MATH-FIELD');
  await leaveCourse(true);
 
- await home();await page.locator('[data-cat="test-free-derivative"]').click();await editorLine('#mp-reasoning-editor').waitFor();await idle();
+ await home();await chooseSkill(page,'[data-cat="test-free-derivative"]');await editorLine('#mp-reasoning-editor').waitFor();await idle();
  await expectation('#mp-current','calculation');
  const reasoningBefore=(await isolated()).previewReasoning;
  assert.equal(reasoningBefore.results.length,0);
- assert.ok((await editorLine('#mp-reasoning-editor').evaluate(el=>el.placeholder)).trim(),'The blank input must say where to start.');
+ assert.equal(await editorLine('#mp-reasoning-editor').evaluate(el=>el.placeholder),'','The visible instruction must not be repeated in a mathematical placeholder.');
  const tips=page.locator('#mp-reasoning-editor [data-role="writing-tips"]');
  assert.equal(await tips.getAttribute('open'),null);
  await tips.locator('summary').click();assert.notEqual(await tips.getAttribute('open'),null);
@@ -145,7 +147,7 @@ try{
  await home();
  const reasoningAfter=(await isolated()).previewReasoning;
  assert.equal(reasoningAfter.results.length,0);assert.equal(reasoningAfter.maxSupport,reasoningBefore.maxSupport);
- checks.push('Response expectations are visible before checking. Result-only practice and full calculations are distinguished; the blank editor has a start hint. Opening writing tips, switching text mode with the button and invisible quote, and continuing/cancelling an equality do not record a result or mathematical assistance.');
+ checks.push('Response expectations are visible before checking. Result-only practice and full calculations are distinguished; the blank editor has no redundant placeholder. Opening writing tips, switching text mode with the button and invisible quote, and continuing/cancelling an equality do not record a result or mathematical assistance.');
 
  const courseId=await courseSkill('M.domain');
  await expectation('[data-lesson-item]','justification');

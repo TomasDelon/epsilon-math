@@ -26,7 +26,7 @@ test('sequence starts at zero, halves, stays positive and uses separate integer-
   assert.equal(m.domain.minimum, 0);
   assert.equal(m.evaluate(0), 3);
   assert.equal(m.evaluate(4), 3 / 16);
-  assert.deepEqual(m.indices, [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(m.indices, [0, 1, 2, 3, 4]);
   for (const n of m.indices) {
     assert.equal(m.evaluate(n + 1), m.ratio * m.evaluate(n));
     assert.ok(m.evaluate(n) > 0);

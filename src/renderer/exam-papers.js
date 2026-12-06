@@ -35,7 +35,7 @@ foundations.parts[1].promptMath=M`x^2-7x+12=0`;
 foundations.parts[2].promptMath=M`\frac{x^2-9}{x-3}=0`;
 const finalExpression=(id,title,prompt,promptMath,label,answer,blocks,numeric=false)=>({id,title,prompt,promptMath,kind:'expressions',skill:'exam.'+id,prerequisites:[],requires:[],provides:[],fields:[{id:'answer',label,type:'math',numeric}],solution:{expected:{answer},blocks}});
 foundations.parts.unshift(finalExpression('arithmetic-sum','Arithmetic sequence','Calculate the sum of the first 18 terms of this sequence.',M`u_n=7+4(n-1),\qquad n\geq1`,'Sum of the first 18 terms','738',[
- {text:'The first term is 7 and the common difference is 4.'},{math:M`u_{18}=7+17\times4=75`},{math:M`S_{18}=\frac{18(7+75)}{2}=738`}
+ {text:'The first term is 7 and the common difference d is 4.'},{math:M`u_{18}=7+17\times4=75`},{math:M`S_{18}=\frac{18(7+75)}{2}=738`}
 ],true));
 foundations.parts.splice(4,0,
  finalExpression('tangent','Tangent equation','Find the equation of the tangent to the graph at the indicated abscissa.',M`f(x)=x^2+1,\qquad x_0=2`,'y =','4x-3',[

@@ -68,5 +68,5 @@ export function renderResponseExpectation(value,{id='',exam=false}={}){
     :value.review==='method'
       ?(exam?'Your final result is checked after submitting the paper. Compare your method with the worked correction.':'Your final result is checked. Compare your method with the worked correction.')
       :'';
-  return '<div class="response-expectation" role="note" aria-label="Expected answer" data-response-format="'+esc(value.kind)+'"'+(id?' id="'+esc(id)+'"':'')+'><p class="response-expectation-title"><strong>'+esc(value.title)+'</strong></p><p class="response-expectation-detail">'+esc(value.detail)+'</p>'+(review?'<p class="response-expectation-review">'+esc(review)+'</p>':'')+'</div>';
+  return '<div class="response-expectation" role="note" aria-label="Expected answer" data-response-format="'+esc(value.kind)+'"'+(id?' id="'+esc(id)+'"':'')+'><p class="response-expectation-title"><strong>'+esc(value.title)+'</strong></p>'+(['result','choice','recall','fields'].includes(value.kind)?'':'<p class="response-expectation-detail">'+esc(value.detail)+'</p>')+(review?'<p class="response-expectation-review">'+esc(review)+'</p>':'')+'</div>';
 }

@@ -36,3 +36,5 @@ The requested presentation correction is readable spacing between mathematical s
 2026-12-06: owner instructed “haz todo tu de manera autonoma.” This authorizes completing implementation, testing, packaging and documentation through further reviewable previews without asking to begin each stage. It does not record visual acceptance of preview.8, preview.9 or preview.10, physical-Mac acceptance, or stable promotion.
 
 2026-12-06: owner said “let’s go” after the usability assessment and proposed preview.11. This authorizes implementation, tests and a separate installable candidate. It does not record visual acceptance of the chat mockups or the installed result.
+
+2026-12-06: owner requested accumulated ergonomics changes to be implemented. Preview.12 groups skills, adds search and direct exam access, simplifies response instructions, compacts corrections, improves vertex and sequence examples, and bundles XCharter Math for native MathML. Full typography migration, owner visual acceptance and stable publication are not claimed. See [ERGONOMICS_PREVIEW12.md](ERGONOMICS_PREVIEW12.md).

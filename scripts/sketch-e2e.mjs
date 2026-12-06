@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -105,7 +106,7 @@ try{
  checks.push('All 710 public course activities are present; four manual sketch tasks have local correction figures in both themes.');
  await launch();await page.locator('[data-action="setup-directory"]').click();await page.locator('.dashboard-grid').waitFor();
  legacy=(await snapshot()).state;
- await page.locator('[data-course="sciences-po"]').click();await page.locator('[data-cat="course-R.graph"]').click();
+ await page.locator('[data-course="sciences-po"]').click();await chooseSkill(page,'[data-cat="course-R.graph"]');
  await page.locator('[data-lesson-item]').waitFor();
  let skipped=0;
  while(await page.locator('[data-lesson-item]').getAttribute('data-lesson-item')!==first){

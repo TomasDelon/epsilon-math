@@ -29,7 +29,7 @@ export function createScene(api, id, state, theme) {
   const curve = { fill: 'none', stroke: colors.text, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' };
   const point = (at, attrs = {}) => circle(...project(at), 4.3, { fill: colors.accentFill, stroke: colors.text, 'stroke-width': 1.4, 'vector-effect': 'non-scaling-stroke', ...attrs });
   const tickLabel = (tex, at, dx, dy, opts = labelOptions) => label(tex, project(at)[0] + dx, project(at)[1] + dy, opts);
-  const xTicks = id === 'sequence' ? [0, 1, 2, 3, 4, 5, 6] : id === 'tangent' ? [0, 1, 2] : [0, 1, 2, 3, 4];
+  const xTicks = id === 'sequence' ? [0, 1, 2, 3, 4] : id === 'tangent' ? [0, 1, 2] : [0, 1, 2, 3, 4];
   const yTicks = id === 'sequence' ? [1, 2, 3] : id === 'tangent' ? [-1, 1, 2, 3, 4] : [-1, 1, 2, 3, 4];
   for (const x of xTicks) {
     if (x !== 0) drawing.push(line(...project([x, yMin]), ...project([x, yMax]), thin));
@@ -62,13 +62,13 @@ export function createScene(api, id, state, theme) {
   }
   if (id === 'sequence') {
     for (const n of model.indices) {
-      drawing.push(point([n, model.evaluate(n)], { r: corrected && n === 4 ? 6 : 4.3, 'data-role': 'sequence-point', 'data-index': n, 'data-math-x': n, 'data-math-y': model.evaluate(n) }));
+      drawing.push(point([n, model.evaluate(n)], { r: corrected && (n === 0 || n === 4) ? 5.2 : 3.5, fill:corrected && n!==0 && n!==4?colors.muted:colors.accentFill, 'data-role': 'sequence-point', 'data-index': n, 'data-math-x': n, 'data-math-y': model.evaluate(n) }));
     }
     if (corrected) {
-      children.push(label(String.raw`u_0=3`, 110, 42, { ...accentNote, anchor: 'start' }));
-      children.push(label(String.raw`\times\frac12`, 132, 106, { ...noteOptions, anchor: 'start' }));
+      children.push(tickLabel('u_0=3',[0,model.evaluate(0)],12,-12,{...accentNote,anchor:'start'}));
+      children.push(label(String.raw`r=\frac12`, 255, 54, { ...noteOptions, anchor: 'start' }));
       drawing.push(line(...project([4, model.evaluate(4)]), ...project([4, 0.9]), { ...axis, stroke: colors.accent, 'stroke-dasharray': '3 3' }));
-      children.push(label(String.raw`u_4=\frac3{16}`, 279, 153, { ...accentNote, anchor: 'start' }));
+      children.push(tickLabel(String.raw`u_4=\frac3{16}`,[4,0.9],-8,-10,{...accentNote,anchor:'end'}));
     }
   }
   if (id === 'tangent') {

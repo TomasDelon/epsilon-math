@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -38,7 +39,7 @@ async function state(){const {previewMultipart,...rest}=(await snapshot()).state
 const click=a=>page.locator('[data-mp-action="'+a+'"]').click();
 const field=id=>page.locator('#mp-current [data-mp-field="'+id+'"]');
 const current=id=>page.locator('[data-mp-part="'+id+'"]');
-async function open(){await page.locator('[data-nav="overview"]').click();await page.locator('[data-cat="test-function-study"]').click();}
+async function open(){await page.locator('[data-nav="overview"]').click();await chooseSkill(page,'[data-cat="test-function-study"]');}
 async function ready(id,phase='question'){
  await current(id).waitFor();
  if(phase==='question'){

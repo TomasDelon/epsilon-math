@@ -30,7 +30,7 @@ export function createWrittenAnswerSurface(container,{
   const proseLabel=make('label','written-block-label','Your explanation');
   const mathLabel=make('div','written-block-label','Calculations');
   const prose=make('textarea','written-prose');prose.id=prefix+'prose';
-  prose.rows=5;prose.value=initialProse;prose.placeholder='Write your explanation…';
+  prose.rows=5;prose.value=initialProse;prose.placeholder='';
   prose.autocomplete='off';prose.setAttribute('aria-label','Your explanation');
   proseLabel.htmlFor=prose.id;
   const controls=make('div','written-tools');

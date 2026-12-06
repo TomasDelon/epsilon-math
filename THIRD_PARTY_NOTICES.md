@@ -120,3 +120,11 @@ SOFTWARE.
 ```
 
 The browser reasoning bundle also retains bundled third-party license comments in its adjacent `.LEGAL.txt` file when emitted by esbuild.
+
+## XCharter Math 0.71
+
+Unmodified OpenType math font obtained from the installed TeX Live distribution.
+XCharter-Math (c) 2022-2025 Daniel Flipo. SIL Open Font License 1.1.
+See `src/renderer/assets/fonts/XCharter-Math-LICENSE.txt` (included with the font in the packaged renderer).
+Used for native MathML in the preview; MathLive's own fonts and existing MathJax outlined SVG glyphs are retained.
+Project: https://ctan.org/pkg/xcharter-math

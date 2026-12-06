@@ -5,17 +5,17 @@ import { courseResponseExpectation,renderResponseExpectation } from './response-
 export const FIGURE_EXERCISES = [
   {
     id: 'parabola', title: 'Quadratics', given: String.raw`f(x)=(x-1)(x-3)`,
-    instruction: 'Find the x-coordinate of the vertex.', prompt: 'x_V=', answer: '2',
+    instruction: 'Find the coordinates of the vertex.', prompt: '\\alpha=', answer: '2', coordinates: [{id:'figure-answer',label:'Vertex x-coordinate (alpha)',prefix:'\\alpha=',answer:'2'},{id:'figure-beta',label:'Vertex y-coordinate (beta)',prefix:'\\beta=',answer:'-1'}],
     correctionAlt: 'The parabola with roots 1 and 3 and vertex at (2, −1).',
     rule: 'The vertex lies halfway between the two roots.',
-    steps: [String.raw`x_1=1,\quad x_2=3`, String.raw`x_V=\frac{1+3}{2}=2`, String.raw`f(2)=(2-1)(2-3)=-1`],
+    steps: [String.raw`x_1=1,\quad x_2=3`, String.raw`\alpha=\frac{1+3}{2}=2`, String.raw`\beta=f(2)=(2-1)(2-3)=-1`],
   },
   {
     id: 'sequence', title: 'Sequences', given: String.raw`u_n=3\left(\frac12\right)^n,\quad n\geq0`,
     instruction: 'Find the term with index 4.', prompt: 'u_4=', answer: '3/16',
     correctionAlt: 'The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16.',
-    rule: 'Use the requested index as the exponent. The first term has index 0.',
-    steps: [String.raw`u_4=3\left(\frac12\right)^4=\frac3{16}`],
+    rule: 'Use the explicit formula for a geometric sequence starting at index 0.',
+    steps: [String.raw`u_n=u_0r^n`, String.raw`u_4=3\left(\frac12\right)^4=\frac3{16}`],
   },
   {
     id: 'tangent', title: 'Tangents', given: String.raw`f(x)=x^2,\quad a=1`,
@@ -59,7 +59,13 @@ function polynomialForm(node) {
 }
 
 export function checkFigureAnswer(raw, question) {
-  if (!raw.trim()) return { valid: false, correct: false, error: 'Enter an answer before checking.' };
+  if(question.coordinates){
+    if(!raw||typeof raw!=='object')return {valid:false,correct:false,error:'Enter both coordinates before checking.'};
+    const results={};
+    for(const f of question.coordinates){const v=raw[f.id];if(typeof v!=='string'||!v.trim())return {valid:false,correct:false,error:'Enter both coordinates before checking.',field:f.id};const g=checkAnswer(v,{answer:f.answer});if(!g.valid||g.form===false)return {...g,field:f.id};results[f.id]=g.correct;}
+    return {valid:true,correct:Object.values(results).every(Boolean),fields:results};
+  }
+  if (typeof raw!=='string'||!raw.trim()) return { valid: false, correct: false, error: 'Enter an answer before checking.' };
   if (question.id !== 'tangent') return checkAnswer(raw, question);
   const result = grade(raw, question);
   // The target line is defined for all real x. Common-domain rational equality alone is insufficient.
@@ -72,18 +78,22 @@ export function checkFigureAnswer(raw, question) {
 /** A small real-app review surface. It never writes study evidence or awards XP. */
 export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
   let index = 0;
-  const attempts = FIGURE_EXERCISES.map(() => ({ draft: '', result: null }));
+  const attempts = FIGURE_EXERCISES.map(q => ({ draft: q.coordinates?Object.fromEntries(q.coordinates.map(f=>[f.id,''])):'', result: null }));
   let root = null;
   let disposeListeners = () => {};
   const field = () => root?.querySelector('#figure-answer');
+  let focusedField=null;
+  const fields=()=>[...root?.querySelectorAll('.figure-input')||[]];
+  const targetField=()=>focusedField?.isConnected?focusedField:field();
   const current = () => FIGURE_EXERCISES[index];
-  const value = () => field()?.getValue?.('latex') ?? field()?.value ?? '';
+  const fieldValue=f=>f?.getValue?.('latex')??f?.value??'';
+  const value=()=>current().coordinates?Object.fromEntries(fields().map(f=>[f.id,fieldValue(f)])):fieldValue(field());
 
   function capture() {
     if (field()) attempts[index].draft = value();
     disposeListeners();
     disposeListeners = () => {};
-    root = null;
+    root = null;focusedField=null;
   }
   function select(id) {
     const selected = FIGURE_EXERCISES.findIndex(q => q.id === id);
@@ -103,11 +113,9 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
         <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Preview · Unscored</span></div>
         <div class="given figure-given">${tex(q.given)}</div>
         <p class="figure-instruction" id="figure-instruction">${q.id === 'tangent' ? 'Find the tangent line at ' + tex('x=1') + '.' : q.instruction}</p>
-        ${renderResponseExpectation(courseResponseExpectation({prompt:q.instruction,answer:q.answer}),{id:"figure-expectation"})}
-        <form class="answer-form figure-answer-form" autocomplete="off">
-          <span class="figure-answer-prefix" aria-hidden="true">${tex(q.prompt)}</span>
-          <label for="figure-answer" class="visually-hidden">Your answer</label>
-          <input id="figure-answer" class="answer-field" placeholder="Answer" aria-describedby="figure-instruction figure-expectation figure-input-feedback" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220">
+        ${renderResponseExpectation({...courseResponseExpectation({prompt:q.instruction,answer:q.answer}),...(q.coordinates?{title:"Final answers only"}:{})},{id:"figure-expectation"})}
+        <form class="answer-form figure-answer-form${q.coordinates?' figure-pair':''}" autocomplete="off">
+          ${(q.coordinates||[{id:'figure-answer',label:'Your answer',prefix:q.prompt}]).map(f=>`<div class="figure-field"><span class="figure-answer-prefix" aria-hidden="true">${tex(f.prefix)}</span><label for="${f.id}" class="visually-hidden">${f.label}</label><input id="${f.id}" class="answer-field figure-input" aria-describedby="figure-instruction figure-expectation figure-input-feedback" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="220"></div>`).join('')}
           <button type="submit" class="btn primary check-button" id="figure-check" aria-label="Check answer">Check</button>
         </form>
         <div class="editor-tools figure-editor-tools"><button type="button" class="key-toggle" id="figure-keyboard" data-figure="keyboard" aria-expanded="false" aria-label="Show math keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 13h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg>Keyboard</button><button type="button" class="btn ghost" data-figure="reveal">Show solution</button></div>
@@ -134,7 +142,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
         const keyboard = configureKeyboard();
         if (keyboard?.visible) keyboard.hide();
         else {
-          const target = field();
+          const target = targetField();
           target?.focus({ preventScroll: true });
           cancelAnimationFrame(keyboardFocusFrame);
           const started = performance.now();
@@ -162,7 +170,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
       if (event.target.closest('.figure-editor-tools button')) event.preventDefault();
     };
     const onKey = event => {
-      if (event.key === 'Enter' && !event.isComposing && event.target.closest('#figure-answer')) {
+      if (event.key === 'Enter' && !event.isComposing && event.target.closest('.figure-input')) {
         event.preventDefault(); event.stopPropagation(); submit();
       }
     };
@@ -184,22 +192,25 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
     root.addEventListener('pointerdown', onPointerDown);
+    const onFocus=event=>{const f=event.composedPath().find(el=>el instanceof HTMLElement&&el.matches('.figure-input'));if(f)focusedField=f;};
+    root.addEventListener('focusin',onFocus,true);
+    root.addEventListener('pointerdown',onFocus,true);
     root.addEventListener('keydown', onKey, true);
     keyboard?.addEventListener('geometrychange', geometry);
-    field().value = attempt.draft;
+    for(const f of fields())f.value=q.coordinates?attempt.draft[f.id]:attempt.draft;
     customElements.whenDefined('math-field').then(() => {
       if (!active) return;
-      const old = field();
-      if (!old || old.tagName === 'MATH-FIELD') return;
+      for(const old of fields()){
+      if (old.tagName === 'MATH-FIELD') continue;
       const mf = document.createElement('math-field');
       mf.id = old.id;
       mf.className = old.className;
-      mf.setAttribute('aria-label', 'Your answer');
+      mf.setAttribute('aria-label', q.coordinates?.find(f=>f.id===old.id)?.label||'Your answer');
       mf.setAttribute('aria-describedby', 'figure-instruction figure-expectation figure-input-feedback');
-      mf.placeholder='Enter your final answer…';
+      mf.placeholder='';
       mf.mathVirtualKeyboardPolicy = 'manual';
       mf.setAttribute('math-virtual-keyboard-policy', 'manual');
-      mf.value = attempt.draft;
+      mf.value = q.coordinates?attempt.draft[old.id]:attempt.draft;
       mf.addEventListener('beforeinput', event => {
         if (event.inputType === 'insertLineBreak' || event.data === 'insertLineBreak') {
           event.preventDefault(); submit();
@@ -214,6 +225,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
         });
       }, { once: true });
       old.replaceWith(mf);
+      }
       if (attempt.result) feedback();
     });
     if (attempt.result) feedback();
@@ -225,6 +237,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
       container.removeEventListener('input', onInput);
       container.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('keydown', onKey, true);
+      container.removeEventListener('focusin',onFocus,true);container.removeEventListener('pointerdown',onFocus,true);
       keyboard?.removeEventListener('geometrychange', geometry);
     };
   }
@@ -232,15 +245,16 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
   function submit() {
     const attempt = attempts[index];
     if (attempt.result) return;
-    const raw = value().trim();
+    const raw = value();
     const result = checkFigureAnswer(raw, current());
     if (!result.valid || result.form === false) {
       const notice = root.querySelector('#figure-input-feedback');
       notice.textContent = result.error;
       notice.hidden = false;
-      field()?.focus({ preventScroll: true });
+      (result.field?root.querySelector('#'+result.field):field())?.focus({ preventScroll: true });
       return;
     }
+    attempt.fields=result.fields;
     attempt.draft = raw;
     attempt.result = result.correct ? 'correct' : 'wrong';
     configureKeyboard()?.hide();
@@ -252,10 +266,13 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     const q = current();
     const result = attempts[index].result;
     const correct = result === 'correct';
-    const answer = field();
-    answer.readOnly = true;
-    answer.classList.toggle('correct', correct);
-    answer.classList.toggle('wrong', result === 'wrong');
+    for(const answer of fields()){
+      answer.readOnly = true;
+      const fieldCorrect=attempts[index].fields?.[answer.id]??correct;
+      answer.classList.toggle('correct',fieldCorrect);
+      answer.classList.toggle('wrong',result==='wrong'&&!fieldCorrect);
+    }
+    root.querySelector('.figure-review').classList.add('figure-checked');
     root.querySelector('#figure-check').disabled = true;
     root.querySelector('[data-figure="reveal"]').disabled = true;
     root.querySelector('#figure-keyboard').disabled = true;
@@ -265,11 +282,11 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     panel.hidden = false;
     // Calculation comes first. Do not mount any graph or its accessible description
     // until a valid answer is checked or the learner explicitly reveals the solution.
-    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-solution">${q.steps.map(step => `<div class="figure-solution-step">${tex(step, true)}</div>`).join('')}</div>
+    panel.innerHTML = `<h3>${correct ? 'Correct' : result === 'wrong' ? 'Let’s work it through' : 'Solution'}</h3><p>${q.rule}</p><div class="figure-correction-grid"><div class="figure-solution">${q.steps.map(step => `<div class="figure-solution-step">${tex(step, true)}</div>`).join('')}</div>
       <figure class="math-figure" id="correction-figure">
         <img class="figure-light" width="420" height="240" alt="${escapeHTML(q.correctionAlt)}" src="./assets/figures/${q.id}-correction-light.svg">
         <img class="figure-dark" width="420" height="240" alt="${escapeHTML(q.correctionAlt)}" src="./assets/figures/${q.id}-correction-dark.svg">
-      </figure>`;
+      </figure></div>`;
     root.querySelector('[data-figure="next"]:not(:disabled)')?.focus({ preventScroll: true });
   }
 

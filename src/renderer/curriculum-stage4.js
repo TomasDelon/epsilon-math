@@ -383,15 +383,15 @@ splitRecall('S.bound',[
 ]);
 additionalRecall('S.arith','recurrence',[
  pick(M`u_n\text{ arithmetic with difference }d`,'Recall the recurrence relation.','add',[['multiply','uₙ₊₁ = d·uₙ'],['add','uₙ₊₁ = uₙ + d'],['index','uₙ₊₁ = uₙ + n']],'The same difference is added at every step.',[M`u_{n+1}=u_n+d`]),
- pick(M`v_n\text{ arithmetic with difference }a`,'Recall the recurrence relation.','add',[['index','vₙ₊₁ = vₙ + n'],['add','vₙ₊₁ = vₙ + a'],['multiply','vₙ₊₁ = a·vₙ']],'Add the common difference to the previous term.',[M`v_{n+1}=v_n+a`]),
+ pick(M`v_n\text{ arithmetic with difference }d`,'Recall the recurrence relation.','add',[['index','vₙ₊₁ = vₙ + n'],['add','vₙ₊₁ = vₙ + d'],['multiply','vₙ₊₁ = d·vₙ']],'Add the common difference to the previous term.',[M`v_{n+1}=v_n+d`]),
 ]);
 additionalRecall('S.geom','recurrence',[
  pick(M`u_n\text{ geometric with ratio }r`,'Recall the recurrence relation.','multiply',[['add','uₙ₊₁ = uₙ + r'],['multiply','uₙ₊₁ = r·uₙ'],['index','uₙ₊₁ = uₙ + n']],'Multiply by the common ratio at each step.',[M`u_{n+1}=ru_n`]),
- pick(M`v_n\text{ geometric with ratio }q`,'Recall the recurrence relation.','multiply',[['multiply','vₙ₊₁ = q·vₙ'],['index','vₙ₊₁ = vₙ + n'],['add','vₙ₊₁ = vₙ + q']],'Multiply the previous term by the ratio.',[M`v_{n+1}=qv_n`]),
+ pick(M`v_n\text{ geometric with ratio }r`,'Recall the recurrence relation.','multiply',[['multiply','vₙ₊₁ = r·vₙ'],['index','vₙ₊₁ = vₙ + n'],['add','vₙ₊₁ = vₙ + r']],'Multiply the previous term by the ratio.',[M`v_{n+1}=rv_n`]),
 ]);
 additionalRecall('S.gsum','general-formula',[
  pick(M`u_p=a,\quad r\ne1,\quad k\text{ terms}`,'Recall the finite geometric-sum formula.','correct',[['other','a(1−rᵏ⁻¹)/(1−r)'],['correct','a(1−rᵏ)/(1−r)'],['arithmetic','k(a+r)/2']],'The exponent is the number of terms k, not k−1.',[M`S=a\frac{1-r^k}{1-r}`]),
- pick(M`v_0=b,\quad q\ne1,\quad m\text{ terms}`,'Recall the finite geometric-sum formula.','correct',[['correct','b(1−qᵐ)/(1−q)'],['other','b(1−qᵐ⁻¹)/(1−q)'],['arithmetic','m(b+q)/2']],'Use the number of summed terms in the numerator.',[M`S=b\frac{1-q^m}{1-q}`]),
+ pick(M`v_0=b,\quad r\ne1,\quad m\text{ terms}`,'Recall the finite geometric-sum formula.','correct',[['correct','b(1−rᵐ)/(1−r)'],['other','b(1−rᵐ⁻¹)/(1−r)'],['arithmetic','m(b+r)/2']],'Use the number of summed terms in the numerator.',[M`S=b\frac{1-r^m}{1-r}`]),
 ]);
 additionalRecall('S.asum','general-formula',[
  ({...num(M`a=\text{first term},\ b=\text{last term},\ x=\text{count}`,'Write the arithmetic sum in the specified symbols.','x(a+b)/2','Multiply the endpoint average by the count.',[M`S=\frac{x(a+b)}2`]),inputType:undefined}),

@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 40
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      EPSILON_PREVIEW_VERSION: '0.2.0-preview.11'
+      EPSILON_PREVIEW_VERSION: '0.2.0-preview.12'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -66,6 +66,7 @@ jobs:
           xvfb-run -a node scripts/sketch-e2e.mjs
           xvfb-run -a node scripts/draft-recovery-e2e.mjs
           xvfb-run -a node scripts/usability-e2e.mjs
+          xvfb-run -a node scripts/navigation-e2e.mjs
       - name: Exercise compiled Mac preview
         if: runner.os == 'macOS'
         run: |
@@ -81,6 +82,7 @@ jobs:
           node scripts/sketch-e2e.mjs
           node scripts/draft-recovery-e2e.mjs
           node scripts/usability-e2e.mjs
+          node scripts/navigation-e2e.mjs
       - name: Verify the Mac disk image and installed identity
         if: runner.os == 'macOS'
         shell: bash
@@ -117,6 +119,7 @@ jobs:
           node scripts/sketch-e2e.mjs
           node scripts/draft-recovery-e2e.mjs
           node scripts/usability-e2e.mjs
+          node scripts/navigation-e2e.mjs
       - name: Exercise packaged Linux preview
         if: runner.os == 'Linux'
         env:
@@ -139,6 +142,7 @@ jobs:
           xvfb-run -a node scripts/sketch-e2e.mjs
           xvfb-run -a node scripts/draft-recovery-e2e.mjs
           xvfb-run -a node scripts/usability-e2e.mjs
+          xvfb-run -a node scripts/navigation-e2e.mjs
       - name: Confirm stable files were not edited by packaging
         run: git diff --exit-code
       - name: Keep verification evidence
@@ -160,6 +164,7 @@ jobs:
             test-results/sketch-*.png
             test-results/draft-*.png
             test-results/usability-*.png
+            test-results/navigation-*.png
       - name: Keep reviewed-channel installers
         uses: actions/upload-artifact@v7.0.2
         with:

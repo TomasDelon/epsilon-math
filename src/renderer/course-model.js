@@ -259,7 +259,7 @@ export function endCourse(c,now=Date.now()){
   if(!validCourse(c)||!c.session)return c;
   const s=c.session;
   // Ending a displayed but unfinished question records exposure, not a failure.
-  const observed=['question','selfcheck'].includes(s.phase)?observe(s,'','skipped','skip',now).observations:s.observations;
+  const observed=['question','selfcheck'].includes(s.phase)?observe(s,s.draft,'skipped','skip',now).observations:s.observations;
   const next={...c,history:[...c.history,...observed],session:null};
   if(!validCourse(next))throw Error('Invalid course archive.');
   return next;

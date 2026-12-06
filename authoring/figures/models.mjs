@@ -12,9 +12,9 @@ export const models = Object.freeze({
   sequence: {
     id: 'sequence', title: 'Geometric sequence', formula: String.raw`u_n=3\left(\frac12\right)^n`,
     domain: { kind: 'integers', minimum: 0 }, initial: 3, ratio: 0.5, limit: 0,
-    viewport: { x: [-0.5, 6.5], y: [-0.3, 3.8] }, indices: [0, 1, 2, 3, 4, 5, 6],
+    viewport: { x: [-0.5, 4.65], y: [-0.35, 3.8] }, indices: [0, 1, 2, 3, 4],
     evaluate: n => 3 * (0.5 ** n),
-    questionAlt: 'Seven separate points of a geometric sequence, indexed from n equals 0. The points are not joined.',
+    questionAlt: 'Five separate points of a geometric sequence, indexed from n equals 0. The points are not joined.',
     correctionAlt: 'The sequence starts at index 0 with value 3 and halves each time. At index 4, u subscript 4 equals 3 over 16.',
   },
   tangent: {

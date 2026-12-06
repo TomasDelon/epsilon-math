@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -64,7 +65,7 @@ async function check(id,value=answers[id]){assert.ok(value!==undefined,id);await
 async function next(id){await click('continue');if(id)await ready(id);else await page.getByRole('heading',{name:'Session complete',exact:true}).waitFor();}
 async function finish(){await click('exit');await page.locator('.course-setup').waitFor();}
 async function end(){await page.locator('[data-action="course-end"]').click();await waitForNative(async()=>!(await window.epsilon.bootstrap()).state.previewCourse.session);await page.locator('.course-setup').waitFor();}
-async function skill(id,first){await page.locator('[data-cat="course-'+id+'"]').click();await ready(first);}
+async function skill(id,first){await chooseSkill(page,'[data-cat="course-'+id+'"]');await ready(first);}
 async function review(){
  await page.locator('[data-action="course-start"][data-kind="review"]').click();
  await page.locator('[data-lesson-item]').waitFor();

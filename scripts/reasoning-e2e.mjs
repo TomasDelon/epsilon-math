@@ -1,3 +1,4 @@
+import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -49,7 +50,7 @@ async function launch(){
 }
 async function open(){
   await page.locator('[data-nav="overview"]').click();
-  await page.locator('[data-cat="test-free-derivative"]').click();
+  await chooseSkill(page,'[data-cat="test-free-derivative"]');
   await page.locator('#mp-current').waitFor();
 }
 async function ready(){
@@ -100,7 +101,7 @@ async function fresh(){
     await window.epsilon.save({state:current.state,revision:current.revision});
   });
   await application.close();application=null;await launch();
-  await page.locator('[data-cat="test-free-derivative"]').waitFor();
+  await page.locator('.skill-browser').waitFor();
   await open();await ready();
 }
 async function layouts(name){
@@ -132,11 +133,11 @@ try{
   assert.equal(await page.locator('[data-nav]').count(),4);
   assert.equal(await page.locator('.category-grid .category-card').count(),69);
   // Keep a genuine v1 guided draft in the same profile throughout all new work.
-  await page.locator('[data-cat="test-function-study"]').click();
+  await chooseSkill(page,'[data-cat="test-function-study"]');
   await page.locator('math-field[data-mp-field="linear"]').waitFor();
   await page.locator('math-field[data-mp-field="linear"]').evaluate(el=>{el.value='3';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('[data-nav="overview"]').click();
-  await page.locator('.category-grid').waitFor();
+  await page.locator('.skill-browser').waitFor();
   legacy=(await snapshot()).state;
   assert.equal(legacy.previewMultipart.version,1);
   assert.equal(legacy.previewMultipart.draft.linear,'3');
@@ -187,7 +188,7 @@ try{
   await set(2,'=3-48x^{-2}');
   const unsavedValue=await line(2).evaluate(el=>el.getValue());
   await application.close();application=null;
-  await launch();await page.locator('.category-grid').waitFor();await open();await ready();
+  await launch();await page.locator('.skill-browser').waitFor();await open();await ready();
   assert.equal(await line(2).evaluate(el=>el.getValue()),unsavedValue);
   checks.push('One whole public question, no prescribed intermediate inputs; physical invisible quotes preserve the MathLive node; real equality alignment and Enter/Backspace cancellation; shared virtual New line keyboard; v1 draft and new raw LaTeX survive navigation and graceful restart.');
   // Feedback on a mathematically correct intermediate form stays editable and
@@ -232,7 +233,7 @@ try{
   await layouts('correction');
   const held=await state();
   await application.close();application=null;await launch();
-  await page.locator('.category-grid').waitFor();await open();
+  await page.locator('.skill-browser').waitFor();await open();
   await page.locator('#mp-current .mp-correction').waitFor();assert.deepEqual(await state(),held);
   await click('continue');await page.locator('#mp-summary').waitFor();
   s=await state();assert.equal(s.phase,'done');assert.equal(s.results.length,1);
@@ -267,7 +268,7 @@ try{
   await fresh();await click('reveal');await page.locator('#mp-current .mp-correction').waitFor();
   assert.equal((await state()).results[0].grading,'reveal');
   await page.locator('[data-nav="overview"]').click();
-  await page.locator('[data-cat="test-function-study"]').click();
+  await chooseSkill(page,'[data-cat="test-function-study"]');
   await page.locator('math-field[data-mp-field="linear"]').waitFor();
   assert.equal(await page.locator('math-field[data-mp-field="linear"]').evaluate(el=>el.getValue()),'3');
   await page.locator('math-field[data-mp-field="linear"]').click();
@@ -283,16 +284,16 @@ try{
     await window.epsilon.save({state:current.state,revision:current.revision});
   },incompatible);
   await application.close();application=null;await launch();
-  await page.locator('[data-cat="test-free-derivative"]').click();
+  await chooseSkill(page,'[data-cat="test-free-derivative"]');
   await page.getByRole('heading',{name:'Exercise unavailable'}).waitFor();
-  await click('exit');await page.locator('.category-grid').waitFor();
+  await click('exit');await page.locator('.skill-browser').waitFor();
   assert.deepEqual(await state(),incompatible);
-  await page.locator('[data-cat="test-free-derivative"]').click();
+  await chooseSkill(page,'[data-cat="test-free-derivative"]');
   await page.getByRole('heading',{name:'Exercise unavailable'}).waitFor();
   await page.locator('[data-nav="overview"]').click();
   assert.deepEqual(await state(),incompatible);
   await application.close();application=null;await launch();
-  await page.locator('.category-grid').waitFor();assert.deepEqual(await state(),incompatible);
+  await page.locator('.skill-browser').waitFor();assert.deepEqual(await state(),incompatible);
   checks.push('An unsupported future-format record remains intact and cannot trap Finish, navigation or graceful close.');
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
   const report={ok:true,platform:process.platform,kind,checks,rendererErrors:errors,remotePracticeRequests:requests};
