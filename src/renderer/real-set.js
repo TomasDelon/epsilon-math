@@ -1,3 +1,4 @@
+import {normalizeSetNotation} from './math-entry.js';
 // Bounded exact real-set input: finite rational endpoints, intervals, points and unions.
 // No evaluation of user code, numerical approximation or symbolic CAS.
 const MINUS={inf:-1},PLUS={inf:1};
@@ -50,8 +51,9 @@ function normalize(parts){
 }
 export function parseRealSet(raw){
   if(typeof raw!=='string'||!raw.trim())throw Error('Enter a set before checking.');
-  if(raw.length>220)throw Error('Shorten the set before checking.');
-  const s=raw.trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/ℝ/g,'R').replace(/\\infty/g,'inf').replace(/\\cup/g,'∪').replace(/\\emptyset/g,'∅');
+  if(raw.length>1000)throw Error('Shorten the set before checking.');
+  const s=normalizeSetNotation(raw);
+  if(s.length>220)throw Error('Shorten the set before checking.');
   if(['∅','{}','empty','emptyset'].includes(s.toLowerCase()))return [];
   if(s==='R'||s.toLowerCase()==='reals')return excluding([]);
   if(/^R\\\{[^{}]*\}$/.test(s)||/^R∖\{[^{}]*\}$/.test(s))return excluding(list(s.slice(2)));

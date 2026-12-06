@@ -38,3 +38,5 @@ The requested presentation correction is readable spacing between mathematical s
 2026-12-06: owner said “let’s go” after the usability assessment and proposed preview.11. This authorizes implementation, tests and a separate installable candidate. It does not record visual acceptance of the chat mockups or the installed result.
 
 2026-12-06: owner requested accumulated ergonomics changes to be implemented. Preview.12 groups skills, adds search and direct exam access, simplifies response instructions, compacts corrections, improves vertex and sequence examples, and bundles XCharter Math for native MathML. Full typography migration, owner visual acceptance and stable publication are not claimed. See [ERGONOMICS_PREVIEW12.md](ERGONOMICS_PREVIEW12.md).
+
+2026-12-06: preview.12 reviewed; owner requested correction of the jumping topic control, session-switch dialog, non-MathLive set input, missing diagrams and inconsistent Continue placement. Preview.12 is not visually approved. Preview.13 is a separate candidate with shared interaction contracts. See [INTERACTION_PREVIEW13.md](INTERACTION_PREVIEW13.md). Visual acceptance and stable promotion remain pending.

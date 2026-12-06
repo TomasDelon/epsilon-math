@@ -1,0 +1,3352 @@
+{
+  "schemaVersion": 1,
+  "engine": {
+    "name": "math-diagram-engine",
+    "version": "1.0.0",
+    "source": "Owner-maintained Mathematical Illustration Studio, external authoring input",
+    "distribution": "Engine source is not redistributed. Only new authored scenes and their SVG output belong to this repository.",
+    "mathjaxVersion": "3.2.2",
+    "sha256": {
+      "src/core.ts": "170247f0971fcfe75eb9863015d92b8ed3b4a5152958985af8a2d54ecb5edecb",
+      "src/geometry.ts": "07a62a5a75b3be28ceae73467e0960970ef8a3c0166d23a4531ae603686ba527",
+      "src/mathjax.ts": "fdc9daa37bb52aed838e5e9825b6c7f25f7a730a9a47c460fcf43de21d2987af"
+    }
+  },
+  "mathjax": {
+    "name": "mathjax-full",
+    "version": "3.2.2",
+    "license": "Apache-2.0"
+  },
+  "models": {
+    "set-s4-q-roots-d1": {
+      "id": "s4-q-roots-d1",
+      "answer": "{4,5}"
+    },
+    "set-s4-q-roots-p1": {
+      "id": "s4-q-roots-p1",
+      "answer": "{1/2,3}"
+    },
+    "set-s4-q-roots-p2": {
+      "id": "s4-q-roots-p2",
+      "answer": "{-5}"
+    },
+    "set-s4-q-roots-p3": {
+      "id": "s4-q-roots-p3",
+      "answer": "empty"
+    },
+    "set-s4-q-roots-p4": {
+      "id": "s4-q-roots-p4",
+      "answer": "{-2,3}"
+    },
+    "set-s4-q-roots-p5": {
+      "id": "s4-q-roots-p5",
+      "answer": "{-3/2}"
+    },
+    "set-s4-q-roots-l1": {
+      "id": "s4-q-roots-l1",
+      "answer": "{-3,6}"
+    },
+    "set-s4-q-roots-l2": {
+      "id": "s4-q-roots-l2",
+      "answer": "empty"
+    },
+    "set-s4-q-sign-d1": {
+      "id": "s4-q-sign-d1",
+      "answer": "(-inf,3)U(5,inf)"
+    },
+    "set-s4-q-sign-p1": {
+      "id": "s4-q-sign-p1",
+      "answer": "(2,5)"
+    },
+    "set-s4-q-sign-p2": {
+      "id": "s4-q-sign-p2",
+      "answer": "R\\{-3}"
+    },
+    "set-s4-q-sign-p3": {
+      "id": "s4-q-sign-p3",
+      "answer": "empty"
+    },
+    "set-s4-q-sign-p4": {
+      "id": "s4-q-sign-p4",
+      "answer": "R\\{6}"
+    },
+    "set-s4-q-sign-p5": {
+      "id": "s4-q-sign-p5",
+      "answer": "empty"
+    },
+    "set-s4-q-sign-l1": {
+      "id": "s4-q-sign-l1",
+      "answer": "(-inf,-3)U(2,inf)"
+    },
+    "set-s4-q-sign-l2": {
+      "id": "s4-q-sign-l2",
+      "answer": "(-inf,-3)U(-2,inf)"
+    },
+    "set-s4-q-ineq-d1": {
+      "id": "s4-q-ineq-d1",
+      "answer": "[4,7]"
+    },
+    "set-s4-q-ineq-p1": {
+      "id": "s4-q-ineq-p1",
+      "answer": "[2,5]"
+    },
+    "set-s4-q-ineq-p2": {
+      "id": "s4-q-ineq-p2",
+      "answer": "{7}"
+    },
+    "set-s4-q-ineq-p3": {
+      "id": "s4-q-ineq-p3",
+      "answer": "{4}"
+    },
+    "set-s4-q-ineq-p4": {
+      "id": "s4-q-ineq-p4",
+      "answer": "empty"
+    },
+    "set-s4-q-ineq-p5": {
+      "id": "s4-q-ineq-p5",
+      "answer": "R"
+    },
+    "set-s4-q-ineq-l1": {
+      "id": "s4-q-ineq-l1",
+      "answer": "(-inf,-3]U[5,inf)"
+    },
+    "set-s4-q-ineq-l2": {
+      "id": "s4-q-ineq-l2",
+      "answer": "(-inf,-4)U(1,inf)"
+    },
+    "set-s4-r-sqrt-d1": {
+      "id": "s4-r-sqrt-d1",
+      "answer": "[4,inf)"
+    },
+    "set-s4-r-sqrt-p1": {
+      "id": "s4-r-sqrt-p1",
+      "answer": "[7/5,inf)"
+    },
+    "set-s4-r-sqrt-p2": {
+      "id": "s4-r-sqrt-p2",
+      "answer": "(-inf,6]"
+    },
+    "set-s4-r-sqrt-p3": {
+      "id": "s4-r-sqrt-p3",
+      "answer": "(-9/2,inf)"
+    },
+    "set-s4-r-sqrt-p4": {
+      "id": "s4-r-sqrt-p4",
+      "answer": "(-inf,5/2)"
+    },
+    "set-s4-r-sqrt-p5": {
+      "id": "s4-r-sqrt-p5",
+      "answer": "[-2,inf)"
+    },
+    "set-s4-r-sqrt-l1": {
+      "id": "s4-r-sqrt-l1",
+      "answer": "(5/6,inf)"
+    },
+    "set-s4-r-sqrt-l2": {
+      "id": "s4-r-sqrt-l2",
+      "answer": "(-inf,21/5]"
+    },
+    "set-s4-r-den-d1": {
+      "id": "s4-r-den-d1",
+      "answer": "R\\{-3,5}"
+    },
+    "set-s4-r-den-p1": {
+      "id": "s4-r-den-p1",
+      "answer": "R\\{2,7}"
+    },
+    "set-s4-r-den-p2": {
+      "id": "s4-r-den-p2",
+      "answer": "R\\{-4,-1}"
+    },
+    "set-s4-r-den-p3": {
+      "id": "s4-r-den-p3",
+      "answer": "R\\{6}"
+    },
+    "set-s4-r-den-p4": {
+      "id": "s4-r-den-p4",
+      "answer": "R\\{3,8}"
+    },
+    "set-s4-r-den-p5": {
+      "id": "s4-r-den-p5",
+      "answer": "R\\{-7,2}"
+    },
+    "set-s4-r-den-l1": {
+      "id": "s4-r-den-l1",
+      "answer": "R\\{1,9}"
+    },
+    "set-s4-r-den-l2": {
+      "id": "s4-r-den-l2",
+      "answer": "R\\{-5,-2}"
+    },
+    "set-s4-r-log-d1": {
+      "id": "s4-r-log-d1",
+      "answer": "(9/2,inf)"
+    },
+    "set-s4-r-log-p1": {
+      "id": "s4-r-log-p1",
+      "answer": "(-inf,5)"
+    },
+    "set-s4-r-log-p2": {
+      "id": "s4-r-log-p2",
+      "answer": "(-inf,2)U(7,inf)"
+    },
+    "set-s4-r-log-p3": {
+      "id": "s4-r-log-p3",
+      "answer": "(2,8)"
+    },
+    "set-s4-r-log-p4": {
+      "id": "s4-r-log-p4",
+      "answer": "R\\{4}"
+    },
+    "set-s4-r-log-p5": {
+      "id": "s4-r-log-p5",
+      "answer": "R"
+    },
+    "set-s4-r-log-l1": {
+      "id": "s4-r-log-l1",
+      "answer": "(-inf,1)U(3,inf)"
+    },
+    "set-s4-r-log-l2": {
+      "id": "s4-r-log-l2",
+      "answer": "empty"
+    },
+    "set-s4-r-domain-d1": {
+      "id": "s4-r-domain-d1",
+      "answer": "R"
+    },
+    "set-s4-r-domain-p1": {
+      "id": "s4-r-domain-p1",
+      "answer": "R"
+    },
+    "set-s4-r-domain-p2": {
+      "id": "s4-r-domain-p2",
+      "answer": "R\\{6}"
+    },
+    "set-s4-r-domain-p3": {
+      "id": "s4-r-domain-p3",
+      "answer": "[-3,5)U(5,inf)"
+    },
+    "set-s4-r-domain-p4": {
+      "id": "s4-r-domain-p4",
+      "answer": "(2,8)U(8,inf)"
+    },
+    "set-s4-r-domain-p5": {
+      "id": "s4-r-domain-p5",
+      "answer": "(-1,10]"
+    },
+    "set-s4-r-domain-l1": {
+      "id": "s4-r-domain-l1",
+      "answer": "R\\{-9}"
+    },
+    "set-s4-r-domain-l2": {
+      "id": "s4-r-domain-l2",
+      "answer": "[4,7)U(7,inf)"
+    },
+    "set-s4-r-domain-r1": {
+      "id": "s4-r-domain-r1",
+      "answer": "R"
+    },
+    "set-s4-r-domain-r2": {
+      "id": "s4-r-domain-r2",
+      "answer": "R"
+    },
+    "set-s4-r-equations-d1": {
+      "id": "s4-r-equations-d1",
+      "answer": "{14}"
+    },
+    "set-s4-r-equations-p1": {
+      "id": "s4-r-equations-p1",
+      "answer": "{3}"
+    },
+    "set-s4-r-equations-p2": {
+      "id": "s4-r-equations-p2",
+      "answer": "{5}"
+    },
+    "set-s4-r-equations-p3": {
+      "id": "s4-r-equations-p3",
+      "answer": "empty"
+    },
+    "set-s4-r-equations-l1": {
+      "id": "s4-r-equations-l1",
+      "answer": "{8}"
+    },
+    "set-s4-r-equations-l2": {
+      "id": "s4-r-equations-l2",
+      "answer": "{2}"
+    },
+    "set-s4-r-logineq-d1": {
+      "id": "s4-r-logineq-d1",
+      "answer": "[4,inf)"
+    },
+    "set-s4-r-logineq-p1": {
+      "id": "s4-r-logineq-p1",
+      "answer": "(-inf,3)"
+    },
+    "set-s4-r-logineq-p2": {
+      "id": "s4-r-logineq-p2",
+      "answer": "(-3/4,-1/2)"
+    },
+    "set-s4-r-logineq-p3": {
+      "id": "s4-r-logineq-p3",
+      "answer": "[4,9/2)"
+    },
+    "set-s4-r-logineq-p4": {
+      "id": "s4-r-logineq-p4",
+      "answer": "(9/5,inf)"
+    },
+    "set-s4-r-logineq-p5": {
+      "id": "s4-r-logineq-p5",
+      "answer": "(-7/3,-2]"
+    },
+    "set-s4-r-logineq-l1": {
+      "id": "s4-r-logineq-l1",
+      "answer": "(-inf,7/2]"
+    },
+    "set-s4-r-logineq-l2": {
+      "id": "s4-r-logineq-l2",
+      "answer": "(5/6,1)"
+    },
+    "set-s4-r-logineq-r1": {
+      "id": "s4-r-logineq-r1",
+      "answer": "(0,1)"
+    },
+    "set-s4-r-logineq-r2": {
+      "id": "s4-r-logineq-r2",
+      "answer": "(1,inf)"
+    },
+    "set-s4-r-logineq-r3": {
+      "id": "s4-r-logineq-r3",
+      "answer": "(0,1)"
+    },
+    "set-s4-r-logineq-r4": {
+      "id": "s4-r-logineq-r4",
+      "answer": "(1,inf)"
+    },
+    "set-s5-f-eq-d1": {
+      "id": "s5-f-eq-d1",
+      "answer": "{6}"
+    },
+    "set-s5-f-eq-d2": {
+      "id": "s5-f-eq-d2",
+      "answer": "{-5}"
+    },
+    "set-s5-f-eq-p1": {
+      "id": "s5-f-eq-p1",
+      "answer": "{-3}"
+    },
+    "set-s5-f-eq-p2": {
+      "id": "s5-f-eq-p2",
+      "answer": "{-3}"
+    },
+    "set-s5-f-eq-p3": {
+      "id": "s5-f-eq-p3",
+      "answer": "{7/2}"
+    },
+    "set-s5-f-eq-p4": {
+      "id": "s5-f-eq-p4",
+      "answer": "{-2}"
+    },
+    "set-s5-f-eq-l1": {
+      "id": "s5-f-eq-l1",
+      "answer": "{2}"
+    },
+    "set-s5-f-eq-l2": {
+      "id": "s5-f-eq-l2",
+      "answer": "{3}"
+    },
+    "set-s5-f-eq-zero-product-r1": {
+      "id": "s5-f-eq-zero-product-r1",
+      "answer": "{6,-7}"
+    },
+    "set-s5-f-eq-zero-product-r2": {
+      "id": "s5-f-eq-zero-product-r2",
+      "answer": "{8,-3}"
+    },
+    "set-s5-f-ineq-d1": {
+      "id": "s5-f-ineq-d1",
+      "answer": "[-3,inf)"
+    },
+    "set-s5-f-ineq-d2": {
+      "id": "s5-f-ineq-d2",
+      "answer": "(-inf,5)"
+    },
+    "set-s5-f-ineq-p1": {
+      "id": "s5-f-ineq-p1",
+      "answer": "(-3,inf)"
+    },
+    "set-s5-f-ineq-p2": {
+      "id": "s5-f-ineq-p2",
+      "answer": "(-inf,3]"
+    },
+    "set-s5-f-ineq-p3": {
+      "id": "s5-f-ineq-p3",
+      "answer": "[2,inf)"
+    },
+    "set-s5-f-ineq-p4": {
+      "id": "s5-f-ineq-p4",
+      "answer": "(-inf,2)"
+    },
+    "set-s5-f-ineq-l1": {
+      "id": "s5-f-ineq-l1",
+      "answer": "(-2,inf)"
+    },
+    "set-s5-f-ineq-l2": {
+      "id": "s5-f-ineq-l2",
+      "answer": "(-inf,3]"
+    },
+    "set-s5-f-interval-d1": {
+      "id": "s5-f-interval-d1",
+      "answer": "(-5,8]"
+    },
+    "set-s5-f-interval-d2": {
+      "id": "s5-f-interval-d2",
+      "answer": "[-7,3)"
+    },
+    "set-s5-f-interval-p1": {
+      "id": "s5-f-interval-p1",
+      "answer": "[2,11]"
+    },
+    "set-s5-f-interval-p2": {
+      "id": "s5-f-interval-p2",
+      "answer": "(-9,-2)"
+    },
+    "set-s5-f-interval-p3": {
+      "id": "s5-f-interval-p3",
+      "answer": "[-3,12)"
+    },
+    "set-s5-f-interval-p4": {
+      "id": "s5-f-interval-p4",
+      "answer": "(4,15]"
+    },
+    "set-s5-f-interval-l1": {
+      "id": "s5-f-interval-l1",
+      "answer": "(-8,6]"
+    },
+    "set-s5-f-interval-l2": {
+      "id": "s5-f-interval-l2",
+      "answer": "[1,14)"
+    },
+    "set-s5-q-profit-d1": {
+      "id": "s5-q-profit-d1",
+      "answer": "(4,9)"
+    },
+    "set-s5-q-profit-d2": {
+      "id": "s5-q-profit-d2",
+      "answer": "(2,11)"
+    },
+    "set-s5-q-profit-p1": {
+      "id": "s5-q-profit-p1",
+      "answer": "(5,12)"
+    },
+    "set-s5-q-profit-p2": {
+      "id": "s5-q-profit-p2",
+      "answer": "(3,14)"
+    },
+    "set-s5-q-profit-p3": {
+      "id": "s5-q-profit-p3",
+      "answer": "(6,15)"
+    },
+    "set-s5-q-profit-p4": {
+      "id": "s5-q-profit-p4",
+      "answer": "(7,18)"
+    },
+    "set-s5-q-profit-l1": {
+      "id": "s5-q-profit-l1",
+      "answer": "(8,19)"
+    },
+    "set-s5-q-profit-l2": {
+      "id": "s5-q-profit-l2",
+      "answer": "(9,21)"
+    },
+    "set-s5-d-basic-root-domain-r1": {
+      "id": "s5-d-basic-root-domain-r1",
+      "answer": "(0,inf)"
+    },
+    "set-s5-d-basic-root-domain-r2": {
+      "id": "s5-d-basic-root-domain-r2",
+      "answer": "(0,inf)"
+    },
+    "set-s5-o-sign-d1": {
+      "id": "s5-o-sign-d1",
+      "answer": "(-inf,2)U(9,inf)"
+    },
+    "set-s5-o-sign-d2": {
+      "id": "s5-o-sign-d2",
+      "answer": "(4,11)"
+    },
+    "set-s5-o-sign-p1": {
+      "id": "s5-o-sign-p1",
+      "answer": "(3,12)"
+    },
+    "set-s5-o-sign-p2": {
+      "id": "s5-o-sign-p2",
+      "answer": "(-inf,5)U(14,inf)"
+    },
+    "set-s5-o-sign-p3": {
+      "id": "s5-o-sign-p3",
+      "answer": "(-inf,6)U(17,inf)"
+    },
+    "set-s5-o-sign-p4": {
+      "id": "s5-o-sign-p4",
+      "answer": "(7,19)"
+    },
+    "set-s5-o-sign-l1": {
+      "id": "s5-o-sign-l1",
+      "answer": "(8,21)"
+    },
+    "set-s5-o-sign-l2": {
+      "id": "s5-o-sign-l2",
+      "answer": "(-inf,9)U(23,inf)"
+    },
+    "set-s5-r-affine-constant-p1": {
+      "id": "s5-r-affine-constant-p1",
+      "answer": "empty"
+    },
+    "set-s5-r-affine-constant-p2": {
+      "id": "s5-r-affine-constant-p2",
+      "answer": "R"
+    },
+    "set-s5-r-affine-constant-l1": {
+      "id": "s5-r-affine-constant-l1",
+      "answer": "empty"
+    },
+    "set-s5-r-affine-constant-l2": {
+      "id": "s5-r-affine-constant-l2",
+      "answer": "R"
+    },
+    "set-s5-r-equations-no-solution-p1": {
+      "id": "s5-r-equations-no-solution-p1",
+      "answer": "empty"
+    },
+    "set-s5-r-equations-no-solution-p2": {
+      "id": "s5-r-equations-no-solution-p2",
+      "answer": "empty"
+    },
+    "set-s5-r-equations-no-solution-l1": {
+      "id": "s5-r-equations-no-solution-l1",
+      "answer": "empty"
+    },
+    "set-s5-r-equations-no-solution-l2": {
+      "id": "s5-r-equations-no-solution-l2",
+      "answer": "empty"
+    }
+  },
+  "figures": [
+    {
+      "id": "set-s4-q-roots-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-d1-correction-light.svg",
+      "sha256": "c055edcda979270a259088d3db65553aaa2ce8087142ec9f3d97ffff32f823a9",
+      "bytes": 4265,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {4,5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-d1-correction-dark.svg",
+      "sha256": "1fd7f6430f986c1f9f47b5829fda9ad93d01e1a28ce9e05e6ed663982d82143a",
+      "bytes": 4264,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {4,5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-p1-correction-light.svg",
+      "sha256": "c88871ee693060bdbb792f40a31496da98898bc9868755d1ecc99176444fd03b",
+      "bytes": 5119,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {1/2,3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-p1-correction-dark.svg",
+      "sha256": "66833a3f59dadabcfd838b52e372f826c5461dbaa05faf6ac9591bfba7d3e3a2",
+      "bytes": 5118,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {1/2,3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-p2-correction-light.svg",
+      "sha256": "5780310df000aa2d5c2a0e351b5ad17843e30e0e6ca9ffeab1c909aff7db12d6",
+      "bytes": 3509,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-p2-correction-dark.svg",
+      "sha256": "05c365cfcb1b95c7c97ae360a2e1bc3d09f0ec7a021ae336d4f12a110a785351",
+      "bytes": 3508,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-p3-correction-light.svg",
+      "sha256": "05dd92017f5d200b49e0012a2389f06df9ed81ebae641e723e5891e192df3c25",
+      "bytes": 3445,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-p3-correction-dark.svg",
+      "sha256": "cfebad3cf6b404e70d9e845ee6b4ecf13eb51c6d39261abdd7c56a85af0a12e4",
+      "bytes": 3444,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-p4-correction-light.svg",
+      "sha256": "26e5b7cc8a734dc306c3808c660abb4bc3d27ed0fa0029cfe69854259e1ba283",
+      "bytes": 4768,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-2,3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-p4-correction-dark.svg",
+      "sha256": "fbf466b6fba09514a2703facd15f9db4e41222eb02b3549de490145490dfa27f",
+      "bytes": 4767,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-2,3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-p5-correction-light.svg",
+      "sha256": "c22d51a7cd493c7b0a0ed5c6234b81d532166cb73b19dcb12d889df54f98863b",
+      "bytes": 4394,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3/2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-p5-correction-dark.svg",
+      "sha256": "7ef62c3d6272f86364c4cfd5e9474b6512d1c7eac7b886ee9ccf657e55f13677",
+      "bytes": 4393,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3/2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-l1-correction-light.svg",
+      "sha256": "0838e5adbb2476a95059519cc50cf128863335583c284e4938c462237df7f317",
+      "bytes": 4827,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3,6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-l1-correction-dark.svg",
+      "sha256": "87d7a2c3886fb8d45a92f8a213ca2c6d8756921dc4db5e57dc5bedff548fd79f",
+      "bytes": 4826,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3,6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-roots-l2-correction-light.svg",
+      "sha256": "18d982ae7c55c4f5d00f58dc0bfc5b8116dfc266060effc81e261313d13f4fef",
+      "bytes": 3445,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-roots-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-roots-l2-correction-dark.svg",
+      "sha256": "1fe5591156cffff604722d73467757bd42633ea2dadd1038e693b74715c38c13",
+      "bytes": 3444,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-d1-correction-light.svg",
+      "sha256": "9faf3df44943ec5aa7112df8ff415762759d21582414844fe229ca0b2b1df6a4",
+      "bytes": 5651,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3)U(5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-d1-correction-dark.svg",
+      "sha256": "baa76eef0a42bcdd02784bc337c7e41c26bdec21078f2b8c92aad5872dcbefdd",
+      "bytes": 5650,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3)U(5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-p1-correction-light.svg",
+      "sha256": "75a7cdcea68310370c3e80dc2911f7ab42e393f34ee30aa5dddb733fd233c2ee",
+      "bytes": 4709,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,5). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-p1-correction-dark.svg",
+      "sha256": "b663f5813ec1c4d123f0c2fc2e88f086f3f3f55ba428d59d570b01ef02c1e02b",
+      "bytes": 4708,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,5). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-p2-correction-light.svg",
+      "sha256": "cc82331c57405270b617aa14f71ffb14ef69329383bd17f009655bea8235a940",
+      "bytes": 4612,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-p2-correction-dark.svg",
+      "sha256": "860d095ce0a279464c0eddd5b70893202dcbfbb7abf8e8bad680eeef12c14b19",
+      "bytes": 4611,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-p3-correction-light.svg",
+      "sha256": "efc88858310b5845ae2c3ef3e33897555d5e0e618648d5ebf7c4b4919a932ddc",
+      "bytes": 3444,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-p3-correction-dark.svg",
+      "sha256": "a731876b9ca3547c6a5d2dec84e597016026cdf51444c04d7458b3fbac3fe0cf",
+      "bytes": 3443,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-p4-correction-light.svg",
+      "sha256": "b9e346adefed965e750cd29a31291fa28b46646751422ce9790aa45347e0e0a3",
+      "bytes": 4322,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-p4-correction-dark.svg",
+      "sha256": "077d071a3c7858605d367b28b1387f61c1d2e715fb8c351b4ab4b9729b1c8add",
+      "bytes": 4321,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-p5-correction-light.svg",
+      "sha256": "ed5e16e538dfabfbaad1d0acac2873b9818d5d295c656aeb52cde18c3757eec6",
+      "bytes": 3444,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-p5-correction-dark.svg",
+      "sha256": "24250d0800e06ff77576883147193b7bbff60a43b8d0efa3cf309ffd44449e29",
+      "bytes": 3443,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-l1-correction-light.svg",
+      "sha256": "be7acb04a2badc56c841e6c82c662270143798f5454e4e11d86867060de95c59",
+      "bytes": 5764,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-3)U(2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-l1-correction-dark.svg",
+      "sha256": "d5c56e6fd4da349223b617d9cf6025fda3f108148cedf8971f0650eae3b31080",
+      "bytes": 5763,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-3)U(2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-sign-l2-correction-light.svg",
+      "sha256": "05efda55810829cd4c832bc226f4623ebf1db1220f5e3e21a33968df4033cdfc",
+      "bytes": 5925,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-3)U(-2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-sign-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-sign-l2-correction-dark.svg",
+      "sha256": "c4fa304dc55ef69b7aa64b35feb812de4d33e0d22fd34d33d9b65bcba4c914bf",
+      "bytes": 5924,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-3)U(-2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-d1-correction-light.svg",
+      "sha256": "aeadc5d828a7baba80f062dc21f2574194ba3fc71c9409cd1d2b67944ee508fe",
+      "bytes": 4364,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,7]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-d1-correction-dark.svg",
+      "sha256": "6ceb5daf5e54f771bda36c632b945318000dbbbe773f1769e22694c814883997",
+      "bytes": 4363,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,7]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-p1-correction-light.svg",
+      "sha256": "c889f8d3302873ead11a838767978f518702aea5609c9912ac1589ae0c0a999c",
+      "bytes": 4711,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [2,5]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-p1-correction-dark.svg",
+      "sha256": "2a51a2835a99396d0cdc25647721807eb7c5f42e0e9d91a280b98bf8ceb46550",
+      "bytes": 4710,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [2,5]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-p2-correction-light.svg",
+      "sha256": "95a63f8f36ea7527d844b5683331c49b236e341788c5921dcac2583a7950ff78",
+      "bytes": 3203,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {7}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-p2-correction-dark.svg",
+      "sha256": "eaf7ead68f252af1e77880dbb53257313793282287cf896416588d219f545766",
+      "bytes": 3202,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {7}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-p3-correction-light.svg",
+      "sha256": "9be38006bc115b8096cc3c7d1e76252fb66606732694127ac504b0a5ee372bf3",
+      "bytes": 3114,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {4}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-p3-correction-dark.svg",
+      "sha256": "c0577c6cc3c7387a4fa84b4fbe2f62dc65c9fb5c88598f9460931e5bda11ee51",
+      "bytes": 3113,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {4}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-p4-correction-light.svg",
+      "sha256": "212c27d96aeb14883dfbc8499d5add7851c10b795c631ef97ce748dd94d3d41c",
+      "bytes": 3444,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-p4-correction-dark.svg",
+      "sha256": "a9bee46397e8fe97f0aa4f64160911a608f8561b26ff09011dfb21b219780ccf",
+      "bytes": 3443,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-p5-correction-light.svg",
+      "sha256": "a580934156a930a3a1418911023db59c611b35c1de99f8cdb5ec8a77f65c29d4",
+      "bytes": 4544,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-p5-correction-dark.svg",
+      "sha256": "7aa0995afd4a3a20484f2c139b121a0af5c6d1bac1306abbb597853173a81b25",
+      "bytes": 4543,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-l1-correction-light.svg",
+      "sha256": "2c1fab4ef6ba5e0edb38d7ec5e937b5e546dd0002828cec4808122bf5e02e343",
+      "bytes": 5810,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-3]U[5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-l1-correction-dark.svg",
+      "sha256": "3e06ea57c3092a673ae9012ce9c21fe2e4b3daa5b953ed93888dd1c5955b5dd9",
+      "bytes": 5809,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-3]U[5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-q-ineq-l2-correction-light.svg",
+      "sha256": "7c9ac72f15f3a2ffb8a2954cb1151db0770817cefda8b9cd48de3c70af817313",
+      "bytes": 5172,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-4)U(1,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-q-ineq-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-q-ineq-l2-correction-dark.svg",
+      "sha256": "487d30e3582186d7457e598e5da92bf37f06bc44117a7f4e3aac79eaf118d3c6",
+      "bytes": 5171,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,-4)U(1,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-d1-correction-light.svg",
+      "sha256": "beb295e12a1fe41f48a3b29f4dbec889ea77629b7bfb4e0c99c6bc37e64cffcd",
+      "bytes": 3613,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-d1-correction-dark.svg",
+      "sha256": "47c2bfe4e72aa5a137deb0e379642543963ce4b6db5dea7ac4fbb62815efdb57",
+      "bytes": 3612,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-p1-correction-light.svg",
+      "sha256": "89e388231c70490d23253dfccbbbd7df9117dd9a6443128bb8e5a82b88e1f0a3",
+      "bytes": 4445,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [7/5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-p1-correction-dark.svg",
+      "sha256": "6408e00cc37e2e19e14ab67e042653690a37c314693040a9e3f76330f8dd3c47",
+      "bytes": 4444,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [7/5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-p2-correction-light.svg",
+      "sha256": "a15723087c18d767728732cf490ce1c6b20e7ae5fdd5fbb247e3ab96d39209ab",
+      "bytes": 3844,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,6]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-p2-correction-dark.svg",
+      "sha256": "d229423389ef49128398bae60d19f0f30e38a1f32e84dcddda3394ec25496009",
+      "bytes": 3843,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,6]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-p3-correction-light.svg",
+      "sha256": "7d376f7a5e94d084cfe659ec38e634a7a26ee7c5d982fb3c0c06288b08fe8282",
+      "bytes": 4775,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-9/2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-p3-correction-dark.svg",
+      "sha256": "f15a00c500507d80210fd3a7d587249db21beeb059fd06fb303441831f2f3b96",
+      "bytes": 4774,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-9/2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-p4-correction-light.svg",
+      "sha256": "1892f1b983d7f2cfce913eca7f330ea8de98de7b561a6581b301667303012ea9",
+      "bytes": 4542,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5/2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-p4-correction-dark.svg",
+      "sha256": "61b8b1133a454c621dd75c5bf16ee2fed2fe398194a115d56dc78dc8605f9d31",
+      "bytes": 4541,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5/2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-p5-correction-light.svg",
+      "sha256": "3591d967ac51e23ed15243cc3675152c433b8e4bafbe2f56cd58491a1d713643",
+      "bytes": 3978,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-p5-correction-dark.svg",
+      "sha256": "62df7200decabe003add1307570b2170b8c393458dc747bf0390a6d3a035a9f6",
+      "bytes": 3977,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-l1-correction-light.svg",
+      "sha256": "df206c204b610e282ea1bd928edb1a62ae6e8ce31c899fe23d7b3087a9487eb3",
+      "bytes": 4605,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (5/6,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-l1-correction-dark.svg",
+      "sha256": "d2e625ef032ad40e57e828a037c29701b1d7ecffb28c5c972d587700f712d1c7",
+      "bytes": 4604,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (5/6,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-sqrt-l2-correction-light.svg",
+      "sha256": "55081b43a46fd83ca07b0cb9e1f677d6567d979b387d72f46190b1734ba8c263",
+      "bytes": 4890,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,21/5]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-sqrt-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-sqrt-l2-correction-dark.svg",
+      "sha256": "c50a09ac53dec15474fe43aa8ea58beeab02187ce924ebcd92affcb8042dd16b",
+      "bytes": 4889,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,21/5]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-d1-correction-light.svg",
+      "sha256": "a8fced8b2b3c4a736dbe9fc974ccc03cba2deced83751fc0b2b464456d6bd851",
+      "bytes": 6046,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-3,5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-d1-correction-dark.svg",
+      "sha256": "688e9058953e467a65377613d3b56914f4c1ef0dbdca4188ba79ade1d6a920a2",
+      "bytes": 6045,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-3,5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-p1-correction-light.svg",
+      "sha256": "1e402937e1e8b7eab2ad1a845864f48b982c8b57a0aac94b83e1d2df0a4fe6e1",
+      "bytes": 5554,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{2,7}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-p1-correction-dark.svg",
+      "sha256": "fab97173746d8a0f33cd476b3ece0c2e5559f2254307aad5326e49877a4b4ed6",
+      "bytes": 5553,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{2,7}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-p2-correction-light.svg",
+      "sha256": "4165b29191ab41483f7c5a92234a41cc56a7eabe2e873c5c533342ed271b4b5a",
+      "bytes": 5573,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-4,-1}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-p2-correction-dark.svg",
+      "sha256": "84200596afc72234c393d9a416a9792215c9ce956b1cd543c13514ab9bd72206",
+      "bytes": 5572,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-4,-1}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-p3-correction-light.svg",
+      "sha256": "c42fad05cbbf41c36682126256d059749499dafbf5e74e7fbc12eef3ea792438",
+      "bytes": 4321,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-p3-correction-dark.svg",
+      "sha256": "e2ce8849868074d7aef195ddf27ade8425eb629c62991aec02da47e6a65f16ab",
+      "bytes": 4320,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-p4-correction-light.svg",
+      "sha256": "f876ca74f2fa544a8eeea18d05fa8deff9e81881368e92ec3bc1f2ab03da5550",
+      "bytes": 6023,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{3,8}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-p4-correction-dark.svg",
+      "sha256": "a252abd70de9064516a3cad7bc18493bc4e09b6cb1a748a1f65d632ff98b3219",
+      "bytes": 6022,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{3,8}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-p5-correction-light.svg",
+      "sha256": "03e8f646493b4c601b24c2e3ef53aef08d5ab9aa7c525bf8344fcabfd6799594",
+      "bytes": 5716,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-7,2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-p5-correction-dark.svg",
+      "sha256": "3a4587a7fba4d5c8da30304d169aa1781bfde4841cadae12f001cc8cc5d6b589",
+      "bytes": 5715,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-7,2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-l1-correction-light.svg",
+      "sha256": "13b83889605bcc2354b6b1af16397c609f59df127a6036ae02137f76146fceca",
+      "bytes": 5536,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{1,9}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-l1-correction-dark.svg",
+      "sha256": "7892a6f06eb645b574f237596522ef4c0ee6ed837ccb78326edd79cf9caba799",
+      "bytes": 5535,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{1,9}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-den-l2-correction-light.svg",
+      "sha256": "7f2ed0ff7a754cdaf123b15acc95a5bf4ea87d4778d33235c29e82ba8adf1605",
+      "bytes": 6023,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-5,-2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-den-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-den-l2-correction-dark.svg",
+      "sha256": "3fc406f8995da2b1fbe35a83be0cbcde0b4173e1d6e7d4a51fa9953049d56986",
+      "bytes": 6022,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-5,-2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-d1-correction-light.svg",
+      "sha256": "2ebed26a9681606fa3f3707bf96ebe6c749e9a23fe633f207075f6c8beb72d4f",
+      "bytes": 4583,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (9/2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-d1-correction-dark.svg",
+      "sha256": "2419f68cd732b40c10a25637cab2c0c9f5c8ff389d3854c092401f679ce9e59a",
+      "bytes": 4582,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (9/2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-p1-correction-light.svg",
+      "sha256": "09846aa9c76fcd9ecaffb855b4a31b4ab6d45770a984e3083e88bd488071d531",
+      "bytes": 3828,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-p1-correction-dark.svg",
+      "sha256": "889873c5923f2d9a0e13430a5aa3047b93e9daaed5f38a9a52a4fd682ee9501a",
+      "bytes": 3827,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-p2-correction-light.svg",
+      "sha256": "dfcaaeda3001af7e05e8a0a7b3912978721f25a8f51939c0fe76a675252c00d1",
+      "bytes": 5315,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,2)U(7,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-p2-correction-dark.svg",
+      "sha256": "06b054c081e8c1308ae611499fff04aeeba84271ea95fe12263d78b678ebfd7d",
+      "bytes": 5314,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,2)U(7,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-p3-correction-light.svg",
+      "sha256": "f08d694fe57ce4335d5081309086b9f13a3b5fe9ecd3ac9fa15f062dc8a293dd",
+      "bytes": 4844,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,8). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-p3-correction-dark.svg",
+      "sha256": "db9f6d272c3ccf1d65fcefe0f6f9b2c1a07c08f899e026135e0514fe1e770237",
+      "bytes": 4843,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,8). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-p4-correction-light.svg",
+      "sha256": "75cc3900a83e26f971d29ca8ac81853a4371b73a5d3d3a59a3701a7b35afeae5",
+      "bytes": 4101,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{4}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-p4-correction-dark.svg",
+      "sha256": "e3980f7a86a84b3474be4094b039c6a6db6f04e8f92565db6105404f9c21ce21",
+      "bytes": 4100,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{4}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-p5-correction-light.svg",
+      "sha256": "a7ddd9b583cbaa4213fa5cc38148ec255ed1b745afab94101a4ec6adaf0a7e9a",
+      "bytes": 4543,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-p5-correction-dark.svg",
+      "sha256": "851be44c83a2bcd1c85497b4067c7368a54a1909e2f53f100a43a28aeb082b78",
+      "bytes": 4542,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-l1-correction-light.svg",
+      "sha256": "0e153f06c7c3af5f8f475a871cfa670e5528cbc632613c29a4b6ee8dc92c74f4",
+      "bytes": 5400,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,1)U(3,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-l1-correction-dark.svg",
+      "sha256": "09eb2736bb9cb145f4bdd604ef83f1ec8e14e0fb917503d7b035f735d31ce183",
+      "bytes": 5399,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,1)U(3,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-log-l2-correction-light.svg",
+      "sha256": "3e72073050f08dd93e14ddefd707f43aac8cc21c8332416bd3acff9a8ec69262",
+      "bytes": 3443,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-log-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-log-l2-correction-dark.svg",
+      "sha256": "abff4581391d822027cf12e1c448ac666b361e6a1f5cb62675d97ab357fe19f0",
+      "bytes": 3442,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-d1-correction-light.svg",
+      "sha256": "353f889a76f7c6dee06f98d3e3170d152de0c26207772c5423163f270967e8f6",
+      "bytes": 4546,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-d1-correction-dark.svg",
+      "sha256": "561d1a3fc2eb369092d6a050e81b4514295b2ce16b58e3ceb0bb7e88a815ed07",
+      "bytes": 4545,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-p1-correction-light.svg",
+      "sha256": "7dc8fb2a75be7bccc724d907329f352730a9db18cd05b8854420749cd0e3b566",
+      "bytes": 4546,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-p1-correction-dark.svg",
+      "sha256": "9ee190ad4c1b6dbf5b2c1cddd0a6514aa68f482a7c5d47e2349b3b0d709b25c0",
+      "bytes": 4545,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-p2-correction-light.svg",
+      "sha256": "ceee6e771085a3f1ec48f6ed0ec6754718ca3348b7f1268f9c2a7e15ef17a70a",
+      "bytes": 4324,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-p2-correction-dark.svg",
+      "sha256": "56ee0e82abf4fab437fac174c879fd3e47efd971a057948a489bb1a23e4b51df",
+      "bytes": 4323,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-p3-correction-light.svg",
+      "sha256": "dc34d3d2cdc2b7ac29db226a00fe806c235a37e0917a36862472f4683c5a6b40",
+      "bytes": 5563,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-3,5)U(5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-p3-correction-dark.svg",
+      "sha256": "05b63486dc40d393b7747617bed836fff27a63c45dd06da9f6939e4b65cfc7f0",
+      "bytes": 5562,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-3,5)U(5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-p4-correction-light.svg",
+      "sha256": "fa4d9b7307a24bb884227aa696a37fa01aaa8df95ad01206a7230be3278ac49a",
+      "bytes": 5351,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,8)U(8,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-p4-correction-dark.svg",
+      "sha256": "cd458785ba875b3e93b4924d7aa0fca3bcc9f20092af59c84d8ced92530d9a6e",
+      "bytes": 5350,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,8)U(8,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-p5-correction-light.svg",
+      "sha256": "1749a7dc5d796954b5a1b4d38cb49f6a5662b8b20c479fc03092b5dc4c3d3d3c",
+      "bytes": 4816,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-1,10]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-p5-correction-dark.svg",
+      "sha256": "f8e891ae868ee6dc8ba4af3cfb96b62e8c22bc4e1461f3986725c9aae43bebe4",
+      "bytes": 4815,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-1,10]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-l1-correction-light.svg",
+      "sha256": "c2679e2e537434731cfc075717c51184c8e0580115bb8add95d9b80bca8e4831",
+      "bytes": 4511,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-9}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-l1-correction-dark.svg",
+      "sha256": "b0d7fd66d64bc8253ec068b222accb86804e7a1adf3af37ce0dd76f3d4c5ebc3",
+      "bytes": 4510,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R\\{-9}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-l2-correction-light.svg",
+      "sha256": "1aceaefc7b324f87bd04b1a7f5c55fb9736df5f0934439dca3cfc6a8963e2917",
+      "bytes": 4869,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,7)U(7,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-l2-correction-dark.svg",
+      "sha256": "7ec78e5cb71a3802a57c85b7e504ee508523d3dc1c81ba162ae3984c42e984ec",
+      "bytes": 4868,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,7)U(7,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-r1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-r1-correction-light.svg",
+      "sha256": "6831e3a1059b5da87a9bd50f3770a3f3f9ecb0ba4e1a232c8c401c9b361a6156",
+      "bytes": 4546,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-r1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-r1-correction-dark.svg",
+      "sha256": "347fbd97edfb2e13572a3e671b4444f695abbcae070a0cc0698fe402306d25c9",
+      "bytes": 4545,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-r2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-domain-r2-correction-light.svg",
+      "sha256": "d203554eb1468a313c16be0f38434603753db5eccdbbd86cb416f34dfa7d931f",
+      "bytes": 4546,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-domain-r2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-domain-r2-correction-dark.svg",
+      "sha256": "8d67ac71ada520a46e82e2b4ad2f536dc3e2856496a788065f2db4439449b481",
+      "bytes": 4545,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-equations-d1-correction-light.svg",
+      "sha256": "8ce18767475ea936b74d8f0701c442c05e3727406a7c97ffd8eacb66e93236d4",
+      "bytes": 3422,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {14}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-equations-d1-correction-dark.svg",
+      "sha256": "642a4e2d3b8b37481910142b6dd3e4873cea61e47f9e3a2c3ddea7a153d4ff0e",
+      "bytes": 3421,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {14}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-equations-p1-correction-light.svg",
+      "sha256": "a2cba10104c04df4678d7a11fec50f6e9def43c272be2129c19da12106ede065",
+      "bytes": 3495,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-equations-p1-correction-dark.svg",
+      "sha256": "6ed043ca55583ccdc65c984d38078ac6bbd84dd28302e21a49ab30dfe765a4c9",
+      "bytes": 3494,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-equations-p2-correction-light.svg",
+      "sha256": "1649161eaab83d9128a0b21dbf883a0ea89956720237a92252814823aea31bab",
+      "bytes": 3353,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-equations-p2-correction-dark.svg",
+      "sha256": "5f146c9871f548a052ff32fdf4e4157a9684982c2a946f95597be47eaf9fe3cf",
+      "bytes": 3352,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-equations-p3-correction-light.svg",
+      "sha256": "21d1ec2e85f8085726df30156c83dbeebe411f885341d4b1512fdfe800592f2a",
+      "bytes": 3449,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-equations-p3-correction-dark.svg",
+      "sha256": "a144e1c8305e8fc0d9befd728fea1f7f6751eda69c6b86e14f6c718cf6a36195",
+      "bytes": 3448,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-equations-l1-correction-light.svg",
+      "sha256": "a75278d1cce0d8c09da6ed23218d5614bd51e088f5b06b0bf7364a50158d6814",
+      "bytes": 3489,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {8}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-equations-l1-correction-dark.svg",
+      "sha256": "20cbd7fe1b1651fc1518bc38eaa605bb286f3590ab4befa80da274059ef14f61",
+      "bytes": 3488,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {8}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-equations-l2-correction-light.svg",
+      "sha256": "20072f33d2f762d400cfb4d2f681ce5d64d14186a1c9f94b1a2533a3d93c3d06",
+      "bytes": 3322,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-equations-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-equations-l2-correction-dark.svg",
+      "sha256": "4ec505e49450d2955551c4f4111103bd7d0761acb4345f8a0d602a76d482794b",
+      "bytes": 3321,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-d1-correction-light.svg",
+      "sha256": "d737930aa65204a70c455f08c32148a92db4c3e465ea09b793006d8ed8930bb7",
+      "bytes": 3616,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-d1-correction-dark.svg",
+      "sha256": "e4fa8d114b7945249417a73e512ad72dfc30eb81d31ff60dbdd240efc963d32c",
+      "bytes": 3615,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-p1-correction-light.svg",
+      "sha256": "7e2142b9e5f2dd7546b5cbe41096b511f58db1f0725d07f6ae3526c28d9bdcb1",
+      "bytes": 3974,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-p1-correction-dark.svg",
+      "sha256": "3dc14f859fb5e331760aefe9613bcdad2063deb3cec0dcfbf1411a95b67b0947",
+      "bytes": 3973,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-p2-correction-light.svg",
+      "sha256": "2d6d3b7c117d618379f686d37f20bc08e08899b17f0fb48fa1089534b321a335",
+      "bytes": 6257,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-3/4,-1/2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-p2-correction-dark.svg",
+      "sha256": "cb68bfc52d2ac48babc473b6f2bc3087b91fe3e8ad53f54a6dfebaa774d1a389",
+      "bytes": 6256,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-3/4,-1/2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-p3-correction-light.svg",
+      "sha256": "0b9f25389845880c97626d3f61fd00834ca0587806ff5a2fef8bf43733bbc957",
+      "bytes": 5264,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,9/2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-p3-correction-dark.svg",
+      "sha256": "8c9132bac90e5bb93fe9961e660056d98db51784df296af28fe2268d73b186f0",
+      "bytes": 5263,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [4,9/2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-p4-correction-light.svg",
+      "sha256": "1801cf8362757ec847bb8becab31c5db60cf302bf201eade9d31113617aeec3b",
+      "bytes": 4633,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (9/5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-p4-correction-dark.svg",
+      "sha256": "b8c751698ea474ac834ef9c8b42eb9b0a3df802ccf0c01b6f14769044cf87478",
+      "bytes": 4632,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (9/5,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p5",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-p5-correction-light.svg",
+      "sha256": "7de584f1ec56069eedfbd79ef06b7696434a2f138abc719aae0f53523fe6930a",
+      "bytes": 5820,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-7/3,-2]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-p5",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-p5-correction-dark.svg",
+      "sha256": "3589982f43516a46840b095bc49a94099660a58f0edd393004203b8436ffe27a",
+      "bytes": 5819,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-7/3,-2]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-l1-correction-light.svg",
+      "sha256": "07f5a22fb75dc3a0709f5a90f515968f5eba223e3a03d29ee10bf8baa97ba9b4",
+      "bytes": 4397,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,7/2]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-l1-correction-dark.svg",
+      "sha256": "8c38d63559c5b919b54f2301b1dd033275cf262f082f8aacf42f192837fcba46",
+      "bytes": 4396,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,7/2]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-l2-correction-light.svg",
+      "sha256": "886cc096083cc54325eb805edc5fa8bdf90256245a08147f1533b415bc38aa25",
+      "bytes": 5286,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (5/6,1). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-l2-correction-dark.svg",
+      "sha256": "9c0c923412e83df89ebcff9d4c07cff56ba5f20badb4fa49d590f611ddb19212",
+      "bytes": 5285,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (5/6,1). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-r1-correction-light.svg",
+      "sha256": "f33d854b994413942db8a6abb842e0d23a4be89b7adeaba6a994ee88a704b07d",
+      "bytes": 4339,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,1). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-r1-correction-dark.svg",
+      "sha256": "e2d614312576e0065df6173c0f113904b68e41712e0da10fc1a86eb3f5084e6f",
+      "bytes": 4338,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,1). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-r2-correction-light.svg",
+      "sha256": "b47dbb3bd39b5dfb24640548a878eb8c275d101820d2ce9572e79305e5cda6ab",
+      "bytes": 3587,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (1,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-r2-correction-dark.svg",
+      "sha256": "11273de079ffcc4f5df0bb6aa076f7dbde20b276accadebda1c76babb66c908e",
+      "bytes": 3586,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (1,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-r3-correction-light.svg",
+      "sha256": "083f76c04c08701a26eb300841f5ebf67634e38d99ec4a410d67c4f9ae964a76",
+      "bytes": 4339,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,1). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-r3-correction-dark.svg",
+      "sha256": "ed3ba93cd7f588e06f2cd83e3bd87d73226d503208b9ed61e9cf858eecbf1f68",
+      "bytes": 4338,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,1). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s4-r-logineq-r4-correction-light.svg",
+      "sha256": "b0f2c79fbaf62d0ffd1a58a70ea15e4753384becfb18e18d6018b8b0e70f5354",
+      "bytes": 3587,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (1,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s4-r-logineq-r4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s4-r-logineq-r4-correction-dark.svg",
+      "sha256": "e5b94990802230d76f9d37f7bc5354ca9db3be4b73ab1c108d66be5079af783d",
+      "bytes": 3586,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (1,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-d1-correction-light.svg",
+      "sha256": "21b7e18e8bc2d61909b3237e3d3a2dc64f68738683a0e03c187d17861e8e9427",
+      "bytes": 3360,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-d1-correction-dark.svg",
+      "sha256": "29067cb7e82768433d3c21496bd64067e61af61d4df102acf3c41872f0d5f014",
+      "bytes": 3359,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {6}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-d2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-d2-correction-light.svg",
+      "sha256": "603d6dd9bc9ada158b9fa9a1b4a421c1b6f77089281ba2f9e8038e7901b71ae3",
+      "bytes": 3506,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-d2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-d2-correction-dark.svg",
+      "sha256": "04b954aa274792b33a7a4020c4f3f4d014e55b6ba8f320afa0956a4e8d8728bc",
+      "bytes": 3505,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-5}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-p1-correction-light.svg",
+      "sha256": "596d392a20dc6b051ce16f92ab97eef71ecf254de81e7667c09965c19d9752a1",
+      "bytes": 3648,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-p1-correction-dark.svg",
+      "sha256": "d4df31c4363c7f67bdb901eb405dadad0302e8d2c42c187840f3e97c7d76f4dd",
+      "bytes": 3647,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-p2-correction-light.svg",
+      "sha256": "eb1a087caf9b1796bc29458ad39b0f6d266982b3b9656969143389e48365aa0b",
+      "bytes": 3648,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-p2-correction-dark.svg",
+      "sha256": "5a33e07aae01dd3d9a7c21c74fbb1cffd49a9ef3d75dac2f01f31a5bae5f2388",
+      "bytes": 3647,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-p3-correction-light.svg",
+      "sha256": "b816bbe9717096166b3af3cf44052e95c951a9569c277d7141e0b79ed16a2968",
+      "bytes": 3910,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {7/2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-p3-correction-dark.svg",
+      "sha256": "2882934ceccec1e03d613a3733196747c9c518a4f3e4655236b7d65edc04dc02",
+      "bytes": 3909,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {7/2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-p4-correction-light.svg",
+      "sha256": "13575b8908619f5098f9675af3dc3d02914fce5556749c9b9a261cd5f4050f19",
+      "bytes": 3475,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-p4-correction-dark.svg",
+      "sha256": "2504490cdccee29b1dfa71c0d9cd6927e1b0c6ae8a5dd8585450e41dd9f31c3d",
+      "bytes": 3474,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {-2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-l1-correction-light.svg",
+      "sha256": "f2e552c1c1eff8e15e15d72083add7aa765d964dd2fee8191273bd34167a5637",
+      "bytes": 3315,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-l1-correction-dark.svg",
+      "sha256": "38dd9b0512a5fbf32dbf0dbf68df051ee226b9b5ab8bd8e723e2c872d6c79706",
+      "bytes": 3314,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {2}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-l2-correction-light.svg",
+      "sha256": "3cf83b6af71d7501190ae4c46ec6db17fb500a4a7baba82df059ee344fc65f0e",
+      "bytes": 3488,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-l2-correction-dark.svg",
+      "sha256": "cc29ef72cefa7a047f4540c23baaadb01e060388836e677624f4e17dd09bcc66",
+      "bytes": 3487,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-zero-product-r1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-zero-product-r1-correction-light.svg",
+      "sha256": "0c979afc27c87896726c257a679ae02fe52225ae0bbf128c7e6900b3ccdf2884",
+      "bytes": 4550,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {6,-7}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-zero-product-r1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-zero-product-r1-correction-dark.svg",
+      "sha256": "7afb682a7abacce0b3df3235cae44ebc301e789ed8c0aaf10c51361ec863a694",
+      "bytes": 4549,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {6,-7}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-zero-product-r2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-eq-zero-product-r2-correction-light.svg",
+      "sha256": "c0cf1ff5f6c82eba87a9397f023349d3cfc7235057c3cd475809e018bf7089fc",
+      "bytes": 4959,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {8,-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-eq-zero-product-r2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-eq-zero-product-r2-correction-dark.svg",
+      "sha256": "e575ab17044fcfe75599ce20ae34c5b3a72e8f372b08e5e9a187461edfc79f5e",
+      "bytes": 4958,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: {8,-3}. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-d1-correction-light.svg",
+      "sha256": "8d9d8577116e86966f2a82b7f9e21c84e36378e24564f43f6e7eb0912a7fed3b",
+      "bytes": 4136,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-3,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-d1-correction-dark.svg",
+      "sha256": "28faa72ea3ce2802018d4c3fbf5604b375165e96883b89bccd4692d4c73fc510",
+      "bytes": 4135,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-3,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-d2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-d2-correction-light.svg",
+      "sha256": "3ba65e4bb5df5cbc1937afc9a1e5c060d3b94dc318682d12505e6e60df8748d8",
+      "bytes": 3829,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-d2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-d2-correction-dark.svg",
+      "sha256": "3a524c472e2d7f89461b6e44b8ec692735f44d1387332d4264d0ade27bd51396",
+      "bytes": 3828,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-p1-correction-light.svg",
+      "sha256": "170a3088f39de98aa78c607897d56ef431816ecfe5df463e48aa99e58e465b58",
+      "bytes": 4135,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-3,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-p1-correction-dark.svg",
+      "sha256": "1fcb2d067edf924e0f9d46dde9b66c55c9c4b89e00c5da60cf27c364a3411b46",
+      "bytes": 4134,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-3,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-p2-correction-light.svg",
+      "sha256": "1fc291071dc4b820c508ddd4f7c6df418d51585b0ffa1603ff977ff3267de049",
+      "bytes": 3972,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-p2-correction-dark.svg",
+      "sha256": "f4d1489a431300505eb234620a17a2344cae677679e1ad9d82c48288721b576b",
+      "bytes": 3971,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-p3-correction-light.svg",
+      "sha256": "e8a7ca186f66f3553c95bb21bc870fd1b293ff1fff01c6f34b698d9158bcc4cb",
+      "bytes": 3817,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-p3-correction-dark.svg",
+      "sha256": "75133830c3b14fec8501e4dc25351da53427b4eae39ea5a6f2fdbf2ff6980172",
+      "bytes": 3816,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-p4-correction-light.svg",
+      "sha256": "4a68363888ab641e62f8e16d0ecd56752011e6c60054d172bb51241393ae6f96",
+      "bytes": 3813,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-p4-correction-dark.svg",
+      "sha256": "1abdcef947db9e14fcb34f8bb14db9a53de90ec83415c56f756d6b9c41d61d9c",
+      "bytes": 3812,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-l1-correction-light.svg",
+      "sha256": "bae7b13ca9096179e91c7d41651f5313c6ccb8bb332e062dfaccba382b937d86",
+      "bytes": 3977,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-l1-correction-dark.svg",
+      "sha256": "e55d9761f274c691e809fb5d9cde451868968908c1216d0788675e63aa4deea7",
+      "bytes": 3976,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-2,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-ineq-l2-correction-light.svg",
+      "sha256": "617dc3acb96c5ed9a8a389f64bd9a72283314edd9d7b270289028020a7fe2a16",
+      "bytes": 3972,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-ineq-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-ineq-l2-correction-dark.svg",
+      "sha256": "e7c362f5a73ff8252ab08396bfb1d9b9b2b7d76e3352c650258f106a1180cd8a",
+      "bytes": 3971,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,3]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-d1-correction-light.svg",
+      "sha256": "c90b47c831958c9f9ca4f139debdfb91eaa2dfd63658cfd79c6b0b3742523306",
+      "bytes": 5055,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-5,8]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-d1-correction-dark.svg",
+      "sha256": "1b91abec08a85c02e2da68e407e53dab01c35cb4c017325b729d30cd874a7354",
+      "bytes": 5054,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-5,8]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-d2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-d2-correction-light.svg",
+      "sha256": "d096636bdb449911e48f35bd24f9e8904499bb40ae2edefcf6e570ad6b5ec979",
+      "bytes": 4918,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-7,3). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-d2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-d2-correction-dark.svg",
+      "sha256": "e661561e4334070254c0f26dd7c0507a533268f74d1e693c34056705ccf30d15",
+      "bytes": 4917,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-7,3). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-p1-correction-light.svg",
+      "sha256": "3a331a11e18a2969d5ea87fb0d5660d3693c9c127c4341bfda0dd2d1faec2b19",
+      "bytes": 4783,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [2,11]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-p1-correction-dark.svg",
+      "sha256": "f2f45982b3cb4431bef648e6adb8a32a75f18827c6978fc3e52e95de92ef98d2",
+      "bytes": 4782,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [2,11]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-p2-correction-light.svg",
+      "sha256": "dac8bf8c3962f4f073c213f3a547f65af1392bb51110cdf3e4ed824f835f309f",
+      "bytes": 5072,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-9,-2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-p2-correction-dark.svg",
+      "sha256": "be81bc685e2734ee73c37faab2c4c859b89ba37a4abb2a8b2666cf2234922e4a",
+      "bytes": 5071,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-9,-2). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-p3-correction-light.svg",
+      "sha256": "6ea29aa216b6954a17ad6a679365808a164a7731004e51af02b09c4292ebc905",
+      "bytes": 5335,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-3,12). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-p3-correction-dark.svg",
+      "sha256": "f3f7130d17bfd75fa5f7b46eb78ee603f00040ccdf0e22a65456aa28fc02c906",
+      "bytes": 5334,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [-3,12). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-p4-correction-light.svg",
+      "sha256": "85426583e09b4a23f426bc44ba37313c4cf8a360fc1bbdda7540c31dfc8a9775",
+      "bytes": 4828,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (4,15]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-p4-correction-dark.svg",
+      "sha256": "403105e3262a1c91f214403d38ccc736b1e3ed34b13f448f03aef08e79495984",
+      "bytes": 4827,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (4,15]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-l1-correction-light.svg",
+      "sha256": "0acfeaf24e782a5ca013345ce85b90dded6fcf00367b03cff117f492d801fc64",
+      "bytes": 5069,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-8,6]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-l1-correction-dark.svg",
+      "sha256": "1c972c52b7394148f4de11c453e97ccc97ea2fd0dc9d82015e000f3dd53fb766",
+      "bytes": 5068,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-8,6]. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-f-interval-l2-correction-light.svg",
+      "sha256": "d1d0b8bdb514f85d8cb0f7c7d50e7b024d3936f03b10b0d9870475faf2685e9d",
+      "bytes": 4580,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [1,14). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-f-interval-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-f-interval-l2-correction-dark.svg",
+      "sha256": "1b5cf3b27a26e437a54f5711d78c73e7ded40dd17d4602eba3c29c8c9e76fea8",
+      "bytes": 4579,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: [1,14). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-d1-correction-light.svg",
+      "sha256": "c753dea7b0848dc8802853a667edf288a3f08fcb61aee14ad0302454c1e0a1c0",
+      "bytes": 4548,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (4,9). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-d1-correction-dark.svg",
+      "sha256": "eacf237ff6f4d5a619d2b405a47512aa2bb698b5f5b75acdf563c95db2b8ffa6",
+      "bytes": 4547,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (4,9). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-d2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-d2-correction-light.svg",
+      "sha256": "a8f1086c6aa6d8a7838540e0ca83d4324ca5293e04505eb311f9a1a81c23446a",
+      "bytes": 4779,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,11). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-d2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-d2-correction-dark.svg",
+      "sha256": "92eb39f46f93a696d71b81fa21a47d17c29a8243ccfcaa11bb066e7d5db2f520",
+      "bytes": 4778,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (2,11). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-p1-correction-light.svg",
+      "sha256": "22e70a8ec24657397ee49d794fc59f7a1c9292362c705259cd9ce8b59a482700",
+      "bytes": 5027,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (5,12). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-p1-correction-dark.svg",
+      "sha256": "ffab0fb6b73659d91bbc94e0af44eafa9c244f5368ade31184fa6bd4d59b2d44",
+      "bytes": 5026,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (5,12). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-p2-correction-light.svg",
+      "sha256": "3dab399cad4e86933349a286497314b35340de833465189c191a32f98da2fc70",
+      "bytes": 4967,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (3,14). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-p2-correction-dark.svg",
+      "sha256": "d68eba5492bff3f403b1849655febf28f9ad365faa7ce0949d8130447affbc29",
+      "bytes": 4966,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (3,14). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-p3-correction-light.svg",
+      "sha256": "91f19b927e803caa0dcbbfb069897db516bbeec2e452a78a79d93146c3eec3ef",
+      "bytes": 5087,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (6,15). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-p3-correction-dark.svg",
+      "sha256": "0a908baa5437db2dd69780beaddb61735b7dd4132a6c62ff61018421824d2bd0",
+      "bytes": 5086,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (6,15). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-p4-correction-light.svg",
+      "sha256": "d7037e57fab0563b66b05a5c628eb6cbaf43c97f6d8c01d039031e0d78a6f1a1",
+      "bytes": 5064,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (7,18). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-p4-correction-dark.svg",
+      "sha256": "e8d94a3172e57e6a1d06b98a83e8f974a4e409ee354b08979e60258aab706237",
+      "bytes": 5063,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (7,18). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-l1-correction-light.svg",
+      "sha256": "20205c572dbd6049fd8339950fffb9e6cfc0ac9a1aaa271bcf08a5e99ce7e8c0",
+      "bytes": 5248,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (8,19). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-l1-correction-dark.svg",
+      "sha256": "11725737d6aacedeba64b89edab8447767c849077056c264dfc2d697e4977ad5",
+      "bytes": 5247,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (8,19). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-q-profit-l2-correction-light.svg",
+      "sha256": "57f37d7ed0bdeaa0e320fb43bd8f0b1d23cf750cd8a7195493ad55206364b63f",
+      "bytes": 5068,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (9,21). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-q-profit-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-q-profit-l2-correction-dark.svg",
+      "sha256": "9569b65b6758961779a1602fdd9b67f387db191ae0ac6a133c2acdd6170f04a5",
+      "bytes": 5067,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (9,21). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-d-basic-root-domain-r1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-d-basic-root-domain-r1-correction-light.svg",
+      "sha256": "061384f852fec08545e592f0c0561c5939cfb503db22cdf34c2d061e229279cd",
+      "bytes": 3674,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-d-basic-root-domain-r1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-d-basic-root-domain-r1-correction-dark.svg",
+      "sha256": "8888057b0481d311f76a9b1e2768ea830503beaeee500906026f8884fbd1a120",
+      "bytes": 3673,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-d-basic-root-domain-r2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-d-basic-root-domain-r2-correction-light.svg",
+      "sha256": "e2b683ec62c2affaf6299fd4b8c2b112b1c8ae62aa98f44ff116953cf6996ae1",
+      "bytes": 3674,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-d-basic-root-domain-r2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-d-basic-root-domain-r2-correction-dark.svg",
+      "sha256": "ec3a8f78edc28fcdda6d6e3c79719a2992d2756e9332ff52dcdbce17faeed682",
+      "bytes": 3673,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (0,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-d1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-d1-correction-light.svg",
+      "sha256": "fbda1233e5a9a3ba1905e6f797ba3d6cff4654a83b0af9822748a6710e2cd864",
+      "bytes": 5498,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,2)U(9,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-d1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-d1-correction-dark.svg",
+      "sha256": "8be80c504c554da2ba833ba83c5011a6143eaba20c719ebce518d1e0eab669fe",
+      "bytes": 5497,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,2)U(9,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-d2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-d2-correction-light.svg",
+      "sha256": "ea483d53f03d9fda3172ab458f4740bc5088f5b5e27a62bfdc3f1faf419948f7",
+      "bytes": 4575,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (4,11). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-d2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-d2-correction-dark.svg",
+      "sha256": "d17cc7cd5c98f0000cb2d97cd29e46519fef4f4434ffaab2e90f5a56588b428a",
+      "bytes": 4574,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (4,11). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-p1-correction-light.svg",
+      "sha256": "852f52e7329f892425ab248794f2b67a80a3a0003d3ff3a019843216a43ab192",
+      "bytes": 5167,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (3,12). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-p1-correction-dark.svg",
+      "sha256": "a3603cd98172c755bb3233a46346f892cb361f70cce0e04f533ee85ef77164ce",
+      "bytes": 5166,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (3,12). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-p2-correction-light.svg",
+      "sha256": "aedaa7642983ec3d5092eba6c1306a7cc10e9cb443de5b2dae3f680ecde7dc83",
+      "bytes": 5575,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5)U(14,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-p2-correction-dark.svg",
+      "sha256": "6a706f9aea53faf1da755b8b71be8fd176141c61924ddeced22896d29350773d",
+      "bytes": 5574,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,5)U(14,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p3",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-p3-correction-light.svg",
+      "sha256": "857aa4bf0a849af56a122d0cb622b74da4029c5f14dd98e44409602b0165a059",
+      "bytes": 5692,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,6)U(17,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p3",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-p3-correction-dark.svg",
+      "sha256": "cf1c826a539dc7007f1637a1fae346f141916dd88e9b8a3081ef9d6e4669f14b",
+      "bytes": 5691,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,6)U(17,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p4",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-p4-correction-light.svg",
+      "sha256": "b4f327f0a67e6c65d488ca38f711037baf499de96dde06b3dee002b5b3845264",
+      "bytes": 4967,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (7,19). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-p4",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-p4-correction-dark.svg",
+      "sha256": "bc5541fcc200886683e0f01bfbb8d043ed2b7e5a0b33718684da529d514e1856",
+      "bytes": 4966,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (7,19). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-l1-correction-light.svg",
+      "sha256": "10ae885ad6fea1c2b9288330bce390bfefef98bfa707a8bb0e37b7006008e9aa",
+      "bytes": 5161,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (8,21). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-l1-correction-dark.svg",
+      "sha256": "e4826799168152ae8e4c1f5616722050045c4579c1ee099d6134c01419cb6d22",
+      "bytes": 5160,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (8,21). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-o-sign-l2-correction-light.svg",
+      "sha256": "c66786b2ac074274afe1957aeb844d5bb6906283b9257a4c953241c7dbc8ced8",
+      "bytes": 6206,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,9)U(23,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-o-sign-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-o-sign-l2-correction-dark.svg",
+      "sha256": "9eba39afd253c786a13d86b68d390cf6b96f88159de35a4fc7a371926a230141",
+      "bytes": 6205,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: (-inf,9)U(23,inf). Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-affine-constant-p1-correction-light.svg",
+      "sha256": "c4a5a67f7046862deba5c1c5dfc5f3a5653bb0fdd7e330cbf1289c5cea99b0d0",
+      "bytes": 3455,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-affine-constant-p1-correction-dark.svg",
+      "sha256": "664098baad643cd033555b3fe412be4e001f1a7302b398d9ee9894977a400110",
+      "bytes": 3454,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-affine-constant-p2-correction-light.svg",
+      "sha256": "399d7f41afeb783aefc58a4f7da104f730992cc6c83064cb926986e6594132a7",
+      "bytes": 4555,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-affine-constant-p2-correction-dark.svg",
+      "sha256": "01331faf88d95c1f3a76809be67d6a9fe79d372c30023fbfc02f7f07390b3454",
+      "bytes": 4554,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-affine-constant-l1-correction-light.svg",
+      "sha256": "04d0fa5640e03482368670bc2d181a405511a41e5af23258d207f7acdb859a32",
+      "bytes": 3455,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-affine-constant-l1-correction-dark.svg",
+      "sha256": "87f7b52714f9657f34094fcf8a66d56d55e7a86d3762a2effdd7d233e220f0cb",
+      "bytes": 3454,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-affine-constant-l2-correction-light.svg",
+      "sha256": "1f563b71425ab31db215dd9087a236e70fe2a2a94b3bd28eaf6468691ec7f817",
+      "bytes": 4555,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-affine-constant-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-affine-constant-l2-correction-dark.svg",
+      "sha256": "45c3fad6704232c2929a2a710e8913aa3477e69d9b63ce00df0d22a0ab58309b",
+      "bytes": 4554,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: R. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-p1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-equations-no-solution-p1-correction-light.svg",
+      "sha256": "590c2e0110126152b3495b69538b1e2022115a07518c46fc2850dd7c3d9250ed",
+      "bytes": 3461,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-p1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-equations-no-solution-p1-correction-dark.svg",
+      "sha256": "6276a0edf9dc3e12808a04dfcec1862ac15d6dfce05d3348ec733c8e81d3ba25",
+      "bytes": 3460,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-p2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-equations-no-solution-p2-correction-light.svg",
+      "sha256": "1f3f46e5d7489df97030b4d5e7252945b959dc90c8782be2709e76a2ab2cd009",
+      "bytes": 3461,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-p2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-equations-no-solution-p2-correction-dark.svg",
+      "sha256": "bbc74f77e104b035f3c84a17c4ee703cd2fea0322c58304d656563558d4dff26",
+      "bytes": 3460,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-l1",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-equations-no-solution-l1-correction-light.svg",
+      "sha256": "a8e774b9c2171de79088e651018b7e7bd39ffc86cff1af3b6fb31219f83d8860",
+      "bytes": 3461,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-l1",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-equations-no-solution-l1-correction-dark.svg",
+      "sha256": "02f2488b098123ada67453d0d76f9f039aa0e689305f3bc4b90987ea33d938d3",
+      "bytes": 3460,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-l2",
+      "state": "correction",
+      "theme": "light",
+      "filename": "set-s5-r-equations-no-solution-l2-correction-light.svg",
+      "sha256": "949ab069f3e5cc6c2ee1f0e0a920c6ee3439027c9f5ada930dfd478b30a175ab",
+      "bytes": 3461,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    },
+    {
+      "id": "set-s5-r-equations-no-solution-l2",
+      "state": "correction",
+      "theme": "dark",
+      "filename": "set-s5-r-equations-no-solution-l2-correction-dark.svg",
+      "sha256": "a17380bb11a469d25ea0282d8d7435a6a496175d4c7def11fd6171131eb02318",
+      "bytes": 3460,
+      "width": 420,
+      "height": 112,
+      "alt": "The highlighted parts of the number line represent the exact solution set: empty. Open circles exclude endpoints; filled circles include them."
+    }
+  ]
+}

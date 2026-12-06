@@ -157,3 +157,7 @@ Live CI 47586763554 completed successfully on Ubuntu 24.04 and macOS 15 for exac
 See [ERGONOMICS_PREVIEW12.md](ERGONOMICS_PREVIEW12.md). Typecheck, 253 unit tests and all 13 development preview suites passed on Linux. Exact installer and cross-platform delivery tracked separately. Visual acceptance remains pending.
 
 Preview.12 exact clean Linux candidate e3bebd7 installed and launched separately. AppImage SHA-256 a83b4dc9629296820f6a10e800bb12746ee7cf55acbf60b3358ca7b11e375bf0. Stable 107 round trips and focused packaged figure/navigation/usability suites passed. CI 47648287037 in progress at local delivery. See ERGONOMICS_PREVIEW12.md; no visual acceptance or stable publication.
+
+## Preview.13 interaction contracts (2026-12-06)
+
+Preview.12 owner feedback triggered a new isolated candidate. Preview.12 CI passed Linux and failed macOS installed draft recovery. Preview.13 implements fixed topic controls, paused sessions with reserved item IDs, MathLive set input and keyboard, 128 authored set corrections with two themed diagrams each, and primary-right action order. See INTERACTION_PREVIEW13.md for the research, contracts and human acceptance protocol. All 259 unit tests and focused Linux navigation tests passed; the remaining regression and packaging gates are tracked separately.

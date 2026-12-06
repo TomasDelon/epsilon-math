@@ -1,3 +1,4 @@
+import {setEditorLatex,expressionEditorLatex} from '../src/renderer/math-entry.js';
 import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
@@ -51,7 +52,7 @@ async function ready(id,phase='question'){
   await current(id).locator('#lesson-check').waitFor();
   const q=item(id);assert.ok(q,'Known course item '+id);
   if(!q.options){
-   const tag=['real-set','manual-expression'].includes(q.inputType)?'INPUT':'MATH-FIELD';
+   const tag='MATH-FIELD';
    await page.waitForFunction(t=>document.querySelector('#lesson-answer')?.tagName===t,tag);
   }
  }else await current(id).locator('#lesson-feedback').waitFor();
@@ -59,7 +60,12 @@ async function ready(id,phase='question'){
 async function setAnswer(value){
  if(await page.locator('.lesson-choices').count())await page.locator('input[name="lesson-choice"][value="'+value+'"]').check();
  else if(await page.locator('#lesson-answer').evaluate(e=>e.tagName)==='INPUT')await page.locator('#lesson-answer').fill(value);
- else await page.locator('#lesson-answer').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+ else {
+  const id=await page.locator('[data-lesson-item]').getAttribute('data-lesson-item');
+  const q=COURSE_ITEMS[id];
+  const latex=q.inputType==='real-set'?setEditorLatex(value):q.inputType==='manual-expression'?expressionEditorLatex(value):value;
+  await page.locator('#lesson-answer').evaluate((el,v)=>{el.setValue(v);el.dispatchEvent(new Event('input',{bubbles:true}));},latex);
+ }
 }
 async function check(id,value=answers[id]){assert.ok(value!==undefined,id);await ready(id);await setAnswer(value);await page.locator('#lesson-check').click();await ready(id,'feedback');}
 async function next(id){await click('continue');if(id)await ready(id);else await page.getByRole('heading',{name:'Session complete',exact:true}).waitFor();}
@@ -104,7 +110,7 @@ try{
  checks.push('All '+expressions.length+' stage-4 authored math blocks render with the bundled renderer; all62 Skills remain in the existing course shell.');
  await skill('Q.roots','s4-q-roots-p1');
  assert.equal(await page.locator('.lesson-help').count(),1);
- assert.equal(await page.locator('#lesson-answer').evaluate(el=>el.tagName),'INPUT');
+ assert.equal(await page.locator('#lesson-answer').evaluate(el=>el.tagName),'MATH-FIELD');
  assert.equal(await page.locator('.lesson-notation').count(),1);
  assert.equal(await page.locator('.math-figure').count(),0);
  await setAnswer('{1/2,');await page.locator('#lesson-check').click();assert.equal(await page.locator('#lesson-feedback').count(),0);assert.equal((await state()).session.observations.length,0);

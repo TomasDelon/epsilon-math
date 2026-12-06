@@ -230,7 +230,7 @@ addSkill('R.den','Rational domains','1/x','Reference functions',['Q.roots'],rule
  pick(M`\frac{x-a}{x-a}`,'Is x=a in the original domain?','no',[['yes','Yes'],['no','No']],'The original expression is undefined at a even after cancellation.',[M`x\ne a`])]);
 function logDomain(config){
  if(config.length===2){const [a,b]=config,cut=frac(-b,a),answer=a>0?'('+cut+',inf)':'(-inf,'+cut+')';
-  return set('f(x)=\\ln('+line(a,b)+')','Determine the real domain.',answer,'The logarithm requires a strictly positive argument. Zero is excluded.',[line(a,b)+'>0','D_f='+setTex(answer)]);
+  return set('f(x)=\\ln('+line(a,b)+')','Determine the real domain.',answer,'The logarithm requires a strictly positive argument. Zero is excluded. '+(a<0?'Dividing by a negative number reverses the inequality.':'Dividing by a positive number preserves the inequality.'),[line(a,b)+'>0',a+'x>'+(-b),'x'+(a<0?'<':'>')+asTex(cut),'D_f='+setTex(answer)]);
  }
  const q=roots(config),answer=signSet(q,true,false);
  return set('f(x)=\\ln('+q.poly+')','Determine the real domain.',answer,'The logarithm requires its quadratic argument to be strictly positive. Use the sign of the polynomial; exclude every zero.',[q.poly+'>0',...rootSteps(q),'D_f='+setTex(answer)]);

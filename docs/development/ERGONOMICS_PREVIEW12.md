@@ -40,3 +40,7 @@ Local development: typecheck, 253 unit tests and all 13 preview interaction suit
 - Installed at ~/Applications/epsilon-math-preview.12-review/epsilon-math-preview.12.AppImage, launcher ε-math Preview.12 (Ergonomics review). New isolated profile ~/.config/epsilon-math-preview-reviews/0.2.0-preview.12/preview. Launch service active. Prior preview.11 binary hash and stable main source unchanged; no learner data copied.
 - CI: https://github.com/TomasDelon/epsilon-math/actions/runs/47648287037 (both Linux and macOS in progress at local delivery).
 - Review: open the new launcher, complete first-run setup, choose Sciences Po, search for a skill or expand a topic. For vertex/sequence corrections, expand Practice examples. Visual acceptance remains pending.
+
+## Subsequent CI outcome
+
+Run 47648287037 completed: Ubuntu passed; macOS failed in the packaged draft-recovery undo test at scripts/draft-recovery-e2e.mjs:59 (timeout). Retain this as a failed platform gate, not a fully verified candidate. Owner requested additional ergonomics corrections, tracked in INTERACTION_PREVIEW13.md.

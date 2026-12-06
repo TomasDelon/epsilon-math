@@ -1,3 +1,4 @@
+import {setEditorLatex,expressionEditorLatex} from '../src/renderer/math-entry.js';
 import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
@@ -45,7 +46,7 @@ async function ready(id,phase='question'){
  if(!q.options&&q.inputType!=='manual-sketch'){
   if(q.inputType==='manual-written')await page.locator('#lesson-answer[data-written-answer] textarea.written-prose').waitFor({state:'attached'});
   else{
-   const tag=['real-set','manual-expression'].includes(q.inputType)?'INPUT':'MATH-FIELD';
+   const tag='MATH-FIELD';
    await page.waitForFunction(t=>document.querySelector('#lesson-answer')?.tagName===t,tag);
   }
  }
@@ -58,7 +59,12 @@ async function setAnswer(value){
   await prose.fill(value);
  }
  else if(['INPUT','TEXTAREA'].includes(await page.locator('#lesson-answer').evaluate(e=>e.tagName)))await page.locator('#lesson-answer').fill(value);
- else await page.locator('#lesson-answer').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+ else {
+  const id=await page.locator('[data-lesson-item]').getAttribute('data-lesson-item');
+  const q=items[id];
+  const latex=q.inputType==='real-set'?setEditorLatex(value):q.inputType==='manual-expression'?expressionEditorLatex(value):value;
+  await page.locator('#lesson-answer').evaluate((el,v)=>{el.setValue(v);el.dispatchEvent(new Event('input',{bubbles:true}));},latex);
+ }
 }
 async function submit(id,value=items[id].answer){
  await ready(id);await setAnswer(value);await page.locator('#lesson-check').click();await ready(id,'feedback');

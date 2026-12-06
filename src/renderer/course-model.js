@@ -33,19 +33,37 @@ export function validSession(s){
   if(!Array.isArray(s.observations)||s.observations.length!==s.index+(s.phase==='feedback'?1:0))return false;
   return s.observations.every((o,i)=>validObservation(o)&&o.itemId===s.queue[i]);
 }
+const pausedSessions=c=>c.paused??[];
+const sessionKey=s=>s.kind==='skill'?'skill:'+s.skill:s.kind;
 export function validCourse(c){
   if(!c||c.version!==1||!COURSE_IDS.includes(c.selection)||!Array.isArray(c.history)||c.history.length>ITEMS.length||!c.history.every(validObservation))return false;
-  const seen=new Set(c.history.map(o=>o.itemId));
-  if(seen.size!==c.history.length)return false;
-  return c.session===null||(validSession(c.session)&&c.session.queue.every(id=>!seen.has(id)));
+  const seen=new Set(c.history.map(o=>o.itemId)),keys=new Set();
+  if(seen.size!==c.history.length||!Array.isArray(pausedSessions(c))||pausedSessions(c).length>COURSE_SKILLS.length+3)return false;
+  const sessions=[...pausedSessions(c),...(c.session===null?[]:[c.session])];
+  for(const session of sessions){
+    if(!validSession(session))return false;
+    if(pausedSessions(c).includes(session)&&session.phase==='done')return false;
+    const key=sessionKey(session);
+    if(keys.has(key)||session.queue.some(id=>seen.has(id)))return false;
+    keys.add(key);for(const id of session.queue)seen.add(id);
+  }
+  return true;
 }
 export function courseObservations(c, bridge=null){
   if(!validCourse(c))return [];
   const previous=validBridge(bridge)?bridge.observations:[];
-  return [...previous,...c.history,...(c.session?.observations||[])].sort((a,b)=>a.at-b.at);
+  return [...previous,...c.history,...pausedSessions(c).flatMap(s=>s.observations),...(c.session?.observations||[])].sort((a,b)=>a.at-b.at);
 }
 export function archivedObservations(c,bridge=null){
   return courseObservations({...c,session:null},bridge);
+}
+export function reservedItems(c){
+  return new Set([...pausedSessions(c),...(c.session?.phase!=='done'&&c.session?[c.session]:[])].flatMap(s=>s.queue));
+}
+export function savedSession(c,kind,skill=null){
+  const sessions=[...(c.session&&c.session.phase!=='done'?[c.session]:[]),...pausedSessions(c)];
+  if(kind==='recommended')return sessions.find(s=>s===c.session)||sessions.find(s=>s.kind==='recommended'||s.kind==='diagnostic')||sessions[0]||null;
+  return sessions.find(s=>s.kind===kind&&s.skill===skill)||null;
 }
 const lastOf=(obs,p)=>obs.filter(p).at(-1);
 const assessed=o=>o.grading!=='skip';
@@ -96,15 +114,15 @@ export function skillEvidence(skill,obs){
   };
 }
 const usedIds=obs=>new Set(obs.map(o=>o.itemId));
-function unused(obs,predicate){const used=usedIds(obs);return ITEMS.filter(q=>!used.has(q.id)&&predicate(q));}
+function unused(obs,predicate,reserved=new Set()){const used=usedIds(obs);return ITEMS.filter(q=>!used.has(q.id)&&!reserved.has(q.id)&&predicate(q));}
 function eligibleExposure(skill,obs){
   return obs.some(o=>o.skill===skill&&((execution(o)&&assessed(o))||(diagnostic(o)&&independentEvidence(o))));
 }
-export function reviewEntries(obs){
+export function reviewEntries(obs,reserved=new Set()){
   const entries=[];
   for(const t of RECALL_TOPICS){
     const q=unused(obs,x=>x.activity==='recall'&&x.topic===t.id)[0];
-    if(!q||!eligibleExposure(t.skill,obs))continue;
+    if(!q||reserved.has(q.id)||!eligibleExposure(t.skill,obs))continue;
     const records=obs.filter(o=>o.activity==='recall'&&topicOf(o)===t.id), last=records.at(-1);
     let at;
     if(!last){at=obs.find(o=>o.skill===t.skill&&((execution(o)&&assessed(o))||(diagnostic(o)&&independentEvidence(o))))?.at??0;}
@@ -116,7 +134,7 @@ export function reviewEntries(obs){
   }
   for(const {id:skill} of COURSE_SKILLS){
     const q=unused(obs,x=>x.skill===skill&&x.delayed)[0];
-    if(!q)continue;
+    if(!q||reserved.has(q.id))continue;
     const last=lastExecution(obs,skill);
     if(!last||(!independentEvidence(last)&&!(last.grading==='manual'&&last.outcome==='self-correct')&&!last.delayed))continue;
     const interval=last.delayed?(independentEvidence(last)?DAY:2*MINUTE):10*MINUTE;
@@ -124,32 +142,32 @@ export function reviewEntries(obs){
   }
   return entries.sort((a,b)=>a.at-b.at||(a.type==='recall'?0:1)-(b.type==='recall'?0:1)||a.id.localeCompare(b.id));
 }
-export function diagnosticQueue(obs){
+export function diagnosticQueue(obs,reserved=new Set()){
   return COURSE_SKILLS.flatMap(({id})=>{
     if(lastOf(obs,o=>o.skill===id&&o.placement&&objective(o))||lastOf(obs,o=>o.skill===id&&execution(o)&&independentEvidence(o)))return [];
-    const q=unused(obs,x=>x.skill===id&&x.placement)[0];return q?[q.id]:[];
+    const q=unused(obs,x=>x.skill===id&&x.placement,reserved)[0];return q?[q.id]:[];
   });
 }
 function readyFor(skill,obs){
   return !!lastOf(obs,o=>o.skill===skill&&((execution(o)&&(independentEvidence(o)||o.grading==='manual'&&o.outcome==='self-correct'))||(diagnostic(o)&&o.placement&&independentEvidence(o))))&&
     skillEvidence(skill,obs).status!=='Needs practice';
 }
-export function planQueue(obs,kind='recommended',skill=null,now=Date.now(),limit=SESSION_LIMIT){
+export function planQueue(obs,kind='recommended',skill=null,now=Date.now(),limit=SESSION_LIMIT,reserved=new Set()){
   if(!modes.includes(kind)||(kind==='skill')!==(skill!==null)||skill!==null&&!Object.hasOwn(SKILL_MAP,skill))throw Error('Unknown course activity.');
   limit=Math.max(1,Math.min(SESSION_LIMIT,Number.isInteger(limit)?limit:SESSION_LIMIT));
-  if(kind==='diagnostic')return diagnosticQueue(obs).slice(0,limit);
-  if(kind==='recommended'&&!obs.some(o=>assessed(o)&&(execution(o)||diagnostic(o)))&&diagnosticQueue(obs).length)
-    return diagnosticQueue(obs).slice(0,limit);
+  if(kind==='diagnostic')return diagnosticQueue(obs,reserved).slice(0,limit);
+  if(kind==='recommended'&&!obs.some(o=>assessed(o)&&(execution(o)||diagnostic(o)))&&diagnosticQueue(obs,reserved).length)
+    return diagnosticQueue(obs,reserved).slice(0,limit);
   const scope=COURSE_SKILLS.filter(k=>!skill||k.id===skill);
-  const due=reviewEntries(obs).filter(q=>q.at<=now&&(!skill||q.skill===skill));
+  const due=reviewEntries(obs,reserved).filter(q=>q.at<=now&&(!skill||q.skill===skill));
   if(kind==='review')return due.map(q=>q.id).slice(0,limit);
   const result=[], add=id=>{if(id&&!result.includes(id)&&result.length<limit)result.push(id);};
-  const remaining=id=>unused(obs,q=>q.skill===id&&execution(q)&&!q.delayed&&!result.includes(q.id));
+  const remaining=id=>unused(obs,q=>q.skill===id&&execution(q)&&!q.delayed&&!result.includes(q.id),reserved);
   const ranked=[...scope].sort((a,b)=>a.priority-b.priority);
   // Address observed prerequisite gaps first. Unknown is never labelled failed.
   const repair=scope.filter(k=>skillEvidence(k.id,obs).needsPractice&&remaining(k.id).length);
   if(kind==='recommended')for(const k of repair){
-    for(const p of k.prerequisites)if(!skillEvidence(p,obs).assessed)add(unused(obs,q=>q.skill===p&&q.placement)[0]?.id);
+    for(const p of k.prerequisites)if(!skillEvidence(p,obs).assessed)add(unused(obs,q=>q.skill===p&&q.placement,reserved)[0]?.id);
   }
   for(const k of repair)add(remaining(k.id)[0]?.id);
   for(const q of due)add(q.id);
@@ -162,7 +180,7 @@ export function planQueue(obs,kind='recommended',skill=null,now=Date.now(),limit
   for(const k of preferred)add(remaining(k.id)[0]?.id);
   // Method-choice observations are distinct from practice and don't expose a formula.
   if((!skill||skill==='D.quot')&&eligibleExposure('D.quot',obs)&&!lastOf(obs,o=>o.skill==='D.quot'&&o.activity==='method'&&independentEvidence(o)))
-    add(unused(obs,q=>q.activity==='method')[0]?.id);
+    add(unused(obs,q=>q.activity==='method',reserved)[0]?.id);
   // Reuse comparable, unseen variants to permit automatic 2→1→0 fading.
   for(let round=0;round<limit&&result.length<limit;round++){
     const before=result.length;
@@ -172,14 +190,14 @@ export function planQueue(obs,kind='recommended',skill=null,now=Date.now(),limit
   return result;
 }
 export function courseSummary(c,bridge=null,now=Date.now()){
-  const obs=courseObservations(c,bridge), skills=COURSE_SKILLS.map(k=>skillEvidence(k.id,obs)), entries=reviewEntries(obs);
+  const obs=courseObservations(c,bridge),reserved=reservedItems(c), skills=COURSE_SKILLS.map(k=>skillEvidence(k.id,obs)), entries=reviewEntries(obs,reserved);
   const active=!!c.session&&c.session.phase!=='done';
-  return {skills,active,diagnostic:diagnosticQueue(obs).length,
+  return {skills,active,diagnostic:diagnosticQueue(obs,reserved).length,
     due:entries.filter(e=>e.at<=now).length,nextDue:entries.find(e=>e.at>now)?.at??null,
     unassessed:skills.filter(s=>!s.assessed).length,repair:skills.filter(s=>s.needsPractice).length,
     recall:skills.filter(s=>s.recalled).length,independent:skills.filter(s=>s.independent).length,retained:skills.filter(s=>s.retained).length,
     method:skills.filter(s=>s.method).length,
-    hasPractice:active||planQueue(obs,'recommended',null,now).length>0};
+    paused:pausedSessions(c).length,hasPractice:!!savedSession(c,'recommended')||planQueue(obs,'recommended',null,now,SESSION_LIMIT,reserved).length>0};
 }
 function active(s){return COURSE_ITEMS[s.queue[s.index]];}
 function initialSupport(s,prior){const q=active(s);return q?.activity==='solve'&&q.rule&&!q.delayed?courseSupport(q.skill,[...prior,...s.observations].sort((a,b)=>a.at-b.at)):0;}
@@ -192,7 +210,7 @@ export function beginCourse(c,kind,skill,bridge=null,now=Date.now()){
   if(c.session&&c.session.phase!=='done')throw Error('Resume or end your current session first.');
   const history=[...c.history,...(c.session?.observations||[])];
   const archived={...c,history,session:null};
-  const prior=archivedObservations(archived,bridge), queue=planQueue(prior,kind,skill,now);
+  const prior=archivedObservations(archived,bridge), queue=planQueue(prior,kind,skill,now,SESSION_LIMIT,reservedItems(archived));
   if(!queue.length)return null;
   const actualKind=kind==='recommended'&&queue.every(id=>COURSE_ITEMS[id].placement)?'diagnostic':kind;
   const session={version:1,kind:actualKind,skill,queue,index:0,phase:'question',visible:0,maxSupport:0,draft:'',observations:[]};
@@ -200,6 +218,21 @@ export function beginCourse(c,kind,skill,bridge=null,now=Date.now()){
   const result={...archived,session};
   if(!validCourse(result))throw Error('Invalid course session.');
   return result;
+}
+// Navigation never turns an unfinished question into a skip. Park the exact
+// queue, draft, visible help, phase and observations; reserve its item IDs.
+export function openCourse(c,kind,skill=null,bridge=null,now=Date.now()){
+  if(!validCourse(c))throw Error('Course progress is incompatible.');
+  if(!modes.includes(kind)||(kind==='skill')!==(skill!==null)||skill!==null&&!Object.hasOwn(SKILL_MAP,skill))throw Error('Unknown course activity.');
+  const target=savedSession(c,kind,skill);
+  if(target&&target===c.session)return c;
+  const paused=pausedSessions(c).filter(s=>s!==target);
+  let history=c.history;
+  if(c.session?.phase==='done')history=[...history,...c.session.observations];
+  else if(c.session)paused.push(c.session);
+  const base={...c,history,session:target??null,paused};
+  if(!validCourse(base))throw Error('Incompatible saved practice.');
+  return target?base:beginCourse(base,kind,skill,bridge,now);
 }
 function requireAnswer(raw){if(!isDraft(raw))throw Error('Shorten the answer before continuing.');}
 function observe(s,raw,outcome,grading,now){

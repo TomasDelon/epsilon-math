@@ -117,3 +117,30 @@ test('ending an unfinished skill preserves the raw draft without awarding master
  assert.equal(C.courseSummary(ended,null,3000).independent,0);
  assert.ok(C.validCourse(ended));
 });
+
+test('switching directly between skills preserves drafts, support and queues without duplicate observations',()=>{
+ let c=begin(fresh(),'skill','F.dist');c=answer(c,undefined,1000);
+ c=C.saveCourseSession(c,{...c.session,draft:'-6x+11'});
+ const held=structuredClone(c.session);
+ c=C.openCourse(c,'skill','Q.roots',null,2000);
+ assert.equal(c.session.skill,'Q.roots');assert.deepEqual(c.paused,[held]);
+ assert.equal(c.history.length,0);assert.equal(C.courseObservations(c).length,1);
+ assert.equal(C.reservedItems(c).size,c.session.queue.length+held.queue.length);
+ const root=structuredClone(c.session);
+ c=C.openCourse(c,'skill','F.dist',null,3000);
+ assert.deepEqual(c.session,held);assert.deepEqual(c.paused,[root]);
+ assert.ok(C.validCourse(JSON.parse(JSON.stringify(c))));
+ assert.equal(C.validCourse({...c,paused:[...c.paused,c.session]}),false);
+ const forged=structuredClone(c);forged.paused[0].queue[0]=c.session.queue[0];
+ assert.equal(C.validCourse(forged),false);
+});
+test('reserved questions cannot leak into a new mixed or recall queue',()=>{
+ let c=C.openCourse(fresh(),'recommended',null,null,1000);
+ const placed=structuredClone(c.session);
+ c=C.openCourse(c,'skill','D.quot',null,2000);
+ assert.ok(c.session.queue.every(id=>!placed.queue.includes(id)));
+ assert.deepEqual(c.paused,[placed]);
+ assert.equal(C.courseObservations(c).length,0);
+ c=C.openCourse(c,'diagnostic',null,null,3000);
+ assert.deepEqual(c.session,placed);assert.equal(c.paused.length,1);
+});

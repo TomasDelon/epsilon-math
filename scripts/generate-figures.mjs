@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { createScene } from '../authoring/figures/scenes.mjs';
 import { models, serializableModels } from '../authoring/figures/models.mjs';
 import { readingModels, serializableReadingModels, createReadingScene } from '../authoring/figures/reading.mjs';
+import {setModels,createSetScene} from '../authoring/figures/sets.mjs';
 const reading = process.argv.includes('--reading');
+const sets=process.argv.includes('--sets');
+if(sets&&reading)throw Error('Choose a single figure family.');
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const source = JSON.parse(await readFile(join(root, 'authoring/figures/engine-source.json'), 'utf8'));
@@ -37,25 +40,25 @@ try {
   });
   const api = createRequire(import.meta.url)(bridge);
   const outputs = [];
-  for (const id of Object.keys(reading ? readingModels : models)) {
-    for (const state of ['question', 'correction']) {
+  for (const id of Object.keys(sets?setModels:reading ? readingModels : models)) {
+    for (const state of (sets?['correction']:['question', 'correction'])) {
       for (const theme of ['light', 'dark']) {
-        const scene = (reading ? createReadingScene : createScene)(api, id, state, theme);
+        const scene = (sets?createSetScene:reading ? createReadingScene : createScene)(api, id, state, theme);
         const svg = api.renderDiagram(scene, api.renderMath, { idPrefix: `epsilon-${id}-${state}-${theme}`, labelPlacementPrecision: 3 }) + '\n';
         // This is a fixed, reviewed authoring path. Imported SVG is never accepted.
         if (/<(?:script|foreignObject|image|iframe)\b|\son\w+=|(?:href|src)=["'](?!#)|url\(["']?(?!#)/i.test(svg)) {
           throw new Error(`Unsafe or externally referenced SVG output: ${id}/${state}/${theme}`);
         }
         const filename = `${id}-${state}-${theme}.svg`;
-        outputs.push({ id, state, theme, filename, sha256: sha256(svg), bytes: Buffer.byteLength(svg), width: 420, height: 240, alt: scene.description });
+        outputs.push({ id, state, theme, filename, sha256: sha256(svg), bytes: Buffer.byteLength(svg), width: 420, height: sets?112:240, alt: scene.description });
         const directory = join(root, 'src/renderer/assets/figures');
         await mkdir(directory, { recursive: true });
         await writeFile(join(directory, filename), svg);
       }
     }
   }
-  const manifest = { schemaVersion: 1, engine: source, mathjax: { name: 'mathjax-full', version: '3.2.2', license: 'Apache-2.0' }, models: reading ? serializableReadingModels() : serializableModels(), figures: outputs };
-  await writeFile(join(root, reading ? 'src/renderer/assets/figures/reading-manifest.json' : 'src/renderer/assets/figures/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  const manifest = { schemaVersion: 1, engine: source, mathjax: { name: 'mathjax-full', version: '3.2.2', license: 'Apache-2.0' }, models: sets?setModels:reading ? serializableReadingModels() : serializableModels(), figures: outputs };
+  await writeFile(join(root, sets?'src/renderer/assets/figures/set-manifest.json':reading ? 'src/renderer/assets/figures/reading-manifest.json' : 'src/renderer/assets/figures/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`Generated ${outputs.length} deterministic, offline SVG assets with the reviewed external engine.`);
 } finally {
   await rm(scratch, { recursive: true, force: true });

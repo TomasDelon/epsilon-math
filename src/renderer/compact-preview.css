@@ -37,3 +37,16 @@
 .figure-checked .figure-answer-form.figure-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root[data-channel=preview] .lesson-answer-row{margin-top:10px}
 :root[data-channel=preview] .lesson-submitted{margin-top:10px}
+
+:root[data-channel=preview]{scrollbar-gutter:stable}
+
+/* Shared action order: secondary/back first, primary forward on the right. */
+.practice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
+.practice-actions .btn{min-height:44px}
+:root[data-channel=preview] .adaptive-lesson .lesson-start-actions{justify-content:flex-end}
+:root[data-channel=preview] .adaptive-lesson .feedback .practice-actions .btn{margin-top:0}
+:root[data-channel=preview] math-field#lesson-answer::part(virtual-keyboard-toggle),:root[data-channel=preview] math-field#lesson-answer::part(menu-toggle){display:none}
+.lesson-notation summary{cursor:pointer;width:fit-content}
+.lesson-notation p{margin:6px 0}
+
+:root[data-channel=preview] .practice-actions .key-toggle{margin-right:auto}

@@ -240,13 +240,22 @@ const navigationKeyboard = (label,id,tooltip) => ({
 });
 const tableKeyboard=navigationKeyboard("Table","epsilon-table","Next cell");
 const examKeyboard=navigationKeyboard("Exam","epsilon-exam","Next question");
+const setKeyboard={
+  label:"Sets",displayShiftedKeycaps:false,
+  layers:[{id:"epsilon-sets",rows:[
+    ["7","8","9","-","[","]","(",")"],
+    ["4","5","6",{latex:"\\frac{#@}{#?}"},{latex:"\\infty"},{latex:"\\cup"},{latex:"\\setminus"},{label:"[backspace]"}],
+    ["1","2","3",",",";",{latex:"\\{"},{latex:"\\}"},{latex:"\\mathbb{R}"}],
+    ["0","[.]",{latex:"\\varnothing"},{label:"[left]"},{label:"[right]"},{label:"✓",tooltip:"Check answer",class:"action",command:["performWithFeedback","commit"]}]
+  ]}]
+};
 function configureNativeKeyboard(mode = "answer") {
   const vk = nativeKeyboard();
-  const selectedMode = ["reasoning","table","exam"].includes(mode) ? mode : "answer";
+  const selectedMode = ["reasoning","table","exam","set"].includes(mode) ? mode : "answer";
   if (!vk || keyboardHooked === vk && keyboardMode === selectedMode) return vk;
   try {
     if (embedded) vk.container = document.body;
-    vk.layouts = [{reasoning:reasoningKeyboard,table:tableKeyboard,exam:examKeyboard,answer:algebraKeyboard}[selectedMode], "symbols", "alphabetic"];
+    vk.layouts = [{reasoning:reasoningKeyboard,table:tableKeyboard,exam:examKeyboard,set:setKeyboard,answer:algebraKeyboard}[selectedMode], "symbols", "alphabetic"];
     if (keyboardHooked !== vk) vk.addEventListener("geometrychange", updateKeyboardGeometry);
     keyboardHooked = vk;
     keyboardMode = selectedMode;
@@ -1797,17 +1806,15 @@ function pendingExerciseDraft() {
   return null;
 }
 async function openCourseActivity(kind,skill=null) {
-  if (!sciencesPoSelected()) return;
-  let c=courseRecord();
+  if(!sciencesPoSelected())return;
   const open=()=>{screenMode="course-practice";navTo("train");};
-  try {
-  if(c.session&&c.session.phase!=="done") {
-    if(kind==="recommended"||c.session.kind===kind&&c.session.skill===skill){open();return;}
-    if(!confirm("Start a different practice? Your completed answers are kept. Any unfinished answer is saved as skipped."))return;
-    c=courseEngine.endCourse(c);
-  }
-    const next=courseEngine.beginCourse(c,kind,skill,state.previewAdaptive);
-    if(!next){toast("No fresh activity available right now.");return;}
+  try{
+    let c=courseRecord();
+    const pending=pendingExerciseDraft();
+    if(pending?.key==="previewCourse")c=pending.draft;
+    const next=courseEngine.openCourse(c,kind,skill,state.previewAdaptive);
+    if(!next){toast("No fresh questions available for this topic. Try a saved practice or another topic.");return;}
+    if(next===courseRecord()){open();return;}
     const candidate=structuredClone(state);candidate.previewCourse=next;
     await commitProgress(candidate,open,"course");
   }catch(error){toast(error.message);}
