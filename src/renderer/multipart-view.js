@@ -5,6 +5,7 @@ import * as M from './multipart-model.js';
 import { compoundFollowUpTargets } from './practice-follow-up.js';
 import { partResponseExpectation,renderResponseExpectation } from './response-expectations.js';
 import { createReasoningSurface } from './reasoning/reasoning-surface.mjs';
+import {moveKeyboard} from './reasoning/editor-toolbar.mjs';
 import { createSignTable, createVariationTable } from './reasoning/table-editor.mjs';
 import { esc,tex,renderAnswerFields,readFields,mountMathFields,mountWrittenFields,submittedFields,renderSubmittedMath,signTable,variationTable } from './multipart-fields.js';
 const btn=(a,t,style='secondary',attrs='')=>'<button type="button" class="btn '+style+'" data-mp-action="'+a+'" '+attrs+'>'+esc(t)+'</button>';
@@ -110,7 +111,7 @@ export function createMultipartPractice({getState,save,configureKeyboard,onExit,
         const hasMath=p.kind==='reasoning'||dynamicTable(p)||p.fields.some(f=>f.type==='math'||f.type==='text');
         const input=answering?renderResponseExpectation(expectation,{id:'mp-expectation'})+(p.instruction?'<p class="mp-instruction">'+esc(p.instruction)+'</p>':'')+'<form id="mp-form" autocomplete="off">'+(p.kind==='reasoning'?'<div id="mp-reasoning-editor"></div>':dynamicTable(p)?'<div id="mp-table-editor"></div>':renderAnswerFields(p,s.draft,{bounds:problem.bounds,critical}))+'<div class="mp-actions practice-actions">'+(hasMath?'<button type="button" class="key-toggle" data-mp-action="keyboard" id="mp-keyboard" aria-expanded="false">Keyboard</button>':'')+'<button type="submit" class="btn primary" id="mp-check">'+esc(expectation?.checkLabel||'Check answer')+'</button></div></form><div class="mp-tools">'+btn('reveal','Show solution','ghost')+(hasMath&&p.kind!=='written'?btn('selfcheck','Compare my answer','ghost'):'')+btn('skip','Skip','ghost')+'</div>':
           correction(p,manual?null:s.results.at(-1),s.draft,manual,facts)+(manual?'<div class="mp-actions practice-actions">'+btn('self-practice','I need more practice')+btn('self-correct','My answer matches','primary')+'</div>':'<div class="mp-actions practice-actions">'+(s.version===3?reviseButton(p):'')+btn('continue','Continue','primary')+'</div>');
-        body+='<section class="panel question mp-question" id="mp-current" data-mp-part="'+p.id+'"><div class="question-head"><span class="category-pill">Question '+number(p,parts)+' of '+parts.length+'</span><span class="review-tag">'+esc(p.title)+'</span></div><h2 tabindex="-1" id="mp-heading">'+number(p,parts)+'. '+esc(p.title)+'</h2>'+prompt(p)+factsDisplay(past,p,facts)+input+'<p class="form-feedback" id="mp-notice" role="status" hidden></p></section>';
+        body+='<section class="panel question mp-question" id="mp-current" data-mp-part="'+p.id+'"><div class="question-head"><span class="category-pill">Question '+number(p,parts)+' of '+parts.length+'</span></div><h2 tabindex="-1" id="mp-heading">'+esc(p.title)+'</h2>'+prompt(p)+factsDisplay(past,p,facts)+input+'<p class="form-feedback" id="mp-notice" role="status" hidden></p></section>';
       }
       root.innerHTML=wrap(body);renderSubmittedMath(root);surfaces.push(mountWrittenFields(root,()=>active,field=>{lastMath=field;}));
       if(s.phase==='question'){
@@ -174,7 +175,7 @@ export function createMultipartPractice({getState,save,configureKeyboard,onExit,
       const mount=()=>{
         if(!active||!target?.isConnected)return;
         const instance=createReasoningSurface(target,options);surfaces.push(instance);
-        if(current)reasoningSurface=instance;
+        if(current){reasoningSurface=instance;moveKeyboard(root,target.querySelector('[data-role=editor-tools]'),'#mp-keyboard');}
       };
       if(customElements.get('math-field'))mount();
       else customElements.whenDefined('math-field').then(mount);

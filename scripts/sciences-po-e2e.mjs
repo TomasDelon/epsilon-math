@@ -143,6 +143,69 @@ try{
  checks.push('Whole sign-table questions use real MathLive cells and the correct per-question domain. Fresh A/B attempts fade automatic help 2→1 and retain assisted provenance, with right-aligned continuation.');
 
  const sequences=await openTopic('sequences','A');await navigate(sequences,0);
+ // Reproduce the actual reported first question: one full-width writing area,
+ // compact math rules and one accessible toolbar, with no duplicate prose.
+ const writing=page.locator('#exam-current .written-answer');
+ const toolbar=writing.locator('.editor-tools:visible');
+ assert.equal(await toolbar.count(),1);
+ assert.equal(await page.locator('#exam-current .category-pill').textContent(),'Question 1 of 4');
+ assert.equal(await writing.locator('math-field').count(),1);
+ assert.equal(await page.locator('#exam-current .exam-hints .hint-math').count(),1);
+ assert.equal(await page.locator('#exam-current .exam-hints .hint-math math').count(),2);
+ assert.equal(await toolbar.locator('#exam-keyboard').count(),1);
+ assert.equal(await toolbar.locator('[aria-label="Add line"] svg').count(),1);
+ assert.equal(await toolbar.locator('[aria-label="Clear calculations"] svg').count(),1);
+ const width=await writing.evaluate(el=>{
+  const parent=el.closest('.mp-fields'),card=el.closest('#exam-current');
+  return {editor:el.getBoundingClientRect().width,fieldGrid:parent.getBoundingClientRect().width,card:card.clientWidth};
+ });
+ assert.ok(width.editor>=width.fieldGrid-2&&width.editor>width.card*.85,JSON.stringify(width));
+ const compact=await page.locator('#exam-expectation').evaluate(el=>{
+  const note=el.querySelector('.response-expectation-review');
+  return {height:el.getBoundingClientRect().height,reviewHeight:note?.getBoundingClientRect().height};
+ });
+ assert.ok(compact.height<40&&compact.reviewHeight<=1,JSON.stringify(compact));
+ assert.equal(await page.locator('[data-exam-action="check-question"]').innerText(),'Review');
+ const firstField=writing.locator('math-field').first();await firstField.evaluate(el=>el.dataset.compactIdentity='same');
+ await setMath(firstField,'n\\ge0');
+ const firstRaw=await firstField.evaluate(el=>el.getValue());
+ await durable(s=>JSON.stringify(s.previewTopicPractice.records[sequences.id].answers[0]).includes('ge'));
+ await toolbar.locator('[data-role="writing-tips"] summary').click();
+ assert.equal(await toolbar.locator('[data-role="writing-tips"]').evaluate(el=>el.open),true);
+ await toolbar.locator('[data-role="writing-tips"] summary').click();
+ await toolbar.locator('[data-role="text-mode"]').click();
+ await page.waitForFunction(()=>document.activeElement?.tagName==='MATH-FIELD');
+ await toolbar.locator('[data-role="text-mode"]').click();
+ assert.equal(await firstField.getAttribute('data-compact-identity'),'same');
+ assert.equal(await firstField.evaluate(el=>el.getValue()),firstRaw);
+ await page.locator('#exam-keyboard').click();
+ await page.waitForFunction(()=>window.mathVirtualKeyboard?.visible);
+ await page.locator('#exam-keyboard').click();
+ await page.waitForFunction(()=>!window.mathVirtualKeyboard?.visible);
+ // Test the actual geometry at 360px, including math wrapping and toolbar alignment.
+ await page.setViewportSize({width:360,height:840});
+ const geometry=await writing.evaluate(el=>{
+  const inner=el.querySelector('.workspace'),tools=el.querySelector('[data-role=editor-tools]');
+  const buttons=[...tools.children].filter(c=>c.getClientRects().length&&getComputedStyle(c).display!=='none');
+  const top=buttons.map(b=>b.getBoundingClientRect().top);
+  const hints=[...document.querySelectorAll('.hint-expression')].map(h=>({w:h.clientWidth,scroll:h.scrollWidth}));
+  return {innerBorder:getComputedStyle(inner).borderTopWidth,rows:new Set(top.map(y=>Math.round(y))).size,hints};
+ });
+ assert.equal(geometry.innerBorder,'0px');
+ assert.equal(geometry.rows,1,JSON.stringify(geometry));
+ assert.ok(geometry.hints.every(h=>h.scroll<=h.w+1),JSON.stringify(geometry));
+ await page.setViewportSize({width:1180,height:840});
+ await layouts('compact-writing');
+ // Opening a wrapping paragraph lives inside the same notebook frame and
+ // does not recreate the math input or create a second visible toolbar.
+ await toolbar.locator('[data-written-action="explanation"]').click();
+ assert.equal(await writing.locator('textarea.written-prose').isVisible(),true);
+ assert.equal(await toolbar.count(),1);
+ assert.equal(await firstField.getAttribute('data-compact-identity'),'same');
+ assert.equal(await firstField.evaluate(el=>el.getValue()),firstRaw);
+ await layouts('compact-mixed-writing');
+ checks.push('The reported sequence question keeps Question 1 of 4, uses the entire answer width, one accessible icon toolbar and compact mathematical hints. The live MathLive node, Text mode, help disclosure, virtual keyboard and wrapping paragraph work without a duplicate toolbar.');
+
  const explanation='The difference between consecutive u terms is -2. The ratio between consecutive v terms is 3, and its denominator is nonzero. Thus d=-2 and r=3.';
  await setWritten(explanation);
  await durable(s=>JSON.stringify(s.previewTopicPractice.records[sequences.id].answers[0]).includes(explanation),'whole written draft');

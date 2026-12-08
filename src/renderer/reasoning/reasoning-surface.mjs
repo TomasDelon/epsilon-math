@@ -1,6 +1,7 @@
 // Adapted from Reasoning Lab r6 (bfacb22). The application owns persistence,
 // disclosure and its shared keyboard; receiving a report never commits progress.
 import {gradeReasoning} from './assessment.mjs';
+import {iconControl,bindWritingHelp} from './editor-toolbar.mjs';
 import {onlyText, continuationValue, createDocumentAlignment} from './document-editor.mjs';
 
 const SURFACE = String.raw`<section class="workspace" aria-label="Your reasoning">
@@ -41,6 +42,16 @@ export function createReasoningSurface(container,{
   for(const el of container.querySelectorAll('[data-role]'))el.id=prefix+el.dataset.role;
   const $=s=>container.querySelector(s.startsWith('#')?'[data-role="'+s.slice(1)+'"]':s);
   const editor=$('#editor'),Field=customElements.get('math-field');
+  // One visible toolbar, with accessible names and native keyboard focus.
+  iconControl($('#add-math'),'plus','Add line');
+  iconControl($('#reset'),'trash',writingOnly?'Clear calculations':'Clear answer');
+  iconControl($('#keyboard'),'keyboard','Keyboard');
+  iconControl($('#writing-tips').querySelector('summary'),'help','Writing tips');
+  $('#writing-tips').classList.add('compact-help');bindWritingHelp($('#writing-tips'));
+  $('#editor-tools').append($('#writing-tips'),$('#keyboard'));
+  $('#text-mode').title='Switch between text and mathematics (double quote)';
+  $('#editor-tools').setAttribute('role','group');
+  $('#editor-tools').setAttribute('aria-label','Writing tools');
   if(!Field)throw Error('MathLive did not load.');
   Field.fontsDirectory=null;Field.soundsDirectory=null;
   let checked=false,lastMath=null,lastReport=null,disposed=false;
@@ -257,7 +268,7 @@ export function createReasoningSurface(container,{
   $('#check').addEventListener('click',check);
   $('#edit').addEventListener('click',()=>{if(onEdit){onEdit();return;}clearFeedback();focusRow(rows()[0]);});
   $('#reset').addEventListener('click',()=>{
-    if(!currentRows().some(row=>row.value.trim())||confirm('Clear this answer?')){reset(true);changed();}
+    if(!currentRows().some(row=>row.value.trim())||confirm(writingOnly?'Clear these calculations?':'Clear this answer?')){reset(true);changed();}
   });
   if(task?.kind==='solve')$('#enter-tip').textContent='Enter starts a new line. Equations do not add an equals sign automatically.';
   if(externalControls){$('#keyboard').hidden=true;$('#actions').hidden=true;}
