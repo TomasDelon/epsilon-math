@@ -181,3 +181,7 @@ Packaging, exact-installed verification and current-source CI are recorded below
 - [Native Mac updater CI 47693373556](https://github.com/TomasDelon/epsilon-math/actions/runs/47693373556) completed successfully at the same source. Real fixture upgrade, state/preferences preservation, recovery-backup integrity, forged-signature rejection and corrupt-DMG rejection passed. Stable staging was skipped.
 - The previous preview.13 digest, stable checkout and earlier preview checkout remain unchanged. No private source material or real learner data was published. No stable release or update feed was changed.
 - Final artifact records and Mac installer details are in EXAM_FOCUS_PREVIEW14.md. Owner visual acceptance, intended-Mac use and stable promotion remain pending. Genuine static XCharter is present; editable MathLive typography remains the stated limitation.
+
+## Preview.15 acceptance preparation (2026-12-08)
+
+Owner requested roadmap items 1–5 under the stated hypothetical content approval. See FINAL_CANDIDATE_PREVIEW15.md and MAC_ACCEPTANCE.md. No stable migration/publication or physical Mac acceptance is authorized or claimed.

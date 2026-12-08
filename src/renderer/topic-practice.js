@@ -47,7 +47,7 @@ export function supportForTopicQuestion(value,part,course,bridge=null){
    if(!result||source.parts[index].skill!==part.skill)return;
    const self=record.selfReviews[result.partId];
    if(result.status==='correct'||result.status==='incorrect')observations.push({skill:part.skill,activity:'solve',grading:'automatic',outcome:result.status==='correct'?'correct':'wrong',maxSupport:record.support[index],fresh:true,delayed:false,at:record.checkedAt[index]});
-   else if(self==='matches'||self==='needs-practice')observations.push({skill:part.skill,activity:'solve',grading:'manual',outcome:self==='matches'?'self-correct':'self-practice',maxSupport:record.support[index],fresh:true,delayed:false,at:record.checkedAt[index]});
+   else if(self==='matches'||self==='needs-practice'||self==='not-sure')observations.push({skill:part.skill,activity:'solve',grading:'manual',outcome:self==='matches'?'self-correct':'self-practice',maxSupport:record.support[index],fresh:true,delayed:false,at:record.checkedAt[index]});
   });
  }
  return courseSupport(part.skill,observations.sort((a,b)=>a.at-b.at));
@@ -76,12 +76,49 @@ export function topicPracticeSummary(value){
  const topics=SCIENCES_PO_TOPICS.map(topic=>{
   const matching=Object.values(records).filter(r=>paper(r.paperId).topicId===topic.id);
   const results=matching.flatMap(r=>r.results.map((result,index)=>result?{result,support:r.support[index],self:r.selfReviews[result.partId]}:null).filter(Boolean));
-  return {...topic,checked:results.length,independent:results.filter(x=>x.result.status==='correct'&&x.support===0).length,assisted:results.filter(x=>x.result.status==='correct'&&x.support>0).length,reviewed:results.filter(x=>x.self==='matches').length,needsPractice:results.filter(x=>x.result.status==='incorrect'||x.self==='needs-practice').length,started:matching.length>0,finished:matching.length===2&&matching.every(r=>r.phase==='submitted')};
+  const covered=new Set(matching.flatMap(r=>r.results.flatMap((result,i)=>result?[paper(r.paperId).parts[i].sourceUnit]:[]))).size;
+  return {...topic,covered,checked:results.length,independent:results.filter(x=>x.result.status==='correct'&&x.support===0).length,assisted:results.filter(x=>x.result.status==='correct'&&x.support>0).length,reviewed:results.filter(x=>x.self==='matches').length,needsPractice:results.filter(x=>x.result.status==='incorrect'||x.self==='needs-practice').length,started:matching.length>0,finished:topic.questionCount===covered};
  });
- return {topics,checked:topics.reduce((n,t)=>n+t.checked,0),independent:topics.reduce((n,t)=>n+t.independent,0),reviewed:topics.reduce((n,t)=>n+t.reviewed,0),active:activeTopicRecord(value)};
+ return {topics,covered:topics.reduce((n,t)=>n+t.covered,0),checked:topics.reduce((n,t)=>n+t.checked,0),independent:topics.reduce((n,t)=>n+t.independent,0),reviewed:topics.reduce((n,t)=>n+t.reviewed,0),active:activeTopicRecord(value)};
+}
+// Recommendation is navigation, not assessment. One pass over each source
+// unit is enough to finish the initial coverage. B is offered for an actual
+// recorded difficulty, not because an arbitrary exercise count is incomplete.
+function slot(value,p,index){
+ const record=value.records[p.id];
+ const result=record?.results[index]??null;
+ const self=result?record.selfReviews[result.partId]:null;
+ const answer=record?.answers[index];
+ const draft=!!answer&&(answer.kind==='reasoning'?answer.rows.some(r=>r.value.trim()):answer.kind==='sign'?answer.points.slice(1,-1).some(v=>v.trim())||[...answer.pointSigns,...answer.intervalSigns].some(v=>v.trim()):answer.kind==='variation'?answer.points.slice(1,-1).some(v=>v.trim())||[...answer.values,...answer.directions].some(v=>v.trim()):Object.values(answer).some(v=>typeof v==='string'&&v.trim()));
+ return {topicId:p.topicId,form:p.form,index,result,self,draft};
+}
+const target=s=>({topicId:s.topicId,form:s.form,index:s.index});
+const difficulty=s=>s.result?.status==='incorrect'||s.self==='needs-practice'||s.self==='not-sure'||(s.result?.status==='correct'&&s.support>0);
+/** @param {any} value @param {string|null} [topicId] */
+export function recommendedQuestion(value,topicId=null){
+ if(!validTopicPractice(value))return null;
+ const active=activeTopicRecord(value);
+ const papers=SCIENCES_PO_TOPIC_PAPERS.filter(p=>topicId===null||p.topicId===topicId);
+ const slots=papers.flatMap(p=>p.parts.map((_,i)=>({...slot(value,p,i),support:value.records[p.id]?.support[i]??null,paperId:p.id,unit:p.parts[i].sourceUnit})));
+ const current=slots.find(s=>s.paperId===active?.paperId&&s.index===active.index);
+ if(current&&!current.result&&current.draft)return target(current);
+ const draft=slots.find(s=>!s.result&&s.draft);
+ if(draft)return target(draft);
+ // An explicitly opened blank question is still a valid resume target.
+ if(current&&!current.result)return target(current);
+ const groups=new Map();
+ for(const s of slots){if(!groups.has(s.unit))groups.set(s.unit,[]);groups.get(s.unit).push(s);}
+ for(const pair of groups.values()){
+  if(pair.every(s=>!s.result))return target(pair.find(s=>s.form==='A')??pair[0]);
+ }
+ // Only after initial coverage: offer a fresh analogue for an assessed
+ // difficulty. An unreviewed manual answer does not imply failure.
+ for(const pair of groups.values()){
+  const reviewed=pair.find(s=>s.result),fresh=pair.find(s=>!s.result);
+  if(reviewed&&fresh&&difficulty(reviewed))return target(fresh);
+ }
+ return null;
 }
 export function recommendedTopic(value){
- const s=topicPracticeSummary(value),active=s.active;
- if(active?.phase==='answering')return paper(active.paperId).topicId;
- return s.topics.find(t=>t.needsPractice&&!t.finished)?.id??s.topics.find(t=>!t.started)?.id??s.topics.find(t=>!t.finished)?.id??s.topics[0].id;
+ return recommendedQuestion(value)?.topicId??null;
 }

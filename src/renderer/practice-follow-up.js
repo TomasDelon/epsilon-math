@@ -56,6 +56,10 @@ export function examFollowUpTargets(record){
   const review=record.selfReviews[result.partId];
   if(review==='needs-practice'||review==='not-sure')return true;
   if(review==='matches')return false;
+  // The exam-focused bank requires the learner to finish comparison before
+  // suggesting drills for an ungraded written answer. Unanswered questions
+  // and a lack of automatic proof certification are not detected mistakes.
+  if(SCIENCES_PO_TOPIC_PAPERS.some(p=>p.id===record.paperId)||SCIENCES_PO_EXAM_PAPERS.some(p=>p.id===record.paperId))return result.status==='incorrect';
   return result.status!=='correct';
  }).map(result=>result.partId);
  return resolveTargets(record.paperId,partIds);

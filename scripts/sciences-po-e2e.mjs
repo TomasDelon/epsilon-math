@@ -123,6 +123,19 @@ try{
  const forward=page.locator('#exam-current [data-exam-action="next"]');
  assert.ok(await forward.evaluate(el=>Math.abs(el.getBoundingClientRect().right-el.parentElement.getBoundingClientRect().right)<3),'Continue is right-aligned.');
  await layouts('assisted-sign-table');
+ // Verify the exact bundled custom font, not only its CSS name.
+ const fontAudit=await page.evaluate(async()=>{
+  const ready=await document.fonts.load('18px "Epsilon XCharter Math"','x𝛼5−');
+  return {loaded:ready.some(face=>face.status==='loaded'),family:getComputedStyle(document.querySelector('#exam-correction .mp-chart math mi')).fontFamily};
+ });
+ assert.ok(fontAudit.loaded);assert.match(fontAudit.family,/Epsilon XCharter Math/);
+ const cdp=await page.context().newCDPSession(page);await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+ const {root:documentRoot}=await cdp.send('DOM.getDocument');
+ const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:documentRoot.nodeId,selector:'#exam-correction .mp-chart math mi'});
+ assert.ok(nodeId);const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});await cdp.detach();
+ assert.ok(fonts.some(f=>f.familyName.includes('XCharter')&&f.isCustomFont&&f.glyphCount>0),JSON.stringify(fonts));
+ checks.push('Authored sign-table correction uses real bundled XCharter Math glyphs via native MathML; editable MathLive retains its tested metrics.');
+
  const b=await openTopic('function-study','B');await navigate(b,1);await fillTable(b.parts[1]);
  await page.locator('[data-exam-action="check-question"]').click();await feedback('assisted');
  saved=await durable(s=>s.previewTopicPractice.records[b.id].results[1]?.status==='correct');
@@ -140,6 +153,14 @@ try{
  saved=await durable(s=>s.previewTopicPractice.records[sequences.id].selfReviews[sequences.parts[0].id]==='matches');
  assert.deepEqual(saved.previewTopicPractice.records[sequences.id].answers[0],manualRaw);assert.equal(saved.previewTopicPractice.records[sequences.id].results[0].status,'manual');unchanged(saved);
  checks.push('A complete two-sequence question accepts unrestricted written reasoning. Manual comparison remains explicitly manual after a positive self-review and does not award mastery or rewrite the answer.');
+ await home();await page.locator('[data-action="topic-continue"]').click();await ready(sequences.parts[1]);
+ assert.equal(await page.locator('#exam-correction').count(),0);
+ await page.locator('[data-exam-action="version"][data-form="B"]').click();await ready(topicPaper('sequences','B').parts[1]);
+ await page.locator('[data-exam-action="version"][data-form="A"]').click();await ready(sequences.parts[1]);
+ const continued=(await snapshot()).state.previewTopicPractice.records[sequences.id];
+ assert.deepEqual(continued.answers[0],manualRaw);assert.equal(continued.results[0].status,'manual');assert.equal(continued.results[1],null);
+ checks.push('Continue advances past a reviewed answer to a fresh complete question; changing A/B keeps the question number and preserves reviewed work.');
+
 
  const differentiation=await openTopic('differentiation','A');await navigate(differentiation,0);
  const field=page.locator('#exam-reasoning math-field').first();await field.waitFor();assert.equal(await field.evaluate(el=>el.placeholder),'');

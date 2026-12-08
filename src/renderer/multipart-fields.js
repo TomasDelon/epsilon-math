@@ -12,15 +12,16 @@ export function answerControl(f,draft,compact=false){
 }
 function labelled(f,draft){const tag=f.type==='text'?'div':'label';return '<'+tag+' class="mp-field"><span>'+esc(f.label)+'</span>'+answerControl(f,draft)+'</'+tag+'>'; }
 function tableControl(part,draft,id){return answerControl(part.fields.find(f=>f.id===id),draft,true);}
+const staticMath=value=>tex(String(value).replace(/−/g,'-'));
 export function signTable(part,draft,spec){
   const input=!!part;
   const t=(id)=>tableControl(part,draft,id);
   const c=spec.critical??'r', [lo,hi]=spec.bounds;
-  return '<table class="mp-chart mp-sign-chart" aria-label="'+(input?'Editable derivative sign table':'Established derivative sign table')+'"><thead><tr><th scope="col">x</th><th scope="col">['+esc(lo)+', '+esc(c)+')</th><th scope="col">'+esc(c)+'</th><th scope="col">('+esc(c)+', '+esc(hi)+']</th></tr></thead><tbody><tr><th scope="row">C′(x)</th><td>'+(input?t('left'):esc(spec.signs[0]))+'</td><td>'+(input?t('at'):esc(spec.signs[1]))+'</td><td>'+(input?t('right'):esc(spec.signs[2]))+'</td></tr></tbody></table>';
+  return '<table class="mp-chart mp-sign-chart" aria-label="'+(input?'Editable derivative sign table':'Established derivative sign table')+'"><thead><tr><th scope="col">'+(input?'x':staticMath('x'))+'</th><th scope="col">'+(input?'['+esc(lo)+', '+esc(c)+')':staticMath('['+lo+','+c+')'))+'</th><th scope="col">'+(input?esc(c):staticMath(c))+'</th><th scope="col">'+(input?'('+esc(c)+', '+esc(hi)+']':staticMath('('+c+','+hi+']'))+'</th></tr></thead><tbody><tr><th scope="row">'+(input?'C′(x)':staticMath("C'(x)"))+'</th><td>'+(input?t('left'):staticMath(spec.signs[0]))+'</td><td>'+(input?t('at'):staticMath(spec.signs[1]))+'</td><td>'+(input?t('right'):staticMath(spec.signs[2]))+'</td></tr></tbody></table>';
 }
 export function variationTable(part,draft,spec){
   const input=!!part,t=id=>tableControl(part,draft,id);
-  return '<table class="mp-chart mp-variation-chart" aria-label="'+(input?'Editable variation chart':'Established variation chart')+'"><thead><tr><th scope="col">x</th><th scope="col">'+esc(spec.bounds[0])+'</th><th scope="col" aria-label="First interval"></th><th scope="col">'+esc(spec.critical)+'</th><th scope="col" aria-label="Second interval"></th><th scope="col">'+esc(spec.bounds[1])+'</th></tr></thead><tbody><tr><th scope="row">C(x)</th><td>'+(input?t('start'):esc(spec.values[0]))+'</td><td class="mp-arrow">'+(input?t('first'):esc(spec.directions[0]))+'</td><td>'+(input?t('minimum'):esc(spec.values[1]))+'</td><td class="mp-arrow">'+(input?t('second'):esc(spec.directions[1]))+'</td><td>'+(input?t('end'):esc(spec.values[2]))+'</td></tr></tbody></table>';
+  return '<table class="mp-chart mp-variation-chart" aria-label="'+(input?'Editable variation chart':'Established variation chart')+'"><thead><tr><th scope="col">'+(input?'x':staticMath('x'))+'</th><th scope="col">'+(input?esc(spec.bounds[0]):staticMath(spec.bounds[0]))+'</th><th scope="col" aria-label="First interval"></th><th scope="col">'+(input?esc(spec.critical):staticMath(spec.critical))+'</th><th scope="col" aria-label="Second interval"></th><th scope="col">'+(input?esc(spec.bounds[1]):staticMath(spec.bounds[1]))+'</th></tr></thead><tbody><tr><th scope="row">'+(input?'C(x)':staticMath('C(x)'))+'</th><td>'+(input?t('start'):staticMath(spec.values[0]))+'</td><td class="mp-arrow">'+(input?t('first'):esc(spec.directions[0]))+'</td><td>'+(input?t('minimum'):staticMath(spec.values[1]))+'</td><td class="mp-arrow">'+(input?t('second'):esc(spec.directions[1]))+'</td><td>'+(input?t('end'):staticMath(spec.values[2]))+'</td></tr></tbody></table>';
 }
 export function renderAnswerFields(part,draft,spec){
   const f=id=>part.fields.find(x=>x.id===id);

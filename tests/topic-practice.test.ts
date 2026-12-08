@@ -223,3 +223,71 @@ test('topic restores reject accessors and forged assessment data without executi
   ]){const forged=copy(collection);mutate(forged);assert.equal(T.validTopicPractice(forged),false);}
   assert.ok(T.validTopicPractice(copy(collection)));
 });
+
+test('recommended practice resumes unfinished work, never reopens a checked slot and covers each question type before B',()=>{
+ let c=T.newTopicPractice();
+ assert.deepEqual(T.recommendedQuestion(c),{topicId:'sequences',form:'A',index:0});
+ c=T.openTopicPractice(c,'sequences',{form:'A',index:0,now:1000});
+ let a=T.activeTopicRecord(c);
+ a=E.saveExamDraft(a,0,{answer:'My unfinished reasoning.'});
+ c=T.saveTopicRecord(c,a);
+ c=T.openTopicPractice(c,'quadratics',{form:'A',index:0,now:1001});
+ assert.deepEqual(T.recommendedQuestion(c),{topicId:'sequences',form:'A',index:0});
+ a=E.checkPracticeQuestion(a,{answer:'The difference and ratio are constant.'},{now:2000});
+ a=E.setExamSelfReview(a,0,'needs-practice');c=T.saveTopicRecord(c,a);
+ assert.deepEqual(T.recommendedQuestion(c),{topicId:'sequences',form:'A',index:1});
+ assert.equal(T.topicPracticeSummary(c).covered,1);
+});
+test('a matched first pass does not make the second version compulsory',()=>{
+ let c=T.newTopicPractice(),s=E.newExam('sp-sequences-a-v1',{now:1000});
+ for(let i=0;i<4;i++){
+  s=E.enterPracticeQuestion(s,i,2);
+  s=E.checkPracticeQuestion(s,{answer:'My independently written answer.'},{now:2000+i});
+  s=E.setExamSelfReview(s,i,'matches');
+ }
+ c=T.saveTopicRecord(c,s);
+ assert.equal(T.topicPracticeSummary(c).topics[0].finished,true);
+ assert.equal(T.topicPracticeSummary(c).topics[0].covered,4);
+ assert.equal(T.topicPracticeSummary(c).independent,0);
+ assert.equal(T.recommendedQuestion(c,'sequences'),null);
+ assert.deepEqual(T.recommendedQuestion(c),{topicId:'quadratics',form:'A',index:0});
+ s=E.setExamSelfReview(s,2,'not-sure');c=T.saveTopicRecord(c,s);
+ assert.deepEqual(T.recommendedQuestion(c,'sequences'),{topicId:'sequences',form:'B',index:2});
+ assert.deepEqual(T.recommendedQuestion(c),{topicId:'quadratics',form:'A',index:0});
+});
+test('recommendation stops after the bounded bank, and never opens held-out C',()=>{
+ let c=T.newTopicPractice();
+ for(const paper of SCIENCES_PO_TOPIC_PAPERS){
+  let s=E.newExam(paper.id,{now:1000});
+  for(let i=0;i<paper.parts.length;i++){
+   s=E.enterPracticeQuestion(s,i,2);
+   const p:any=paper.parts[i];
+   // Exercise complete records with actual answer contracts. All outcomes
+   // remain what their real validators report.
+   const raw:any=p.kind==='written'?{answer:'My response.'}:p.kind==='reasoning'?math("f'(x)=0"):p.kind==='dynamic-sign-table'?{kind:'sign',points:p.tableSpec.points,pointSigns:p.tableSpec.pointSigns,intervalSigns:p.tableSpec.intervalSigns}:p.kind==='dynamic-variation-table'?{kind:'variation',points:p.tableSpec.points,values:p.tableSpec.values,directions:p.tableSpec.directions}:p.quantitySpec;
+   s=E.checkPracticeQuestion(s,raw,{now:2000+i,reviewUnverified:true});
+  }
+  c=T.saveTopicRecord(c,s);
+ }
+ assert.equal(T.topicPracticeSummary(c).covered,33);
+ assert.equal(T.topicPracticeSummary(c).checked,66);
+ assert.equal(T.recommendedQuestion(c),null);
+ assert.ok(T.validTopicPractice(copy(c)));
+});
+
+test('manual comparison is not an automatic weakness; explicit uncertainty counts only as presentation difficulty',async()=>{
+ const {examFollowUpTargets}=await import('../src/renderer/practice-follow-up.js');
+ let s=E.enterPracticeQuestion(fresh(),0,2);
+ s=E.checkPracticeQuestion(s,{answer:'My reasoning.'},{now:2000});
+ assert.deepEqual(examFollowUpTargets(s),[]);
+ s=E.setExamSelfReview(s,0,'not-sure');
+ assert.ok(examFollowUpTargets(s).length>0);
+ let c=T.saveTopicRecord(T.newTopicPractice(),s);
+ assert.equal(T.topicPracticeSummary(c).independent,0);
+ assert.equal(T.recommendedQuestion(c,'sequences')?.index,1);
+});
+
+test('Continue resumes an explicitly selected blank question when no draft is pending',()=>{
+ const c=T.openTopicPractice(T.newTopicPractice(),'tangents',{form:'B',index:2,now:1000});
+ assert.deepEqual(T.recommendedQuestion(c),{topicId:'tangents',form:'B',index:2});
+});

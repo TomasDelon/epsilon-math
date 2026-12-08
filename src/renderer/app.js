@@ -1777,8 +1777,8 @@ const topicPractice = createExamPractice({
     return commitProgress(candidate,()=>{render();after?.();},"topic-practice");
   },
   onChooseVersion:form=>{
-    const paper=examEngine.paperForExam(topicEngine.activeTopicRecord(topicRecord()));
-    return openTopicActivity(paper.topicId,form,0);
+    const record=topicEngine.activeTopicRecord(topicRecord()),paper=examEngine.paperForExam(record);
+    return openTopicActivity(paper.topicId,form,record.index);
   },
   onPractice:skillId=>openCourseActivity("skill",skillId),
   configureKeyboard:configureNativeKeyboard,onExit:setup,
@@ -1835,8 +1835,10 @@ async function openTopicActivity(topicId=null,form=null,index=null) {
     const candidate=structuredClone(state),pending=pendingExerciseDraft();
     if(pending)candidate[pending.key]=pending.draft;
     const saved=candidate.previewTopicPractice===undefined?topicEngine.newTopicPractice():candidate.previewTopicPractice;
-    const selected=topicId??topicEngine.recommendedTopic(saved);
-    candidate.previewTopicPractice=topicEngine.openTopicPractice(saved,selected,{form,index,course:candidate.previewCourse??courseRecord(),bridge:candidate.previewAdaptive});
+    const suggested=form===null&&index===null?topicEngine.recommendedQuestion(saved,topicId):null;
+    const selected=topicId??suggested?.topicId;
+    if(!selected){toast("Your first pass and available follow-up practice are complete. Choose an exam or revisit a topic.");return false;}
+    candidate.previewTopicPractice=topicEngine.openTopicPractice(saved,selected,{form:form??suggested?.form??null,index:index??suggested?.index??null,course:candidate.previewCourse??courseRecord(),bridge:candidate.previewAdaptive});
     return await commitProgress(candidate,()=>{topicPractice.beginVisit();screenMode="topic-practice";navTo("train");},"topic-practice");
   }catch(error){toast(error.message);return false;}
 }
