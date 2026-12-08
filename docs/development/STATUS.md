@@ -185,3 +185,5 @@ Packaging, exact-installed verification and current-source CI are recorded below
 ## Preview.15 acceptance preparation (2026-12-08)
 
 Owner requested roadmap items 1–5 under the stated hypothetical content approval. See FINAL_CANDIDATE_PREVIEW15.md and MAC_ACCEPTANCE.md. No stable migration/publication or physical Mac acceptance is authorized or claimed.
+
+Preview.15 exact Linux candidate installed and running; 300 unit tests and all seven packaged interaction suites passed. Source d1d662e03029d83148a51089265da8fd11ad5aec; CI 48134558311: preview (ubuntu-24.04): in_progress; preview (macos-15): queued. Physical Mac and human visual acceptance pending. Stable remains unchanged.

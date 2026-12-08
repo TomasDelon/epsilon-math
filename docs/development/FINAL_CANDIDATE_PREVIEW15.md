@@ -29,3 +29,13 @@ The only connected device is atlas (Linux). Native Apple Silicon CI and an insta
 ## Verification so far
 
 Type checking and 300 unit tests passed. The real Electron Sciences Po suite passed all 99 question views, 288 authored display blocks, 128 historical MathLive set round trips, continuation and same-question switching, actual custom XCharter glyphs in the model sign table, assistance provenance, offline operation, feedback states, two themes and four viewport widths. No renderer errors or remote practice requests. Exact packaged and cross-platform results are recorded separately after completion.
+
+## Exact local delivery
+
+- Source: `d1d662e03029d83148a51089265da8fd11ad5aec`, clean; candidate `0.2.0-preview.15`.
+- Linux AppImage: 128669912 bytes, SHA-256 `ae50cb5c74bf93995f68f18c2a58ab4f68a7e501dc3004d573c9280be980b1dd`.
+- All seven suites passed against the exact packaged Linux AppImage. Zero renderer errors or remote practice requests. The current unit count is 300.
+- Installed as **ε-math Preview.15 (Final acceptance)** at `/home/tomas/Applications/epsilon-math-preview.15-review/epsilon-math-preview.15.AppImage`, running in a new isolated profile. No prior data copied. Preview.14 digest and stable checkout remain unchanged.
+- Current CI: https://github.com/TomasDelon/epsilon-math/actions/runs/48134558311. Observed at delivery: preview (ubuntu-24.04): in_progress; preview (macos-15): queued. Do not claim a current Mac pass or artifact unless the exact run completes successfully. The earlier preview.14 Mac build remains independently verified.
+- Physical Mac not connected. No unfamiliar-learner usability trial, visual acceptance, stable promotion or migration is claimed.
+- Local delivery evidence: `test-results/preview15-delivery.json`.
