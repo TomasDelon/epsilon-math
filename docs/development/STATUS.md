@@ -201,3 +201,5 @@ Preview.17 exact Linux candidate installed and running; 306 unit tests and all e
 ## Preview.18 pre-production audit (2026-12-09)
 
 See PREPRODUCTION_AUDIT_PREVIEW18.md. Fixed native file and export guards, restore/timing provenance, report close/retry behavior, canonical import identity, history labels, high-severity build dependency and future release staging. 315 unit tests, 99 independent SymPy checks, 1740 additional comparisons, full-bank 363-entry storage stress test, all eight development suites and stable 107-answer regression passed. Exact packaging and platform CI separate. Preview.17 both-platform CI passed. No stable promotion or physical Mac acceptance.
+
+- 2026-12-09: preview.18 pre-production audit delivered (source `06af971`): 315 unit tests, 8 development and 8 exact packaged Linux suites passed, independent 99-question mathematical audit and 363-entry synthetic persistence test passed. See [audit report](PREPRODUCTION_AUDIT_PREVIEW18.md). Separate atlas review installation verified; native CI checkpoint recorded in report. Stable promotion and physical Mac acceptance pending.

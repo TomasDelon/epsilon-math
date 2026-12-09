@@ -54,3 +54,13 @@ Typecheck, 315 unit tests, all eight development interaction suites and the orig
 3. Full editable XCharter and outlined figure typography remains incomplete. Bounded automatic grading and explicit manual comparison remain intentional.
 4. Eleven moderate build-only dependency findings remain; recheck, assess compatibility and resolve or explicitly accept before production.
 5. The local journal is not a complete portable JSON restore; use the verified SQLite backup for all local records. The manual backup-recovery procedure must be included in the eventual user guide. No automatic encrypted GitHub upload, multi-year load benchmark, formal accessibility certification, or guarantee that all possible bugs are absent.
+
+## Delivery checkpoint
+
+- Application source: `06af9712ce7e381c0eda05b0fb4e0b2eb8ad066f` (clean packaged tree).
+- Linux artifact: `epsilon-math-preview-0.2.0-preview.18-linux-x64.AppImage`, 128682204 bytes; SHA-256 `6ca7594731909db2bbaae620f5497dcc89e0ed72507bd3cb92f5de9e50f324dd`. Installed digest matched.
+- All eight packaged Linux suites passed against the exact artifact (156.14 s): product activity, Sciences Po, preview, adaptive, multipart, reasoning, compound, draft recovery. No renderer errors or remote practice requests.
+- Separate preview.18 review launcher installed on atlas; running user service verified. No learner data migrated into that profile.
+- CI [06af971](https://github.com/TomasDelon/epsilon-math/actions/runs/48375539672) observed at 2026-12-09T18:39:56.853Z: preview (ubuntu-24.04) in_progress; preview (macos-15) in_progress. This is an observed checkpoint, not a promise of eventual success.
+- Stable remains unchanged. Physical Mac acceptance and production activation are still pending.
+- Machine-readable local evidence: `test-results/preview18-delivery.json`.
