@@ -29,3 +29,12 @@ Settings > Practice history gives a paginated list, exact raw answer, outcome an
 Type checking and 306 unit tests pass, including the new migration, encryption/tamper rejection, idempotency, reset and timing checks. Product-specific Electron test passes using the actual legacy export fixture, visible drag/drop, local question feedback, measured foreground timing, manual review, encrypted native export, history export, SQLite persistence and restart; zero remote practice requests and renderer errors. Earlier preview.16 CI completed successfully on both Linux and macOS (48141057484).
 
 No learner data, private key or original private course materials included in Git. The new feature tests operate on temporary isolated profiles and synthetic reports. The exact installer, final regression and native CI outcomes are recorded at delivery. Physical Mac use, visual acceptance and stable promotion remain separate checkpoints.
+
+## Exact local delivery
+
+- Source: `f21b83e026c1d79c36006a343f2f14d89687a2c0`, clean; candidate `0.2.0-preview.17`.
+- Linux AppImage: 128677972 bytes, SHA-256 `c493070b5c734a78caaf03ad85af5dd074a2a00d1e572cbf4a7233eeb80bac1c`.
+- All eight packaged Linux interaction suites passed, zero renderer errors and remote practice requests. All eight local development suites passed; 306 unit tests passed. Actual developer public/private key round trip tested using synthetic feedback.
+- Installed as **ε-math Preview.17 (Product review)** at `/home/tomas/Applications/epsilon-math-preview.17-review/epsilon-math-preview.17.AppImage`, running in its own new isolated profile. No learner data imported. Stable untouched.
+- CI: https://github.com/TomasDelon/epsilon-math/actions/runs/48285465900. Observed at delivery: preview (macos-15): in_progress; preview (ubuntu-24.04): in_progress. Physical Mac and visual acceptance remain pending. No stable publication.
+- Local aggregate evidence: `test-results/preview17-delivery.json`.

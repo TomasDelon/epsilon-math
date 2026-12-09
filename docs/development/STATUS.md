@@ -195,3 +195,5 @@ Owner approved compact design proposal with Question N of M retained. Preview.16
 ## Preview.17 product features (2026-12-09)
 
 See PRODUCT_PREVIEW17.md. Web migration, local question comments, encrypted export and individual attempt journal implemented. Typecheck and 306 unit tests pass, new real-app product test passes. Preview.16 CI subsequently passed both platforms. No stable release or physical Mac acceptance.
+
+Preview.17 exact Linux candidate installed and running; 306 unit tests and all eight packaged interaction suites passed. Source f21b83e026c1d79c36006a343f2f14d89687a2c0; CI 48285465900: preview (macos-15): in_progress; preview (ubuntu-24.04): in_progress. Physical Mac and visual acceptance pending. Stable remains unchanged.
