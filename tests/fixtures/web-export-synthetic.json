@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "records": {
+    "negative-1": {
+      "stage": 1,
+      "due": 700000,
+      "attempts": 1,
+      "correct": 1,
+      "everCorrect": true,
+      "last": "correct",
+      "lastAt": 100000
+    }
+  },
+  "xp": 10,
+  "wins": 1,
+  "attempts": 1,
+  "independent": 1,
+  "reviews": 0,
+  "recoveries": 0,
+  "answerStreak": 1,
+  "bestAnswerStreak": 1,
+  "daily": {
+    "date": "2026-12-01",
+    "wins": 1
+  },
+  "followUps": [],
+  "days": [
+    "2026-12-01"
+  ],
+  "earned": {
+    "first": 100000
+  },
+  "settings": {
+    "sound": true,
+    "size": 12,
+    "theme": "system",
+    "dailyGoal": 5
+  }
+}

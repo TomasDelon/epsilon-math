@@ -83,3 +83,28 @@
   .settings-data-actions .btn { flex: 1 1 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .settings-switch-track::before, .settings-chevron { transition: none; } }
+
+.web-dropzone{display:grid;place-items:center;gap:4px;padding:22px 10px;border:1.5px dashed var(--line);border-radius:11px;background:var(--surface2);color:var(--text);width:100%;font:inherit;cursor:pointer}
+.web-dropzone small{color:var(--muted)}
+.web-dropzone[data-dragging=true],.web-dropzone:hover{border-color:var(--accentInk);background:var(--accent2)}
+.web-dropzone:focus-visible,.question-report:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
+.history-list{display:grid;gap:6px;min-width:0}
+.history-entry{border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+.history-entry summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:7px;line-height:1.4}
+.history-entry summary strong{flex:1;min-width:100px;overflow-wrap:anywhere}
+.history-entry small{color:var(--muted)}
+.history-entry pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;color:var(--text);font:12px/1.5 monospace}
+.history-entry[data-outcome=correct] .history-outcome{color:var(--good)}
+.history-entry[data-outcome=wrong] .history-outcome,.history-entry[data-outcome=incorrect] .history-outcome{color:var(--red)}
+.history-paging{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.feedback-comment{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;color:var(--text)}
+.question-head .question-report{margin-inline-start:auto}
+.question-report{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.question-report:hover{background:var(--surface2);color:var(--text)}
+#question-report-dialog{width:min(440px,calc(100vw - 28px));max-width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 12px 40px #0004}
+#question-report-dialog::backdrop{background:#0007}
+#question-report-dialog h2{margin:0 0 8px;font-size:18px}
+#question-report-dialog textarea{display:block;width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;padding:10px;margin:12px 0}
+#question-report-dialog textarea:focus-visible{outline:2px solid var(--accentInk)}
+#question-report-dialog .practice-actions{margin-top:10px}
+#question-report-dialog p{font-size:13px;color:var(--muted)}

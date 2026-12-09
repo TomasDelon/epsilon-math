@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { MAX_SNAPSHOT_BYTES, ProgressStore } from './storage.ts';
+import { migrateWebProgress } from './web-migration.ts';
 import { UpdateController } from './updates.ts';
 import { confirmMacUpdate } from './mac-updater.ts';
 import { profileDirectory, requirePreviewDirectory } from './profile.ts';
@@ -53,7 +54,7 @@ function readConfig(): void {
     throw new Error('The data directory configuration is invalid. Your progress has not been changed.');
   }
   directory = previewBuild ? requirePreviewDirectory(app.getPath('userData'), config.directory) : config.directory;
-  store = new ProgressStore(directory);
+  store = new ProgressStore(directory,previewBuild);
 }
 
 function localPhotos(): Record<string, string> {
@@ -123,18 +124,33 @@ function registerIpc(): void {
     const nextDirectory = previewBuild
       ? requirePreviewDirectory(app.getPath('userData'), requested || suggestedDirectory)
       : requested || suggestedDirectory;
-    const candidate = new ProgressStore(nextDirectory);
+    const candidate = new ProgressStore(nextDirectory,previewBuild);
     try { atomicJson(configFile, { version: 1, directory: nextDirectory }); }
     catch (error) { candidate.close(); throw error; }
     store = candidate;
     directory = nextDirectory;
     return bootstrap();
   });
-  handle('data:save', (request: { state: unknown; revision: number }) => {
+  handle('data:save', (request: { state: unknown; revision: number; activity?:unknown }) => {
     if (!request || typeof request !== 'object') throw new Error('Invalid save request.');
-    return requireStore().save(request.state, request.revision);
+    return requireStore().save(request.state, request.revision,previewBuild?{...(typeof request.activity==='object'&&request.activity?request.activity:{}),version:app.getVersion()}:undefined);
   });
   handle('data:backup', () => requireStore().backup());
+  handle('activity:timing',(entries:unknown)=>requireStore().saveTiming(entries));
+  handle('activity:history',(offset:number,limit:number)=>requireStore().history(offset,limit));
+  handle('activity:feedback',()=>requireStore().feedback());
+  handle('activity:remove-feedback',(id:unknown)=>requireStore().removeFeedback(id));
+  handle('activity:add-feedback',(record:unknown)=>requireStore().addFeedback(record,app.getVersion()));
+  handle('activity:export',async(kind:unknown)=>{
+    if(!['history','feedback'].includes(String(kind)))throw Error('Unsupported export.');
+    const current=requireStore(),data=kind==='history'?current.historyExport():current.encryptedFeedback();
+    const selection=await dialog.showSaveDialog(window!,{title:kind==='history'?'Export practice history (includes your answers)':'Export encrypted question feedback',
+      defaultPath:join(app.getPath('documents'),kind==='history'?'epsilon-practice-history.json':'epsilon-feedback-'+randomUUID()+'.encrypted.json'),
+      filters:[{name:'JSON',extensions:['json']}]});
+    if(selection.canceled||!selection.filePath)return false;
+    atomicJson(selection.filePath,data);return true;
+  });
+
   handle('data:reveal', async () => {
     requireStore();
     const error = await shell.openPath(directory);
@@ -149,6 +165,21 @@ function registerIpc(): void {
     if (selection.canceled || !selection.filePath) return false;
     atomicJson(selection.filePath, JSON.parse(json));
     return true;
+  });
+  handle('data:migrate-web', async (text?:unknown) => {
+    if(!previewBuild)throw Error('Web migration is not available in this build.');
+    const current=requireStore(),before=current.load();
+    if(text===undefined){
+      const selection=await dialog.showOpenDialog(window!,{title:'Import web progress',properties:['openFile'],filters:[{name:'Progress JSON',extensions:['json']}]});
+      if(selection.canceled)return null;
+      const file=selection.filePaths[0];
+      if(!statSync(file).isFile()||statSync(file).size>MAX_SNAPSHOT_BYTES)throw Error('Choose a progress JSON file under 2 MiB.');
+      text=readFileSync(file,'utf8');
+    }
+    if(typeof text!=='string'||Buffer.byteLength(text,'utf8')>MAX_SNAPSHOT_BYTES)throw Error('Choose a progress JSON file under 2 MiB.');
+    const result=migrateWebProgress(before.state,JSON.parse(text));
+    if(!result.alreadyImported)current.replace(result.state,before.revision);
+    return {...current.load(),alreadyImported:result.alreadyImported};
   });
   handle('data:import', async () => {
     const current = requireStore();

@@ -19,7 +19,7 @@ const segments = (key, title, description, options, selected) => `<fieldset clas
 const row = (icon, title, description, descriptionId, control) => `<div class="settings-row"><div class="settings-row-copy"><span class="settings-symbol">${settingsIcon(icon)}</span><div><h3>${title}</h3><p id="${descriptionId}">${description}</p></div></div><div class="settings-control">${control}</div></div>`;
 const heading = (id, name) => `<h2 class="settings-heading" id="${id}">${name}</h2>`;
 const disclosure = (id, icon, name, subtitle, content) => `<details class="settings-disclosure" id="${id}"><summary><span class="settings-symbol">${settingsIcon(icon)}</span><span class="settings-disclosure-copy"><strong>${name}</strong><small>${subtitle}</small></span><span class="settings-chevron">${settingsIcon("chevron")}</span></summary><div class="settings-disclosure-body">${content}</div></details>`;
-export function renderSettingsPage({ settings, directory, updateCard, escapeHTML: e, button: btn, intervals, weights }) {
+export function renderSettingsPage({ settings, directory, updateCard, escapeHTML: e, button: btn, intervals, weights, activity=false }) {
   const goal = segments("dailyGoal", "Daily goal", "goal-description", [[0,"Off"],[3,"3"],[5,"5"],[10,"10"]], settings.dailyGoal);
   const size = segments("size", "Exercises per session", "size-description", [[6,"6"],[12,"12"],[20,"20"]], settings.size);
   const theme = segments("theme", "Appearance", "theme-description", [["system","System"],["light","Light"],["dark","Dark"]], settings.theme);
@@ -51,11 +51,27 @@ export function renderSettingsPage({ settings, directory, updateCard, escapeHTML
       ${heading("settings-app","Application")}
       <div class="settings-card">
         ${updateCard}
+        ${activity?disclosure("web-migration","folder","Import web progress","Move your old web app progress here.",`
+          <button type="button" class="web-dropzone" id="web-progress-drop" data-action="web-import"><strong>Drop your progress JSON here</strong><small>or choose a file</small></button>
+          <p>Imports into an empty algebra history. Other study records stay intact.</p>
+          <p id="web-import-status" role="status"></p>
+        `):""}
+        ${activity?disclosure("practice-history","clock","Practice history","Answers, results and measured time.",`
+          <p>Foreground question time. Older records may have no duration.</p>
+          <div class="settings-data-actions">${btn("Export history","export-history","secondary")}</div>
+          <div id="practice-history-list" aria-live="polite"></div>
+          <div class="history-paging"><button type="button" class="btn secondary" data-action="history-prev">Previous</button><span id="history-page"></span><button type="button" class="btn secondary" data-action="history-next">Next</button></div>
+        `):""}
+        ${activity?disclosure("question-feedback","book","Question feedback","Private comments saved on this computer.",`
+          <p>Nothing is sent automatically. Export encrypted comments to share with the developer.</p>
+          <div class="settings-data-actions">${btn("Export encrypted feedback","export-feedback","secondary")}</div>
+          <div id="question-feedback-list" aria-live="polite"></div>
+        `):""}
         ${disclosure("settings-data","folder","Your progress","Saved on this computer, even when you are offline.",`
           <p>Choose a backup or export to keep a separate copy of your progress.</p>
           <div class="settings-data-path"><span>Data folder</span><code>${e(directory)}</code></div>
           <div class="settings-data-actions">${btn("Open folder","reveal-data","secondary")}${btn("Create backup","backup","secondary")}${btn("Export progress","export","secondary")}${btn("Import progress","import","secondary")}</div>
-          <div class="settings-reset"><button type="button" class="settings-text-button settings-danger" data-action="reset">Reset all progress</button><small>Requires confirmation and creates a recovery backup.</small></div>
+          <div class="settings-reset"><button type="button" class="settings-text-button settings-danger" data-action="reset">${activity?"Reset learning progress":"Reset all progress"}</button><small>Requires confirmation and creates a recovery backup.${activity?" History and comments are kept.":""}</small></div>
         `)}
         ${disclosure("answer-explanation","book","How answers are checked","Exact algebra, not numerical guesses.",`
           <p>Equivalent expressions are accepted using exact rational polynomial arithmetic. Some exercises also require an expanded or simplified final answer.</p>

@@ -1,4 +1,5 @@
 import { createProgressStore } from "./progress-store.js";
+import { createPracticeClock,questionReportButton } from "./practice-activity.js";
 import { createDraftSaveController,changedProgressKeys,rebaseProgress } from "./draft-save-controller.js";
 import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
 import { createFigurePreview } from "./figure-preview.js";
@@ -11,6 +12,12 @@ import { createMultipartPractice } from "./multipart-view.js";
 import * as examEngine from "./exam-model.js";
 import * as topicEngine from "./topic-practice.js";
 import { createExamPractice } from "./exam-view.js";
+import { SCIENCES_PO_TOPIC_PAPERS,SCIENCES_PO_EXAM_PAPERS } from "./sciences-po-papers.js";
+import { EXAM_PAPERS,EXAM_LEGACY_PAPERS } from "./exam-papers.js";
+import { COMPOUND_PROBLEMS } from "./compound-problem.js";
+import { PROBLEM } from "./multipart-problem.js";
+import { REASONING_PROBLEM } from "./reasoning-problem.js";
+import { LESSON_ITEMS } from "./adaptive-lesson-model.js";
 import { courseResponseExpectation,renderResponseExpectation } from "./response-expectations.js";
 import { coursePicker, renderCourseHome, renderCourseSetup, bindSkillBrowser } from "./course-view.js";
 import "./vendor/mathlive-0.111.4.js";
@@ -1567,7 +1574,8 @@ async function finishAnswer(kind, raw, correct, revealed) {
         }
       });
     }
-  });
+    syncQuestionActivity();
+  },"answer",{algebra:{questionId:question.id,raw}});
 }
 function showFeedback(q, r) {
   let progress = $("#session-progress");
@@ -1712,12 +1720,15 @@ function renderSettings() {
     button: btn,
     intervals: ["2 min", "10 min", "1 day", "3 days", "7 days", "14 days", "30 days"],
     weights: WEIGHTS,
+    activity:appInfo.channel==="preview",
   });
+  if(appInfo.channel==="preview"){$("#reset-dialog h2").textContent="Reset learning progress?";$("#reset-dialog p").textContent="A recovery backup will be created. Your local history and comments will be kept.";}
   if (appInfo.channel === "preview") root.insertAdjacentHTML("beforeend", '<details id="practice-archive" class="panel practice-archive"><summary>Practice archive</summary><p class="mp-note">Earlier exercise examples remain available here. The exam preparation path is on Home.</p><div class="category-grid">'+testSkillCards()+'</div></details>');
   for (const id of open) {
     const disclosure = document.getElementById(id);
     if (disclosure) disclosure.open = true;
   }
+  if(appInfo.channel==="preview")bindActivitySettings();
 }
 const figurePreview = createFigurePreview({
   playSound: name => gameSound.play(name),
@@ -1856,6 +1867,136 @@ async function openCourseActivity(kind,skill=null) {
     await commitProgress(candidate,open,"course");
   }catch(error){toast(error.message);}
 }
+
+const practiceClock=createPracticeClock({eligible:()=>appInfo.channel==="preview"&&appInfo.configured&&view==="train"&&document.visibilityState==="visible"&&document.hasFocus()&&!document.querySelector("dialog[open]")&&!root.inert});
+let activityFlush=Promise.resolve(),activityWarned=false,historyOffset=0,reportRef=null;
+function activityQuestion(){
+ if(view!=="train"||appInfo.channel!=="preview")return null;
+ const card=root.querySelector("#exam-current,#mp-current,[data-lesson-item],.figure-review .question,.train-wrap .question");
+ if(!card)return null;
+ if(card.dataset.examPart)return {card,questionId:card.dataset.examPart,paperId:card.dataset.activityPaper,context:card.dataset.activityContext,editable:card.dataset.activityEditable==="true"};
+ if(card.dataset.mpPart){
+  const mode={"multipart-practice":"previewMultipart","reasoning-practice":"previewReasoning","compound-practice":"previewCompound"}[screenMode];
+  if(!mode)return null;
+  return {card,questionId:card.dataset.mpPart,paperId:card.dataset.activityPaper,context:mode+":"+card.dataset.activityContext,editable:card.dataset.activityEditable==="true"};
+ }
+ if(card.dataset.lessonItem){
+  const mode=screenMode==="course-practice"?"course":"adaptive";
+  return {card,questionId:card.dataset.lessonItem,paperId:null,context:mode+":"+card.dataset.lessonItem,editable:!card.querySelector("#lesson-feedback")};
+ }
+ const figure=card.closest("[data-figure-id]");
+ if(figure)return {card,questionId:"figure-"+figure.dataset.figureId,paperId:null,context:null,editable:false};
+ const q=currentQ();
+ if(screenMode==="practice"&&q)return {card,questionId:q.id,paperId:null,context:"algebra:"+q.id+":"+((state.records[q.id]?.attempts??0)+1),editable:!session.answered};
+ return null;
+}
+function syncQuestionActivity(){
+ if(appInfo.channel!=="preview")return;
+ const ref=activityQuestion();
+ practiceClock.select(ref?.editable?ref.context:null);
+ if(ref&&!ref.card.querySelector(".question-report")){
+  const head=ref.card.querySelector(".question-head");
+  if(head)head.append(questionReportButton(ref));
+ }
+}
+async function flushPracticeTime(){
+ if(appInfo.channel!=="preview"||!appInfo.configured)return true;
+ const entries=practiceClock.snapshot();
+ if(!entries.length)return true;
+ const next=activityFlush.catch(()=>{}).then(async()=>{
+  await desktop.savePracticeTiming(entries);practiceClock.acknowledge(entries);activityWarned=false;return true;
+ });
+ activityFlush=next;
+ try{return await next;}catch(error){if(!activityWarned){activityWarned=true;toast("Practice timing could not be saved.");}return false;}
+}
+function openQuestionReport(target){
+ if(!canWrite())return;
+ reportRef={id:crypto.randomUUID(),questionId:target.dataset.questionId,paperId:target.dataset.paperId||null};
+ let dialog=$("#question-report-dialog");
+ if(!dialog){
+  dialog=document.createElement("dialog");dialog.id="question-report-dialog";
+  dialog.innerHTML='<form><h2>Comment on this question</h2><p id="question-report-reference"></p><label for="question-report-text" class="visually-hidden">Comment</label><textarea id="question-report-text" maxlength="4000" required placeholder="What should change?"></textarea><p>Saved locally. Nothing is sent automatically.</p><p id="question-report-status" role="status"></p><div class="practice-actions"><button type="button" class="btn secondary" data-action="cancel-question-report">Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
+  document.body.append(dialog);
+  dialog.addEventListener("close",()=>practiceClock.sample());
+  dialog.querySelector("form").addEventListener("submit",async event=>{
+   event.preventDefault();if(!reportRef||!canWrite())return;
+   const comment=dialog.querySelector("textarea").value.trim();if(!comment)return;
+   const save=dialog.querySelector("[type=submit]");save.disabled=true;
+   try{
+    await desktop.addQuestionFeedback({...reportRef,comment});
+    dialog.close();toast("Comment saved locally.");
+   }catch(error){dialog.querySelector("#question-report-status").textContent=error.message||"Comment could not be saved.";}
+   finally{save.disabled=false;}
+  });
+ }
+ dialog.querySelector("#question-report-reference").textContent=questionTitle(reportRef);
+ dialog.querySelector("#question-report-status").textContent="";
+ dialog.querySelector("textarea").value="";
+ hideMathKeyboard();dialog.showModal();practiceClock.sample();
+ dialog.querySelector("textarea").focus();
+}
+function questionTitle(ref){
+ const paper=[...SCIENCES_PO_TOPIC_PAPERS,...SCIENCES_PO_EXAM_PAPERS,...EXAM_PAPERS,...EXAM_LEGACY_PAPERS,...COMPOUND_PROBLEMS,PROBLEM,REASONING_PROBLEM].find(p=>p.id===ref.paperId);
+ return paper?.parts.find(p=>p.id===ref.questionId)?.title??COURSE_ITEMS[ref.questionId]?.title??LESSON_ITEMS[ref.questionId]?.title??(QMAP[ref.questionId]?CMAP[QMAP[ref.questionId].cat]?.name:null)??ref.questionId;
+}
+function historyDuration(ms){
+ if(typeof ms!=="number")return "Time unavailable";
+ const n=Math.max(1,Math.round(ms/1000));return n<60?n+" s":Math.floor(n/60)+" min "+n%60+" s";
+}
+function historyLabel(item){
+ if(item.grading==="manual"||item.grading==="unverified")return item.assessment?.selfReview==="matches"?"Self-checked":item.assessment?.selfReview==="needs-practice"?"Needs practice":"Review";
+ if(item.outcome==="correct")return item.support>0?"Correct with help":"Correct";
+ return ({wrong:"Incorrect",incorrect:"Incorrect",assisted:"Assisted",revealed:"Solution shown",skipped:"Skipped",unanswered:"Unanswered","self-correct":"Self-checked","self-practice":"Needs practice"})[item.outcome]??item.outcome;
+}
+async function refreshHistory(){
+ const list=$("#practice-history-list");if(!list)return;
+ try{
+  const result=await desktop.practiceHistory(historyOffset,50);if(!list.isConnected)return;
+  list.className="history-list";
+  list.innerHTML=result.items.length?result.items.map(item=>'<details class="history-entry" data-outcome="'+e(item.outcome)+'"><summary><strong>'+e(questionTitle(item))+'</strong><span class="history-outcome">'+e(historyLabel(item))+'</span><small>'+e(historyDuration(item.durationMs))+'</small></summary><p>'+e(new Date(item.at).toLocaleString())+' · '+e(item.paperId??item.mode)+' · '+e(item.questionId)+'</p><pre>'+e(typeof item.raw==="string"?item.raw:JSON.stringify(item.raw,null,2))+'</pre></details>').join("") :'<p>No individual attempts recorded yet.</p>';
+  if(state.attempts)list.insertAdjacentHTML('beforeend','<p>Algebra total: '+e(state.attempts)+(state.attempts===1?' attempt.':' attempts.')+' Earlier web exports contain totals, not individual answers or durations.</p>');
+  const total=result.total;
+  $("#history-page").textContent=total?String(historyOffset+1)+"–"+Math.min(total,historyOffset+50)+" / "+total:"0";
+  root.querySelector('[data-action="history-prev"]').disabled=historyOffset===0;
+  root.querySelector('[data-action="history-next"]').disabled=historyOffset+50>=total;
+ }catch(error){if(list.isConnected)list.textContent=error.message;}
+}
+async function refreshQuestionFeedback(){
+ const list=$("#question-feedback-list");if(!list)return;
+ try{
+  const reports=await desktop.questionFeedback();if(!list.isConnected)return;
+  list.className="history-list";
+  list.innerHTML=reports.length?reports.map(item=>'<div class="history-entry"><strong>'+e(questionTitle(item))+'</strong><small> · '+e(new Date(item.at).toLocaleDateString())+'</small><p class="feedback-comment">'+e(item.comment)+'</p><button class="btn ghost" type="button" data-action="remove-question-feedback" data-report-id="'+e(item.id)+'">Remove</button></div>').join(""):'<p>No comments yet.</p>';
+ }catch(error){if(list.isConnected)list.textContent=error.message;}
+}
+async function importWebProgress(file){
+ if(!canWrite())return;
+ let text;
+ if(file){if(!file.name.toLowerCase().endsWith(".json")||file.size>2*1024*1024){toast("Choose a progress JSON file under 2 MiB.");return;}try{text=await file.text();}catch(error){toast(error.message);return;}}
+ await nativeAction(async()=>{
+  let imported;
+  try{imported=await desktop.migrateWebProgress(text);}catch(error){const message=String(error.message||error).replace(/^Error invoking remote method [^:]+: (?:Error: )?/,"");const status=$("#web-import-status");if(status)status.textContent=message;toast(message);return;}
+  if(!imported)return;
+  progressStore.accept(imported);state=readProgress(imported.state);session=null;screenMode="setup";hinted=false;
+  applyTheme();render();
+  const status=$("#web-import-status");if(status)status.textContent=imported.alreadyImported?"Already imported.":"Progress imported.";
+  toast(imported.alreadyImported?"Already imported.":"Web progress imported.");
+ });
+}
+function bindActivitySettings(){
+ const drop=$("#web-progress-drop");
+ if(drop){
+  drop.addEventListener("dragover",event=>{event.preventDefault();event.stopPropagation();drop.dataset.dragging="true";});
+  drop.addEventListener("dragleave",()=>delete drop.dataset.dragging);
+  drop.addEventListener("drop",event=>{event.preventDefault();event.stopPropagation();delete drop.dataset.dragging;const files=event.dataTransfer?.files;if(files?.length===1)void importWebProgress(files[0]);else toast("Drop one progress JSON file.");});
+ }
+ for(const [id,load] of [["practice-history",refreshHistory],["question-feedback",refreshQuestionFeedback]]){
+  const node=document.getElementById(id);if(!node)continue;
+  node.addEventListener("toggle",()=>{if(node.open)void load();});
+  if(node.open)void load();
+ }
+}
+
 let courseRefreshTimer=null;
 function render() {
   clearTimeout(courseRefreshTimer);courseRefreshTimer=null;
@@ -1896,6 +2037,7 @@ function render() {
       renderSettings();
       break;
   }
+  syncQuestionActivity();
   if(sciencesPoSelected()&&(view==="overview"||view==="train"&&screenMode==="setup")) {
     const next=courseEngine.examCourseSummary(courseRecord(),state.previewAdaptive).nextDue;
     if(next!==null)courseRefreshTimer=setTimeout(()=>{if(canWrite())render();},Math.min(2147483647,Math.max(500,next-Date.now()+30)));
@@ -1940,6 +2082,17 @@ document.addEventListener("click", async (ev) => {
     return;
   }
   switch (action) {
+    case "question-report": openQuestionReport(target);break;
+    case "cancel-question-report": $("#question-report-dialog")?.close();break;
+    case "web-import": await importWebProgress();break;
+    case "history-prev": historyOffset=Math.max(0,historyOffset-50);await refreshHistory();break;
+    case "history-next": historyOffset+=50;await refreshHistory();break;
+    case "remove-question-feedback":
+      if(confirm("Remove this local comment? Copies you exported and older backups are not changed."))await nativeAction(async()=>{await desktop.removeQuestionFeedback(target.dataset.reportId);await refreshQuestionFeedback();});break;
+    case "export-history":
+    case "export-feedback":
+      await nativeAction(async()=>{if(await desktop.exportActivity(action==="export-history"?"history":"feedback"))toast("Export saved.");});
+      break;
     case "overview":
       navTo("overview");
       break;
@@ -2246,6 +2399,7 @@ function setBusy() {
   const busy = writing || nativeBusy || !!pendingSave || preparingClose;
   root.inert = busy;
   root.setAttribute("aria-busy", String(writing || nativeBusy));
+  if(appInfo.channel==="preview")practiceClock.sample();
   document.querySelector(".header").inert = busy;
   document.body.classList.toggle("saving-progress", writing);
 }
@@ -2279,9 +2433,10 @@ function saveNotice(error, draft = false) {
   notice.append(copy, retry);
 }
 
-function commitProgress(candidate, onCommit, kind = "answer") {
+function commitProgress(candidate, onCommit, kind = "answer", activity = null) {
   if (!canWrite()) return Promise.resolve(false);
   pendingSave = { state: structuredClone(candidate), intent:structuredClone(candidate), base:structuredClone(state), onCommit, kind,
+    activity:appInfo.channel==="preview"?{...(activity??{}),kind,timings:practiceClock.snapshot()}:undefined,
     releaseDraft:appInfo.channel==="preview"?draftSaver.pause():()=>{} };
   return retrySave();
 }
@@ -2308,7 +2463,8 @@ function retrySave() {
         if(pending&&!changed.has(pending.key))latest[pending.key]=pending.draft;
         transaction.state=rebaseProgress(transaction.base,transaction.intent,latest);
       }
-      await progressStore.save(transaction.state);
+      await progressStore.save(transaction.state,transaction.activity);
+      if(transaction.activity?.timings)practiceClock.acknowledge(transaction.activity.timings);
     } catch (error) {
       writing = false;
       if (submit) submit.textContent = "Check";
@@ -2612,7 +2768,8 @@ if (desktop) {
       catch(error){draftSaved=false;toast("Could not save your exercise draft. "+error.message);}
     }
     await progressStore.flush();
-    const ready = draftSaved && !pendingSave && !writing;
+    const timingSaved=await flushPracticeTime();
+    const ready = draftSaved && timingSaved && !pendingSave && !writing;
     if (!ready) {
       closeDraftRelease?.();closeDraftRelease=null;
       preparingClose = false;
@@ -2621,4 +2778,15 @@ if (desktop) {
     return ready;
   });
 }
+// The observer also covers archived figure and paper navigation that renders
+// inside its component without calling the main render function.
+new MutationObserver(syncQuestionActivity).observe(root,{childList:true,subtree:true});
+for(const event of ["focus","blur","visibilitychange"])window.addEventListener(event,()=>{practiceClock.sample();});
+document.addEventListener("visibilitychange",()=>{practiceClock.sample();void flushPracticeTime();});
+setInterval(()=>{if(appInfo.channel==="preview"){practiceClock.sample();if(canWrite())void flushPracticeTime();}},10000);
+setInterval(()=>{if(appInfo.channel==="preview")practiceClock.sample();},1000);
+// Prevent a dropped file outside the explicit migration target from opening
+// in the renderer; local File bytes are read only by the drop-zone handler.
+document.addEventListener("dragover",event=>{if(event.dataTransfer?.types.includes("Files"))event.preventDefault();});
+document.addEventListener("drop",event=>{if(event.dataTransfer?.types.includes("Files"))event.preventDefault();});
 initializeDesktop();

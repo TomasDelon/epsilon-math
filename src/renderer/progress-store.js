@@ -12,10 +12,10 @@ export function createProgressStore(api) {
     committed = structuredClone(snapshot.state);
   }
 
-  async function write(candidate) {
+  async function write(candidate,activity) {
     const expected = revision;
     try {
-      const receipt = await api.save({ state: candidate, revision: expected });
+      const receipt = await api.save({ state: candidate, revision: expected, ...(activity?{activity}:{}) });
       if (
         !Number.isSafeInteger(receipt.revision) ||
         receipt.revision <= expected
@@ -45,9 +45,10 @@ export function createProgressStore(api) {
 
   return {
     accept,
-    save(next) {
+    save(next,activity) {
       const candidate = structuredClone(next);
-      const result = tail.then(() => write(candidate));
+      const metadata=activity?structuredClone(activity):undefined;
+      const result = tail.then(() => write(candidate,metadata));
       tail = result.catch(() => {});
       return result;
     },

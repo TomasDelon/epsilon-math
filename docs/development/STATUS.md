@@ -191,3 +191,7 @@ Preview.15 exact Linux candidate installed and running; 300 unit tests and all s
 ## Final interface candidate (2026-12-08)
 
 Owner approved compact design proposal with Question N of M retained. Preview.16 implements shared full-width writing, icon toolbar, concise mathematical hints and compact topic navigation. 301 unit tests and seven Linux development suites pass. See FINAL_INTERFACE_PREVIEW16.md. Exact package and platform CI are separate gates; visual and physical Mac acceptance pending.
+
+## Preview.17 product features (2026-12-09)
+
+See PRODUCT_PREVIEW17.md. Web migration, local question comments, encrypted export and individual attempt journal implemented. Typecheck and 306 unit tests pass, new real-app product test passes. Preview.16 CI subsequently passed both platforms. No stable release or physical Mac acceptance.

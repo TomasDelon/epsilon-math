@@ -4,6 +4,7 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import * as activity from './activity-log.ts';
 
 export const MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024;
 export type ProgressSnapshot = Record<string, unknown>;
@@ -149,6 +150,8 @@ function serializeSnapshot(value: unknown): string {
   return serialized;
 }
 
+export function validateProgressSnapshot(value:unknown):ProgressSnapshot { return JSON.parse(serializeSnapshot(value)) as ProgressSnapshot; }
+
 function readSnapshot(database: DatabaseSync): StoredProgress {
   const row = database.prepare('SELECT revision, snapshot FROM progress WHERE id = 1').get();
   if (!row || typeof row.revision !== 'number' || !Number.isSafeInteger(row.revision) || row.revision < 0) {
@@ -185,8 +188,10 @@ export class ProgressStore {
   readonly backupDirectory: string;
   private database: DatabaseSync;
   private closed = false;
+  private readonly activityEnabled:boolean;
 
-  constructor(directory: string) {
+  constructor(directory: string, activityEnabled=false) {
+    this.activityEnabled=activityEnabled;
     this.path = join(resolve(directory), 'progress.sqlite');
     this.backupDirectory = join(resolve(directory), 'backups');
     let opened: DatabaseSync | undefined;
@@ -213,6 +218,11 @@ export class ProgressStore {
       }
       opened.exec('COMMIT');
       checkDatabase(opened);
+      if(activityEnabled){
+        activity.activitySchema(opened);
+        const existing=readSnapshot(opened).state;
+        if(existing){opened.exec('BEGIN IMMEDIATE');activity.recordProgressActivity(opened,existing,existing,{});opened.exec('COMMIT');}
+      }
       this.database = opened;
     } catch (cause) {
       opened?.close();
@@ -231,8 +241,8 @@ export class ProgressStore {
     }
   }
 
-  save(state: unknown, expectedRevision: number): { revision: number } {
-    return this.write(state, expectedRevision, false);
+  save(state: unknown, expectedRevision: number, meta?:unknown): { revision: number } {
+    return this.write(state, expectedRevision, false,meta);
   }
 
   // Imports and explicit resets retain a verified copy of the exact revision being replaced.
@@ -250,6 +260,15 @@ export class ProgressStore {
     this.load();
     return this.createBackup(`manual-${Date.now()}-${randomUUID()}.sqlite`);
   }
+
+  private requireActivity(){this.requireOpen();if(!this.activityEnabled)throw Error('Local activity history is unavailable in this build.');}
+  saveTiming(entries:unknown){this.requireActivity();this.database.exec('BEGIN IMMEDIATE');try{activity.saveTiming(this.database,entries);this.database.exec('COMMIT');}catch(e){this.database.exec('ROLLBACK');throw e;}}
+  history(offset=0,limit=50){this.requireActivity();return activity.listHistory(this.database,offset,limit);}
+  historyExport(){this.requireActivity();return activity.exportHistory(this.database,this.load().state);}
+  addFeedback(value:unknown,version:string){this.requireActivity();return activity.addFeedback(this.database,value,version);}
+  feedback(){this.requireActivity();return activity.listFeedback(this.database);}
+  removeFeedback(id:unknown){this.requireActivity();return activity.removeFeedback(this.database,id);}
+  encryptedFeedback(){this.requireActivity();return activity.encryptFeedback(this.feedback());}
 
   close(): void {
     if (this.closed) return;
@@ -270,7 +289,7 @@ export class ProgressStore {
     return current;
   }
 
-  private write(state: unknown, expectedRevision: number, replacing: boolean): { revision: number } {
+  private write(state: unknown, expectedRevision: number, replacing: boolean, meta?:unknown): { revision: number } {
     this.requireOpen();
     const snapshot = serializeSnapshot(state);
     const current = this.requireRevision(expectedRevision);
@@ -294,6 +313,7 @@ export class ProgressStore {
       this.requireRevision(expectedRevision);
       this.database.prepare('UPDATE progress SET revision = ?, snapshot = ?, updated_at = ? WHERE id = 1')
         .run(expectedRevision + 1, snapshot, new Date().toISOString());
+      if(this.activityEnabled){const next=JSON.parse(snapshot);activity.recordProgressActivity(this.database,replacing?next:current.state,next,replacing?{}:meta);}
       this.database.exec('COMMIT');
       return { revision: expectedRevision + 1 };
     } catch (cause) {
