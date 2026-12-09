@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm,stat} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -95,6 +96,36 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.epsilon.practiceHistory(0,50)),reviewed);
  assert.deepEqual((await snapshot()).state.records,original.records);
  checks.push('History and comments survive process restart. Local native export produces only ciphertext for feedback; history export contains exact recorded attempts and algebra aggregates, not feedback. No report is sent to any remote service.');
+ // Verify the actual native backup includes the journal, not just the snapshot.
+ const backup=await page.evaluate(()=>window.epsilon.backup());
+ const db=new DatabaseSync(backup,{readOnly:true});
+ try{
+  assert.equal(db.prepare('PRAGMA quick_check').get().quick_check,'ok');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM practice_history').get().n,1);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM question_feedback').get().n,1);
+  assert.deepEqual(JSON.parse(db.prepare('SELECT snapshot FROM progress').get().snapshot).records,original.records);
+ }finally{db.close();}
+ // A selected export path may not replace an application-owned configuration.
+ await settings('practice-history');
+ const protectedFile=join((await snapshot()).directory,'..','config.json');
+ const previousConfig=await readFile(protectedFile);
+ await app.evaluate(({dialog},dest)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:dest});},protectedFile);
+ await page.locator('[data-action="export-history"]').click();await idle();
+ await page.locator('#toast').getByText(/outside the application data directory/).waitFor();
+ assert.deepEqual(await readFile(protectedFile),previousConfig);
+ // Restore an earlier learning snapshot by the real native import route.
+ // The local journal and feedback are retained, and old self-review does not
+ // overwrite the already recorded newer explicit self-review.
+ const earlier=join(temporary,'earlier-progress.json');
+ await writeFile(earlier,JSON.stringify(migrated));
+ await app.evaluate(({dialog},dest)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[dest]});dialog.showMessageBox=async()=>({response:1,checkboxChecked:false});},earlier);
+ await settings('settings-data');await page.locator('[data-action="import"]').click();
+ await page.locator('.skill-browser').waitFor();await idle();
+ assert.deepEqual((await snapshot()).state.previewTopicPractice,originalTopic);
+ assert.deepEqual(await page.evaluate(()=>window.epsilon.practiceHistory(0,50)),reviewed);
+ assert.deepEqual(await page.evaluate(()=>window.epsilon.questionFeedback()),reports);
+ checks.push('Verified native SQLite backup contains exact progress, history and reports. Export over managed configuration is refused. Restoring an earlier progress JSON preserves later recorded history and comments without corrupting current learning records.');
+
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
  const report={ok:true,platform:process.platform,kind,checks,rendererErrors:errors,remotePracticeRequests:requests};
  await writeFile(join(results,'product-activity-e2e-'+kind+'.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

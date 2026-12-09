@@ -2,11 +2,6 @@ name: Prepare release
 
 on:
   workflow_dispatch:
-    inputs:
-      include_macos:
-        description: Include an Apple silicon DMG and ZIP for manual installation
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -18,11 +13,11 @@ concurrency:
 jobs:
   build:
     # Review branches use preview.yml and cannot stage a stable release.
-    if: ${{ !startsWith(github.ref, 'refs/heads/preview/') }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.include_macos && '["ubuntu-24.04","macos-15"]' || '["ubuntu-24.04"]') }}
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
@@ -36,6 +31,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm audit --audit-level=high
       - run: npm run build
       - name: Install Linux display dependencies
         if: runner.os == 'Linux'
@@ -65,7 +62,7 @@ jobs:
             release/latest*.yml
 
   draft:
-    if: ${{ !startsWith(github.ref, 'refs/heads/preview/') }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -77,6 +74,13 @@ jobs:
           pattern: release-*
           path: artifacts
           merge-multiple: true
+      - name: Require both platform installers
+        shell: bash
+        run: |
+          set -euo pipefail
+          compgen -G 'artifacts/*.AppImage' >/dev/null
+          compgen -G 'artifacts/*.dmg' >/dev/null
+          compgen -G 'artifacts/*.zip' >/dev/null
       - name: Create a draft for review
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,5 +1,6 @@
 import { createProgressStore } from "./progress-store.js";
 import { createPracticeClock,questionReportButton } from "./practice-activity.js";
+import { assessmentFeedback } from "./assessment-feedback.js";
 import { createDraftSaveController,changedProgressKeys,rebaseProgress } from "./draft-save-controller.js";
 import { renderSettingsPage, syncSettingsPage, settingsIcon } from "./settings.js";
 import { createFigurePreview } from "./figure-preview.js";
@@ -954,7 +955,7 @@ function dueText(t, now = Date.now()) {
   return `in ${Math.ceil(diff / DAY)} d`;
 }
 function nextReview() {
-  let next = Object.values(state.records)
+  let next = BANK.map(q=>state.records[q.id]).filter(Boolean)
     .map((r) => r.due)
     .filter((d) => d > Date.now())
     .sort((a, b) => a - b)[0];
@@ -1869,7 +1870,7 @@ async function openCourseActivity(kind,skill=null) {
 }
 
 const practiceClock=createPracticeClock({eligible:()=>appInfo.channel==="preview"&&appInfo.configured&&view==="train"&&document.visibilityState==="visible"&&document.hasFocus()&&!document.querySelector("dialog[open]")&&!root.inert});
-let activityFlush=Promise.resolve(),activityWarned=false,historyOffset=0,reportRef=null;
+let activityFlush=Promise.resolve(),activityWarned=false,historyOffset=0,reportRef=null,reportSaving=null;
 function activityQuestion(){
  if(view!=="train"||appInfo.channel!=="preview")return null;
  const card=root.querySelector("#exam-current,#mp-current,[data-lesson-item],.figure-review .question,.train-wrap .question");
@@ -1910,7 +1911,7 @@ async function flushPracticeTime(){
  try{return await next;}catch(error){if(!activityWarned){activityWarned=true;toast("Practice timing could not be saved.");}return false;}
 }
 function openQuestionReport(target){
- if(!canWrite())return;
+ if(!canWrite()||reportSaving||$('#question-report-dialog')?.open)return;
  reportRef={id:crypto.randomUUID(),questionId:target.dataset.questionId,paperId:target.dataset.paperId||null};
  let dialog=$("#question-report-dialog");
  if(!dialog){
@@ -1918,15 +1919,19 @@ function openQuestionReport(target){
   dialog.innerHTML='<form><h2>Comment on this question</h2><p id="question-report-reference"></p><label for="question-report-text" class="visually-hidden">Comment</label><textarea id="question-report-text" maxlength="4000" required placeholder="What should change?"></textarea><p>Saved locally. Nothing is sent automatically.</p><p id="question-report-status" role="status"></p><div class="practice-actions"><button type="button" class="btn secondary" data-action="cancel-question-report">Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
   document.body.append(dialog);
   dialog.addEventListener("close",()=>practiceClock.sample());
+  dialog.addEventListener("cancel",event=>{if(reportSaving)event.preventDefault();});
   dialog.querySelector("form").addEventListener("submit",async event=>{
    event.preventDefault();if(!reportRef||!canWrite())return;
    const comment=dialog.querySelector("textarea").value.trim();if(!comment)return;
-   const save=dialog.querySelector("[type=submit]");save.disabled=true;
-   try{
+   if(reportSaving)return;
+   const save=dialog.querySelector("[type=submit]"),cancel=dialog.querySelector('[data-action="cancel-question-report"]'),area=dialog.querySelector("textarea");
+   save.disabled=true;cancel.disabled=true;area.readOnly=true;
+   reportSaving=(async()=>{try{
     await desktop.addQuestionFeedback({...reportRef,comment});
-    dialog.close();toast("Comment saved locally.");
-   }catch(error){dialog.querySelector("#question-report-status").textContent=error.message||"Comment could not be saved.";}
-   finally{save.disabled=false;}
+    dialog.close();toast("Comment saved locally.");return true;
+   }catch(error){dialog.querySelector("#question-report-status").textContent=error.message||"Comment could not be saved.";return false;}
+   finally{save.disabled=false;cancel.disabled=false;area.readOnly=false;}})();
+   await reportSaving;reportSaving=null;
   });
  }
  dialog.querySelector("#question-report-reference").textContent=questionTitle(reportRef);
@@ -1944,8 +1949,11 @@ function historyDuration(ms){
  const n=Math.max(1,Math.round(ms/1000));return n<60?n+" s":Math.floor(n/60)+" min "+n%60+" s";
 }
 function historyLabel(item){
+ if(item.outcome==="self-correct")return "Self-checked";
+ if(item.outcome==="self-practice")return "Needs practice";
  if(item.grading==="manual"||item.grading==="unverified")return item.assessment?.selfReview==="matches"?"Self-checked":item.assessment?.selfReview==="needs-practice"?"Needs practice":"Review";
  if(item.outcome==="correct")return item.support>0?"Correct with help":"Correct";
+ if(item.outcome==="incorrect"&&assessmentFeedback({status:"incorrect",fields:item.assessment?.fields??{}}).tone==="partial")return "Partly correct";
  return ({wrong:"Incorrect",incorrect:"Incorrect",assisted:"Assisted",revealed:"Solution shown",skipped:"Skipped",unanswered:"Unanswered","self-correct":"Self-checked","self-practice":"Needs practice"})[item.outcome]??item.outcome;
 }
 async function refreshHistory(){
@@ -1972,12 +1980,12 @@ async function refreshQuestionFeedback(){
 async function importWebProgress(file){
  if(!canWrite())return;
  let text;
- if(file){if(!file.name.toLowerCase().endsWith(".json")||file.size>2*1024*1024){toast("Choose a progress JSON file under 2 MiB.");return;}try{text=await file.text();}catch(error){toast(error.message);return;}}
+ if(file){if(!file.name.toLowerCase().endsWith(".json")||file.size>2*1024*1024){toast("Choose a progress JSON file under 2 MiB.");return;}try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}catch(error){toast(error.message);return;}}
  await nativeAction(async()=>{
   let imported;
   try{imported=await desktop.migrateWebProgress(text);}catch(error){const message=String(error.message||error).replace(/^Error invoking remote method [^:]+: (?:Error: )?/,"");const status=$("#web-import-status");if(status)status.textContent=message;toast(message);return;}
   if(!imported)return;
-  progressStore.accept(imported);state=readProgress(imported.state);session=null;screenMode="setup";hinted=false;
+  practiceClock.reset();progressStore.accept(imported);state=readProgress(imported.state);session=null;screenMode="setup";hinted=false;
   applyTheme();render();
   const status=$("#web-import-status");if(status)status.textContent=imported.alreadyImported?"Already imported.":"Progress imported.";
   toast(imported.alreadyImported?"Already imported.":"Web progress imported.");
@@ -2083,7 +2091,7 @@ document.addEventListener("click", async (ev) => {
   }
   switch (action) {
     case "question-report": openQuestionReport(target);break;
-    case "cancel-question-report": $("#question-report-dialog")?.close();break;
+    case "cancel-question-report": if(!reportSaving)$("#question-report-dialog")?.close();break;
     case "web-import": await importWebProgress();break;
     case "history-prev": historyOffset=Math.max(0,historyOffset-50);await refreshHistory();break;
     case "history-next": historyOffset+=50;await refreshHistory();break;
@@ -2519,7 +2527,7 @@ async function nativeAction(action) {
   setBusy();
   nativeOperation = (async () => {
     try {
-      if(appInfo.channel==="preview"&&!await draftSaver.flush())return;
+      if(appInfo.channel==="preview"){if(!await draftSaver.flush())return;await flushPracticeTime();}
       return await action();
     } catch (error) {
       toast(error.message || "This action could not be completed.");
@@ -2537,6 +2545,7 @@ async function importProgress() {
     const imported = await desktop.importProgress();
     if (!imported) return;
     const restored = readProgress(imported.state);
+    practiceClock.reset();
     progressStore.accept(imported);
     state = restored;
     session = null;
@@ -2566,6 +2575,7 @@ async function resetProgress() {
       screenMode = "setup";
       hinted = false;
       navTo("overview");
+      practiceClock.reset();
       toast("Progress reset. A recovery backup was saved.");
     },
     "reset",
@@ -2761,6 +2771,7 @@ if (desktop) {
     preparingClose = true;
     setBusy();
     await nativeOperation;
+    const reportSaved=reportSaving?await reportSaving:true;
     await inFlightSave;
     let draftSaved=true;
     if(!pendingSave&&!writing&&appInfo.channel==="preview") {
@@ -2769,8 +2780,10 @@ if (desktop) {
     }
     await progressStore.flush();
     const timingSaved=await flushPracticeTime();
-    const ready = draftSaved && timingSaved && !pendingSave && !writing;
+    const unfinishedReport=Boolean($("#question-report-dialog[open] textarea")?.value.trim());
+    const ready = reportSaved && !unfinishedReport && draftSaved && timingSaved && !pendingSave && !writing;
     if (!ready) {
+      if(unfinishedReport)toast("Save or cancel your question comment before closing.");
       closeDraftRelease?.();closeDraftRelease=null;
       preparingClose = false;
       setBusy();

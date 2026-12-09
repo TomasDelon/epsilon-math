@@ -2,6 +2,7 @@
 // combination of overlapping counters, and no replacement of desktop fields.
 import { createHash } from 'node:crypto';
 import { type ProgressSnapshot, validateProgressSnapshot } from './storage.ts';
+function canonical(value:any):any{if(Array.isArray(value))return value.map(canonical);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value;}
 const keys=['records','xp','wins','attempts','independent','reviews','recoveries','answerStreak','bestAnswerStreak','daily','followUps','days','earned'];
 export function migrateWebProgress(current:ProgressSnapshot|null,raw:unknown){
  const incoming=validateProgressSnapshot(raw);
@@ -13,8 +14,9 @@ export function migrateWebProgress(current:ProgressSnapshot|null,raw:unknown){
  const correct=Object.values(records).reduce((n,v)=>n+v.correct,0);
  if(total!==incoming.attempts||correct!==incoming.independent)throw Error('The web totals do not match its exercise records.');
  if(Number(incoming.wins??0)>correct||Number(incoming.reviews??0)>correct||Number(incoming.recoveries??0)>Number(incoming.reviews??0))throw Error('The web review counters are inconsistent.');
- const hash=createHash('sha256').update(JSON.stringify(incoming)).digest('hex');
- if(current?.webMigration===hash)return {state:current,alreadyImported:true};
+ const hash=createHash('sha256').update(JSON.stringify(canonical(incoming))).digest('hex');
+ const legacyHash=createHash('sha256').update(JSON.stringify(incoming)).digest('hex');
+ if(current?.webMigration===hash||current?.webMigration===legacyHash)return {state:current,alreadyImported:true};
  if(current&&(Object.keys(current.records as object).length||Object.keys(current.earned as object??{}).length||(Array.isArray(current.days)&&current.days.length)||(Array.isArray(current.followUps)&&current.followUps.length)||keys.filter(k=>k!=='records'&&k!=='daily'&&k!=='followUps'&&k!=='days'&&k!=='earned').some(k=>Number(current[k]??0)>0)))throw Error('Algebra progress already exists. Export a backup first; automatic migration cannot safely combine overlapping counters.');
  const next:ProgressSnapshot={...structuredClone(current??{version:1,records:{}})};
  for(const key of keys)if(Object.hasOwn(incoming,key))next[key]=structuredClone(incoming[key]);

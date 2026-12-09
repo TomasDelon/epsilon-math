@@ -91,5 +91,8 @@
         { "from": "dist/native/mac-install-helper", "to": "mac-install-helper" }
       ]
     }
+  },
+  "overrides": {
+    "tar": "8.1.6"
   }
 }

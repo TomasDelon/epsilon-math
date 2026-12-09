@@ -54,7 +54,8 @@ export function recordedAttempts(state:ProgressSnapshot|null):Attempt[]{
 export function recordProgressActivity(db:DatabaseSync,before:ProgressSnapshot|null,after:ProgressSnapshot,meta:unknown){
  const details=obj(meta);
  if(details.timings!==undefined)saveTiming(db,details.timings);
- if(details.kind==='reset'){db.exec('INSERT OR IGNORE INTO practice_timing_consumed SELECT context,segment FROM practice_timing; DELETE FROM practice_timing;');}
+ if(['reset','restore'].includes(details.kind)){db.exec('INSERT OR IGNORE INTO practice_timing_consumed SELECT context,segment FROM practice_timing; DELETE FROM practice_timing;');}
+ if(details.kind==='web-migration'){db.exec("INSERT OR IGNORE INTO practice_timing_consumed SELECT context,segment FROM practice_timing WHERE context LIKE 'algebra:%'; DELETE FROM practice_timing WHERE context LIKE 'algebra:%';");}
  const old=new Map(recordedAttempts(before).map(a=>[a.id,a]));
  const rows=recordedAttempts(after);
  const oldRecords=obj(before?.records),nextRecords=obj(after.records);
@@ -74,7 +75,7 @@ export function recordProgressActivity(db:DatabaseSync,before:ProgressSnapshot|n
  const duration=db.prepare('SELECT sum(ms) AS ms FROM practice_timing WHERE context=?');
  for(const a of rows){
   const existing=lookup.get(a.id);
-  if(existing){const previous=JSON.parse(String(existing.payload));if(a.assessment&&typeof a.assessment==='object'&&Object.hasOwn(a.assessment,'selfReview')&&(a.assessment as Obj).selfReview&&JSON.stringify(previous.assessment)!==JSON.stringify(a.assessment))update.run(JSON.stringify({...previous,assessment:a.assessment}),a.id);continue;}
+  if(existing){const previous=JSON.parse(String(existing.payload));if(old.has(a.id)&&JSON.stringify(old.get(a.id)?.assessment)!==JSON.stringify(a.assessment)&&a.assessment&&typeof a.assessment==='object'&&Object.hasOwn(a.assessment,'selfReview')&&(a.assessment as Obj).selfReview&&JSON.stringify(previous.assessment)!==JSON.stringify(a.assessment))update.run(JSON.stringify({...previous,assessment:a.assessment}),a.id);continue;}
   // Existing observed records have unknown duration. Never invent historical timing.
   const measured=old.has(a.id)?null:duration.get(a.context)?.ms;
   a.durationMs=typeof measured==='number'&&measured>0?measured:null;
@@ -94,10 +95,11 @@ export function addFeedback(db:DatabaseSync,raw:unknown,version:string){
  const v=obj(raw);
  if(!identifier(v.questionId)||typeof v.comment!=='string'||!v.comment.trim()||v.comment.length>4000)throw Error('Write a comment of up to 4000 characters.');
  if(v.paperId!==null&&!identifier(v.paperId))throw Error('Invalid question reference.');
- if(Number(db.prepare('SELECT count(*) AS n FROM question_feedback').get()?.n)>=2000)throw Error('Local feedback storage is full. Export your comments and remove reports you no longer need.');
+
  const id=identifier(v.id)?v.id:randomUUID(),at=Date.now();
  const existing=db.prepare('SELECT payload FROM question_feedback WHERE id=?').get(id);
  if(existing){const prior=JSON.parse(String(existing.payload));if(prior.questionId!==v.questionId||prior.paperId!==v.paperId||prior.comment!==v.comment.trim())throw Error('This report ID is already in use.');return prior;}
+ if(Number(db.prepare('SELECT count(*) AS n FROM question_feedback').get()?.n)>=2000)throw Error('Local feedback storage is full. Export your comments and remove reports you no longer need.');
  const record={id,at,version,questionId:v.questionId,paperId:v.paperId,comment:v.comment.trim()};
  db.prepare('INSERT INTO question_feedback VALUES (?,?,?)').run(id,at,JSON.stringify(record));
  return record;
@@ -108,11 +110,12 @@ export function listFeedback(db:DatabaseSync){
 }
 export function encryptFeedback(records:unknown[],publicKey=FEEDBACK_PUBLIC_KEY,keyId=FEEDBACK_KEY_ID){
  const key=randomBytes(32),nonce=randomBytes(12);
+ try{
  const cipher=createCipheriv('aes-256-gcm',key,nonce);
  const aad=Buffer.from('epsilon-math-feedback-v1:'+keyId);
  cipher.setAAD(aad);
  const data=Buffer.concat([cipher.update(JSON.stringify({format:'epsilon-math-feedback-v1',reports:records}),'utf8'),cipher.final()]);
  const wrapped=publicEncrypt({key:publicKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},key);
- key.fill(0);
  return {format:'epsilon-math-feedback-encrypted-v1',keyId,algorithm:'RSA-OAEP-SHA256+AES-256-GCM',wrappedKey:wrapped.toString('base64'),nonce:nonce.toString('base64'),tag:cipher.getAuthTag().toString('base64'),ciphertext:data.toString('base64')};
+ }finally{key.fill(0);}
 }

@@ -57,7 +57,7 @@ export function renderSettingsPage({ settings, directory, updateCard, escapeHTML
           <p id="web-import-status" role="status"></p>
         `):""}
         ${activity?disclosure("practice-history","clock","Practice history","Answers, results and measured time.",`
-          <p>Foreground question time. Older records may have no duration.</p>
+          <p>Foreground question time. Older records may have no duration. History export includes your submitted answers.</p>
           <div class="settings-data-actions">${btn("Export history","export-history","secondary")}</div>
           <div id="practice-history-list" aria-live="polite"></div>
           <div class="history-paging"><button type="button" class="btn secondary" data-action="history-prev">Previous</button><span id="history-page"></span><button type="button" class="btn secondary" data-action="history-next">Next</button></div>
@@ -68,7 +68,7 @@ export function renderSettingsPage({ settings, directory, updateCard, escapeHTML
           <div id="question-feedback-list" aria-live="polite"></div>
         `):""}
         ${disclosure("settings-data","folder","Your progress","Saved on this computer, even when you are offline.",`
-          <p>Choose a backup or export to keep a separate copy of your progress.</p>
+          <p>Choose a backup or export to keep a separate copy of your progress.${activity?" SQLite backups include local history and comments. Progress JSON contains learning records only.":""}</p>
           <div class="settings-data-path"><span>Data folder</span><code>${e(directory)}</code></div>
           <div class="settings-data-actions">${btn("Open folder","reveal-data","secondary")}${btn("Create backup","backup","secondary")}${btn("Export progress","export","secondary")}${btn("Import progress","import","secondary")}</div>
           <div class="settings-reset"><button type="button" class="settings-text-button settings-danger" data-action="reset">${activity?"Reset learning progress":"Reset all progress"}</button><small>Requires confirmation and creates a recovery backup.${activity?" History and comments are kept.":""}</small></div>

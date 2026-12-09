@@ -23,7 +23,8 @@ export function createPracticeClock({eligible=()=>true,now=()=>performance.now()
   for(const entry of entries){const v=segments.get(entry.segment);if(v&&v!==current&&Math.floor(v.ms)<=entry.ms)segments.delete(entry.segment);}
   for(const [id,v] of segments)if(v!==current&&v.ms<1)segments.delete(id);
  }
- return {select,sample,snapshot,acknowledge};
+ function reset(){current=null;running=false;segments.clear();last=now();}
+ return {select,sample,snapshot,acknowledge,reset};
 }
 export function questionReportButton(ref){
  const b=document.createElement('button');b.type='button';b.className='question-report';b.dataset.action='question-report';

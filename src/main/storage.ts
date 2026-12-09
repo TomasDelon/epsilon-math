@@ -246,8 +246,8 @@ export class ProgressStore {
   }
 
   // Imports and explicit resets retain a verified copy of the exact revision being replaced.
-  replace(state: unknown, expectedRevision: number): { revision: number } {
-    return this.write(state, expectedRevision, true);
+  replace(state: unknown, expectedRevision: number, kind:'restore'|'web-migration'='restore'): { revision: number } {
+    return this.write(state, expectedRevision, true,{kind});
   }
 
   export(): string {
@@ -313,7 +313,7 @@ export class ProgressStore {
       this.requireRevision(expectedRevision);
       this.database.prepare('UPDATE progress SET revision = ?, snapshot = ?, updated_at = ? WHERE id = 1')
         .run(expectedRevision + 1, snapshot, new Date().toISOString());
-      if(this.activityEnabled){const next=JSON.parse(snapshot);activity.recordProgressActivity(this.database,replacing?next:current.state,next,replacing?{}:meta);}
+      if(this.activityEnabled){const next=JSON.parse(snapshot);activity.recordProgressActivity(this.database,replacing?next:current.state,next,replacing?{kind:(meta as {kind?:string})?.kind??'restore'}:meta);}
       this.database.exec('COMMIT');
       return { revision: expectedRevision + 1 };
     } catch (cause) {

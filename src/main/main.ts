@@ -1,12 +1,13 @@
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { randomUUID } from 'node:crypto';
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { MAX_SNAPSHOT_BYTES, ProgressStore } from './storage.ts';
+import { MAX_SNAPSHOT_BYTES, ProgressStore,validateProgressSnapshot } from './storage.ts';
 import { migrateWebProgress } from './web-migration.ts';
+import {readBoundedText,assertJsonExportPath,writeAtomicJson} from './local-files.ts';
 import { UpdateController } from './updates.ts';
 import { confirmMacUpdate } from './mac-updater.ts';
 import { profileDirectory, requirePreviewDirectory } from './profile.ts';
@@ -37,19 +38,15 @@ let closeReply: { token: string; resolve: (ready: boolean) => void } | undefined
 const configFile = join(app.getPath('userData'), 'config.json');
 const suggestedDirectory = join(app.getPath('userData'), 'data');
 
-function atomicJson(path: string, value: unknown): void {
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const temporary = `${path}.${randomUUID()}.tmp`;
-  const descriptor = openSync(temporary, 'wx', 0o600);
-  try { writeFileSync(descriptor, JSON.stringify(value)); fsyncSync(descriptor); }
-  finally { closeSync(descriptor); }
-  renameSync(temporary, path);
+function exportJson(path:string,value:unknown):void {
+  const files=directory?['progress.sqlite','progress.sqlite-wal','progress.sqlite-shm'].map(name=>join(directory,name)):[];
+  assertJsonExportPath(path,[configFile,...files],[app.getPath('userData'),directory?join(directory,'backups'):'']);
+  writeAtomicJson(path,value);
 }
 
 function readConfig(): void {
   if (!existsSync(configFile)) return;
-  if (statSync(configFile).size > 65536) throw new Error('The saved application configuration is too large.');
-  const config = JSON.parse(readFileSync(configFile, 'utf8'));
+  const config = JSON.parse(readBoundedText(configFile,65536));
   if (config?.version !== 1 || typeof config.directory !== 'string' || !isAbsolute(config.directory)) {
     throw new Error('The data directory configuration is invalid. Your progress has not been changed.');
   }
@@ -62,8 +59,7 @@ function localPhotos(): Record<string, string> {
   const file = join(app.getPath('userData'), 'personal-reactions.json');
   if (!existsSync(file)) return {};
   try {
-    if (statSync(file).size > 5 * 1024 * 1024) return {};
-    const raw = JSON.parse(readFileSync(file, 'utf8'));
+    const raw = JSON.parse(readBoundedText(file,5*1024*1024));
     const photos: Record<string, string> = {};
     for (const [name, data] of Object.entries(raw)) {
       if (/^[a-z0-9_-]{1,60}$/i.test(name) && typeof data === 'string'
@@ -125,7 +121,7 @@ function registerIpc(): void {
       ? requirePreviewDirectory(app.getPath('userData'), requested || suggestedDirectory)
       : requested || suggestedDirectory;
     const candidate = new ProgressStore(nextDirectory,previewBuild);
-    try { atomicJson(configFile, { version: 1, directory: nextDirectory }); }
+    try { writeAtomicJson(configFile, { version: 1, directory: nextDirectory }); }
     catch (error) { candidate.close(); throw error; }
     store = candidate;
     directory = nextDirectory;
@@ -148,7 +144,7 @@ function registerIpc(): void {
       defaultPath:join(app.getPath('documents'),kind==='history'?'epsilon-practice-history.json':'epsilon-feedback-'+randomUUID()+'.encrypted.json'),
       filters:[{name:'JSON',extensions:['json']}]});
     if(selection.canceled||!selection.filePath)return false;
-    atomicJson(selection.filePath,data);return true;
+    exportJson(selection.filePath,data);return true;
   });
 
   handle('data:reveal', async () => {
@@ -163,7 +159,7 @@ function registerIpc(): void {
       filters: [{ name: 'Progress JSON', extensions: ['json'] }],
     });
     if (selection.canceled || !selection.filePath) return false;
-    atomicJson(selection.filePath, JSON.parse(json));
+    exportJson(selection.filePath, JSON.parse(json));
     return true;
   });
   handle('data:migrate-web', async (text?:unknown) => {
@@ -173,12 +169,11 @@ function registerIpc(): void {
       const selection=await dialog.showOpenDialog(window!,{title:'Import web progress',properties:['openFile'],filters:[{name:'Progress JSON',extensions:['json']}]});
       if(selection.canceled)return null;
       const file=selection.filePaths[0];
-      if(!statSync(file).isFile()||statSync(file).size>MAX_SNAPSHOT_BYTES)throw Error('Choose a progress JSON file under 2 MiB.');
-      text=readFileSync(file,'utf8');
+      text=readBoundedText(file,MAX_SNAPSHOT_BYTES);
     }
     if(typeof text!=='string'||Buffer.byteLength(text,'utf8')>MAX_SNAPSHOT_BYTES)throw Error('Choose a progress JSON file under 2 MiB.');
     const result=migrateWebProgress(before.state,JSON.parse(text));
-    if(!result.alreadyImported)current.replace(result.state,before.revision);
+    if(!result.alreadyImported)current.replace(result.state,before.revision,'web-migration');
     return {...current.load(),alreadyImported:result.alreadyImported};
   });
   handle('data:import', async () => {
@@ -188,8 +183,7 @@ function registerIpc(): void {
     });
     if (selection.canceled) return null;
     const file = selection.filePaths[0];
-    if (statSync(file).size > MAX_SNAPSHOT_BYTES) throw new Error('The progress file exceeds 2 MiB.');
-    const nextState: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    const nextState = validateProgressSnapshot(JSON.parse(readBoundedText(file,MAX_SNAPSHOT_BYTES)));
     const before = current.load();
     const answer = await dialog.showMessageBox(window!, {
       type: 'question', title: 'Import progress?',
