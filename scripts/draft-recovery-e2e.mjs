@@ -15,7 +15,7 @@ async function durable(predicate,label='Expected a committed native snapshot.'){
 const line=i=>page.locator('#mp-reasoning-editor .editor-row math-field').nth(i);
 async function isolated(){const current=(await snapshot()).state;const {previewReasoning,previewCompound,previewExam,previewAdaptive,...rest}=current;assert.deepEqual(rest,legacy);return current;}
 async function launch(){
- application=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000});
+ application=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary,EPSILON_DISABLE_UPDATE_CHECK:'1'},timeout:45000});
  if(executablePath)assert.equal(await application.evaluate(({app})=>app.getVersion()),process.env.EPSILON_TEST_VERSION);
  page=await application.firstWindow();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});page.on('dialog',d=>d.accept());
  await page.waitForLoadState('domcontentloaded');await application.evaluate(({session})=>session.defaultSession.enableNetworkEmulation({offline:true}));
@@ -28,7 +28,7 @@ async function abrupt(){
  // Kill the actual SQLite-owning main process, then let the launcher finish
  // extraction cleanup and release its streams before opening the same profile.
  const launcher=application.process(),native=await application.evaluate(({app})=>({pid:process.pid,profile:app.getPath('userData')}));
- assert.equal(await realpath(native.profile),await realpath(join(temporary,'preview')));
+ assert.equal(await realpath(native.profile),await realpath(process.env.EPSILON_TEST_CHANNEL==='stable'?temporary:join(temporary,'preview')));
  assert.ok(Number.isSafeInteger(native.pid)&&native.pid>0&&native.pid!==process.pid);
  const closed=launcher.exitCode===null&&launcher.signalCode===null?new Promise(resolve=>launcher.once('close',resolve)):Promise.resolve();
  let deadline;

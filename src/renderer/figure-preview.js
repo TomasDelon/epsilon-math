@@ -110,7 +110,7 @@ export function createFigurePreview({ playSound, configureKeyboard, onExit }) {
     root.innerHTML = `<div class="train-wrap figure-review" data-figure-id="${q.id}">
       <div class="practice-head"><span class="eyebrow">Practice</span><span class="session-counter">${index + 1} / ${FIGURE_EXERCISES.length}</span><button type="button" class="btn ghost" data-figure="exit">Back to practice</button></div>
       <section class="panel question">
-        <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Preview · Unscored</span></div>
+        <div class="question-head"><span class="category-pill">${q.title}</span><span class="review-tag">Practice · Unscored</span></div>
         <div class="given figure-given">${tex(q.given)}</div>
         <p class="figure-instruction" id="figure-instruction">${q.id === 'tangent' ? 'Find the tangent line at ' + tex('x=1') + '.' : q.instruction}</p>
         ${renderResponseExpectation({...courseResponseExpectation({prompt:q.instruction,answer:q.answer}),...(q.coordinates?{title:"Final answers only"}:{})},{id:"figure-expectation"})}

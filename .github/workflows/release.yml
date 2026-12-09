@@ -12,16 +12,18 @@ concurrency:
 
 jobs:
   build:
-    # Review branches use preview.yml and cannot stage a stable release.
-    if: ${{ github.ref == 'refs/heads/main' }}
+    # Only main and explicit production candidate branches build stable packages.
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/') }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      EPSILON_TEST_CHANNEL: stable
+      EPSILON_DISABLE_UPDATE_CHECK: '1'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -49,6 +51,118 @@ jobs:
       - name: Build Apple silicon package
         if: runner.os == 'macOS'
         run: npx electron-builder --mac dmg zip --arm64 --publish never
+      - name: Verify the Mac disk image and native application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          test "$(uname -m)" = arm64
+          dmg="$PWD/release/epsilon-math-$version-mac-arm64.dmg"
+          hdiutil verify "$dmg"
+          mount="$RUNNER_TEMP/epsilon-stable-mounted"
+          app="$RUNNER_TEMP/epsilon-stable-installed/ε-math.app"
+          mkdir -p "$mount" "$(dirname "$app")"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" || true' EXIT
+          test "$(readlink "$mount/Applications")" = /Applications
+          ditto "$mount/ε-math.app" "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign --verify --strict "$app/Contents/Resources/mac-install-helper"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")" = com.tomasdelon.epsilonmath
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version"
+          lipo -archs "$app/Contents/MacOS/ε-math" | grep -qw arm64
+          mkdir -p test-results
+          # Record the actual Gatekeeper assessment. Do not weaken OS policy.
+          set +e
+          spctl --assess --type execute --verbose=4 "$app" >test-results/gatekeeper.txt 2>&1
+          rc=$?
+          set -e
+          printf '\nExit status: %s\n' "$rc" >>test-results/gatekeeper.txt
+          cat test-results/gatekeeper.txt
+          printf 'EPSILON_TEST_EXECUTABLE=%s\nEPSILON_TEST_VERSION=%s\n' "$app/Contents/MacOS/ε-math" "$version" >> "$GITHUB_ENV"
+      - name: Verify the Linux package and update feed
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          test -f release/linux-unpacked/resources/app-update.yml
+          test -f release/latest-linux.yml
+          printf 'EPSILON_TEST_EXECUTABLE=%s\nEPSILON_TEST_VERSION=%s\nAPPIMAGE_EXTRACT_AND_RUN=1\n' "$PWD/release/epsilon-math-$version-linux-x86_64.AppImage" "$version" >> "$GITHUB_ENV"
+      - name: Fetch and authenticate the previous published installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/epsilon-old" test-results
+          if [ "$RUNNER_OS" = macOS ]; then
+            gh release download v0.1.2 --dir "$RUNNER_TEMP/epsilon-old" --pattern 'epsilon-math-0.1.2-mac-arm64.dmg' --pattern epsilon-mac-update.json
+          else
+            gh release download v0.1.2 --dir "$RUNNER_TEMP/epsilon-old" --pattern 'epsilon-math-0.1.2-linux-x86_64.AppImage' --pattern SHA256SUMS
+          fi
+          EPSILON_OLD_DIR="$RUNNER_TEMP/epsilon-old" node --import tsx --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync,statSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {verifyManifest} from './src/main/mac-manifest.ts';
+          import {MAC_CHANNEL} from './src/main/mac-channel.ts';
+          const dir=process.env.EPSILON_OLD_DIR;
+          const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+          if(process.platform==='darwin'){
+            const m=verifyManifest(readFileSync(join(dir,'epsilon-mac-update.json'),'utf8'),MAC_CHANNEL.publicKey);
+            assert.equal(m.version,'0.1.2');assert.equal(hash(join(dir,m.asset)),m.sha256);assert.equal(statSync(join(dir,m.asset)).size,m.bytes);
+          }else{
+            const name='epsilon-math-0.1.2-linux-x86_64.AppImage';
+            const sum=readFileSync(join(dir,'SHA256SUMS'),'utf8').split('\n').find(l=>l.trim().endsWith(name));
+            assert.ok(sum);assert.equal(hash(join(dir,name)),sum.trim().split(/\s+/)[0]);
+          }
+          JS
+          if [ "$RUNNER_OS" = macOS ]; then
+            mount="$RUNNER_TEMP/epsilon-old-mounted"
+            app="$RUNNER_TEMP/epsilon-old-installed/ε-math.app"
+            mkdir -p "$mount" "$(dirname "$app")"
+            hdiutil attach "$RUNNER_TEMP/epsilon-old/epsilon-math-0.1.2-mac-arm64.dmg" -nobrowse -readonly -mountpoint "$mount"
+            trap 'hdiutil detach "$mount" || true' EXIT
+            ditto "$mount/ε-math.app" "$app"
+            codesign --verify --deep --strict "$app"
+            printf 'EPSILON_OLD_EXECUTABLE=%s\n' "$app/Contents/MacOS/ε-math" >> "$GITHUB_ENV"
+          else
+            old="$RUNNER_TEMP/epsilon-old/epsilon-math-0.1.2-linux-x86_64.AppImage"
+            chmod +x "$old"
+            printf 'EPSILON_OLD_EXECUTABLE=%s\n' "$old" >> "$GITHUB_ENV"
+          fi
+      - name: Exercise exact stable packages and previous-profile migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node scripts/production-migration-e2e.mjs
+            xvfb-run -a npm run e2e
+            for suite in preview adaptive multipart reasoning compound draft-recovery sciences-po product-activity; do
+              xvfb-run -a node "scripts/$suite-e2e.mjs"
+            done
+          else
+            node scripts/production-migration-e2e.mjs
+            npm run e2e
+            for suite in preview adaptive multipart reasoning compound draft-recovery sciences-po product-activity; do
+              node "scripts/$suite-e2e.mjs"
+            done
+          fi
+      - name: Record exact verified production artifacts
+        run: node scripts/record-production-release.mjs
+      - name: Keep verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: production-evidence-${{ runner.os }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            test-results/*.json
+            test-results/gatekeeper.txt
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: release-${{ runner.os }}
@@ -60,6 +174,8 @@ jobs:
             release/*.zip
             release/*.blockmap
             release/latest*.yml
+            release/production-record-*.json
+            release/mac-release-record.json
 
   draft:
     if: ${{ github.ref == 'refs/heads/main' }}

@@ -1,24 +1,24 @@
 @font-face{font-family:"Epsilon XCharter Math";src:url("./assets/fonts/XCharter-Math.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-:root[data-channel=preview] math{font-family:"Epsilon XCharter Math","STIX Two Math","Cambria Math",math,serif}
-:root[data-channel=preview] math mtext{font-family:var(--font,system-ui,sans-serif)}
-:root[data-channel=preview] .question{padding:clamp(15px,3vw,22px)}
-:root[data-channel=preview] .question-head{margin-bottom:10px}
-:root[data-channel=preview] .figure-given,:root[data-channel=preview] .lesson-given{margin-block:10px 12px}
-:root[data-channel=preview] .answer-form{margin-top:10px}
-:root[data-channel=preview] .feedback{margin-top:10px;padding-top:12px}
-:root[data-channel=preview] .figure-navigation{margin-top:12px}
-:root[data-channel=preview] .lesson-help{margin-block:12px;padding:12px}
-:root[data-channel=preview] .lesson-extra{margin-top:6px}
-:root[data-channel=preview] .mp-statement{padding:clamp(14px,3vw,21px);gap:7px}
-:root[data-channel=preview] .multipart-practice{gap:10px}
-:root[data-channel=preview] .mp-correction{margin-top:10px;padding-top:12px}
-:root[data-channel=preview] .mp-fields{margin-block:10px}
-:root[data-channel=preview] .mp-actions{margin-top:12px}
-:root[data-channel=preview] .reasoning-surface .workspace{padding-top:6px}
-:root[data-channel=preview] .reasoning-surface .workspace-heading{margin-bottom:7px}
-:root[data-channel=preview] .reasoning-surface .editor{min-height:64px}
-:root[data-channel=preview] .reasoning-surface .editor-row+.editor-row{margin-top:5px}
-:root[data-channel=preview] .reasoning-surface .actions{margin-top:12px}
+:root[data-learning-features=true] math{font-family:"Epsilon XCharter Math","STIX Two Math","Cambria Math",math,serif}
+:root[data-learning-features=true] math mtext{font-family:var(--font,system-ui,sans-serif)}
+:root[data-learning-features=true] .question{padding:clamp(15px,3vw,22px)}
+:root[data-learning-features=true] .question-head{margin-bottom:10px}
+:root[data-learning-features=true] .figure-given,:root[data-learning-features=true] .lesson-given{margin-block:10px 12px}
+:root[data-learning-features=true] .answer-form{margin-top:10px}
+:root[data-learning-features=true] .feedback{margin-top:10px;padding-top:12px}
+:root[data-learning-features=true] .figure-navigation{margin-top:12px}
+:root[data-learning-features=true] .lesson-help{margin-block:12px;padding:12px}
+:root[data-learning-features=true] .lesson-extra{margin-top:6px}
+:root[data-learning-features=true] .mp-statement{padding:clamp(14px,3vw,21px);gap:7px}
+:root[data-learning-features=true] .multipart-practice{gap:10px}
+:root[data-learning-features=true] .mp-correction{margin-top:10px;padding-top:12px}
+:root[data-learning-features=true] .mp-fields{margin-block:10px}
+:root[data-learning-features=true] .mp-actions{margin-top:12px}
+:root[data-learning-features=true] .reasoning-surface .workspace{padding-top:6px}
+:root[data-learning-features=true] .reasoning-surface .workspace-heading{margin-bottom:7px}
+:root[data-learning-features=true] .reasoning-surface .editor{min-height:64px}
+:root[data-learning-features=true] .reasoning-surface .editor-row+.editor-row{margin-top:5px}
+:root[data-learning-features=true] .reasoning-surface .actions{margin-top:12px}
 .figure-answer-form{grid-template-columns:minmax(0,1fr) auto}
 .figure-answer-form.figure-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 .figure-field{display:flex;align-items:center;gap:7px;min-width:0}
@@ -31,123 +31,123 @@
 @media(min-width:740px){.figure-correction-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}}
 @media(max-width:540px){.figure-answer-form.figure-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figure-pair .check-button{grid-column:1/-1;justify-self:end}.figure-field .figure-answer-prefix{font-size:17px}}
 
-:root[data-channel=preview] .train-wrap{max-width:840px}
+:root[data-learning-features=true] .train-wrap{max-width:840px}
 .figure-checked .figure-editor-tools,.figure-checked #figure-check{display:none}
 .figure-checked .figure-answer-form{grid-template-columns:minmax(0,1fr)}
 .figure-checked .figure-answer-form.figure-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-:root[data-channel=preview] .lesson-answer-row{margin-top:10px}
-:root[data-channel=preview] .lesson-submitted{margin-top:10px}
+:root[data-learning-features=true] .lesson-answer-row{margin-top:10px}
+:root[data-learning-features=true] .lesson-submitted{margin-top:10px}
 
-:root[data-channel=preview]{scrollbar-gutter:stable}
+:root[data-learning-features=true]{scrollbar-gutter:stable}
 
 /* Shared action order: secondary/back first, primary forward on the right. */
 .practice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
 .practice-actions .btn{min-height:44px}
-:root[data-channel=preview] .adaptive-lesson .lesson-start-actions{justify-content:flex-end}
-:root[data-channel=preview] .adaptive-lesson .feedback .practice-actions .btn{margin-top:0}
-:root[data-channel=preview] math-field#lesson-answer::part(virtual-keyboard-toggle),:root[data-channel=preview] math-field#lesson-answer::part(menu-toggle){display:none}
+:root[data-learning-features=true] .adaptive-lesson .lesson-start-actions{justify-content:flex-end}
+:root[data-learning-features=true] .adaptive-lesson .feedback .practice-actions .btn{margin-top:0}
+:root[data-learning-features=true] math-field#lesson-answer::part(virtual-keyboard-toggle),:root[data-learning-features=true] math-field#lesson-answer::part(menu-toggle){display:none}
 .lesson-notation summary{cursor:pointer;width:fit-content}
 .lesson-notation p{margin:6px 0}
 
-:root[data-channel=preview] .practice-actions .key-toggle{margin-right:auto}
+:root[data-learning-features=true] .practice-actions .key-toggle{margin-right:auto}
 
 
 /* Final writing interface: one uninterrupted, full-width notebook. */
-:root[data-channel=preview] .mp-fields>.mp-written-field{grid-column:1/-1}
-:root[data-channel=preview] .mp-written-field>span,
-:root[data-channel=preview] .written-answer .written-block-label,
-:root[data-channel=preview] .reasoning-surface .workspace-heading,
-:root[data-channel=preview] .reasoning-surface .editor-note,
-:root[data-channel=preview] .response-expectation-detail,
-:root[data-channel=preview] .response-expectation-review{
+:root[data-learning-features=true] .mp-fields>.mp-written-field{grid-column:1/-1}
+:root[data-learning-features=true] .mp-written-field>span,
+:root[data-learning-features=true] .written-answer .written-block-label,
+:root[data-learning-features=true] .reasoning-surface .workspace-heading,
+:root[data-learning-features=true] .reasoning-surface .editor-note,
+:root[data-learning-features=true] .response-expectation-detail,
+:root[data-learning-features=true] .response-expectation-review{
  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important
 }
-:root[data-channel=preview] .reasoning-surface .workspace:has(.editor:not(.reviewed)),
-:root[data-channel=preview] .written-answer:not(.written-review){
+:root[data-learning-features=true] .reasoning-surface .workspace:has(.editor:not(.reviewed)),
+:root[data-learning-features=true] .written-answer:not(.written-review){
  width:100%;min-width:0;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:8px 10px 0
 }
-:root[data-channel=preview] .written-answer .reasoning-surface .workspace{
+:root[data-learning-features=true] .written-answer .reasoning-surface .workspace{
  background:transparent;border:0;border-radius:0;padding:0
 }
-:root[data-channel=preview] .reasoning-surface .workspace:has(.editor:not(.reviewed)):focus-within,
-:root[data-channel=preview] .written-answer:not(.written-review):focus-within{border-color:var(--accentInk)}
-:root[data-channel=preview] .reasoning-surface .editor{min-height:84px;padding:0}
-:root[data-channel=preview] .reasoning-surface .editor.reviewed{min-height:0}
-:root[data-channel=preview] .reasoning-surface math-field{font-size:21px;padding:5px 4px;min-height:38px}
-:root[data-channel=preview] .reasoning-surface .editor-row+.editor-row{margin-top:3px}
-:root[data-channel=preview] .written-answer .written-prose{
+:root[data-learning-features=true] .reasoning-surface .workspace:has(.editor:not(.reviewed)):focus-within,
+:root[data-learning-features=true] .written-answer:not(.written-review):focus-within{border-color:var(--accentInk)}
+:root[data-learning-features=true] .reasoning-surface .editor{min-height:84px;padding:0}
+:root[data-learning-features=true] .reasoning-surface .editor.reviewed{min-height:0}
+:root[data-learning-features=true] .reasoning-surface math-field{font-size:21px;padding:5px 4px;min-height:38px}
+:root[data-learning-features=true] .reasoning-surface .editor-row+.editor-row{margin-top:3px}
+:root[data-learning-features=true] .written-answer .written-prose{
  min-height:94px;padding:8px 4px;border:0;background:transparent;border-radius:5px
 }
-:root[data-channel=preview] .written-answer .written-prose:focus{outline:1px solid var(--accentInk);outline-offset:1px}
-:root[data-channel=preview] .written-answer .written-prose-block+.written-math-block,
-:root[data-channel=preview] .written-answer .written-math-block+.written-prose-block{margin-top:4px}
-:root[data-channel=preview] .written-answer .written-prose-block:not([hidden])+.editor,
-:root[data-channel=preview] .written-answer .editor+.written-prose-block:not([hidden]){border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
-:root[data-channel=preview] .reasoning-surface .editor-tools,
-:root[data-channel=preview] .written-answer .written-tools{
+:root[data-learning-features=true] .written-answer .written-prose:focus{outline:1px solid var(--accentInk);outline-offset:1px}
+:root[data-learning-features=true] .written-answer .written-prose-block+.written-math-block,
+:root[data-learning-features=true] .written-answer .written-math-block+.written-prose-block{margin-top:4px}
+:root[data-learning-features=true] .written-answer .written-prose-block:not([hidden])+.editor,
+:root[data-learning-features=true] .written-answer .editor+.written-prose-block:not([hidden]){border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+:root[data-learning-features=true] .reasoning-surface .editor-tools,
+:root[data-learning-features=true] .written-answer .written-tools{
  display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid var(--line);margin:7px -10px 0;padding:4px 8px;
 }
-:root[data-channel=preview] .editor-icon,
-:root[data-channel=preview] .editor-tools .tool,
-:root[data-channel=preview] .written-answer .written-tools .written-add{
+:root[data-learning-features=true] .editor-icon,
+:root[data-learning-features=true] .editor-tools .tool,
+:root[data-learning-features=true] .written-answer .written-tools .written-add{
  display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:42px;min-height:42px;padding:8px;
  border:0;border-radius:8px;box-shadow:none;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer
 }
-:root[data-channel=preview] .editor-icon:hover,
-:root[data-channel=preview] .editor-tools .tool:hover{color:var(--text);background:var(--surface)}
-:root[data-channel=preview] .editor-icon:focus-visible,
-:root[data-channel=preview] .editor-tools .tool:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
-:root[data-channel=preview] .editor-tools [data-role=text-mode][aria-pressed=true],
-:root[data-channel=preview] .editor-icon[aria-expanded=true]{background:var(--accent2);color:var(--accentInk)}
-:root[data-channel=preview] .editor-tools .editor-keyboard,
-:root[data-channel=preview] .editor-tools [data-role=keyboard]{margin-left:0;margin-right:0}
-:root[data-channel=preview] .editor-tools .compact-help{position:relative;margin:0 0 0 auto;color:var(--muted);font-size:12px}
-:root[data-channel=preview] .compact-help summary{display:flex;list-style:none;padding:0;width:42px;height:42px;align-items:center;justify-content:center;cursor:pointer;border-radius:8px}
-:root[data-channel=preview] .compact-help summary::-webkit-details-marker{display:none}
-:root[data-channel=preview] .compact-help summary:hover{background:var(--surface);color:var(--text)}
-:root[data-channel=preview] .compact-help summary:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
-:root[data-channel=preview] .compact-help .writing-help-content{position:absolute;z-index:40;right:0;bottom:calc(100% + 6px);width:min(310px,calc(100vw - 72px));max-width:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:0 6px 24px #0002}
-:root[data-channel=preview] .compact-help .writing-help-content p{margin:5px 0;font-size:12px;line-height:1.55}
-:root[data-channel=preview] .compact-help .writing-help-content kbd{font:inherit;font-weight:650}
-:root[data-channel=preview] .compact-help:not([open]) .writing-help-content{display:none}
-:root[data-channel=preview] .written-answer .written-tools[hidden],
-:root[data-channel=preview] .editor-tools [hidden]{display:none!important}
-:root[data-channel=preview] .response-expectation{padding:0!important;margin:10px 0 8px!important}
-:root[data-channel=preview] .response-expectation-title{font-size:13px}
-:root[data-channel=preview] .exam-hints{padding:9px 12px;margin:10px 0}
-:root[data-channel=preview] .exam-hints .hint-math{font-size:17px;overflow-x:auto;min-width:0}
-:root[data-channel=preview] .exam-hints .hint-math math{margin:0}
-:root[data-channel=preview] .exam-hints .hint-math+p,:root[data-channel=preview] .exam-hints p+.hint-math{margin-top:5px}
-:root[data-channel=preview] .exam-practice .mp-statement{padding:12px 16px}
-:root[data-channel=preview] .exam-practice .exam-title-row h1{font-size:19px}
-:root[data-channel=preview] .mp-question .mp-fields{margin:8px 0}
-:root[data-channel=preview] .mp-question .mp-prompt{margin-bottom:8px}
-:root[data-channel=preview] .mp-question .mp-math-line{padding-bottom:8px}
-:root[data-channel=preview] .mp-question .mp-actions{margin-top:12px}
+:root[data-learning-features=true] .editor-icon:hover,
+:root[data-learning-features=true] .editor-tools .tool:hover{color:var(--text);background:var(--surface)}
+:root[data-learning-features=true] .editor-icon:focus-visible,
+:root[data-learning-features=true] .editor-tools .tool:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
+:root[data-learning-features=true] .editor-tools [data-role=text-mode][aria-pressed=true],
+:root[data-learning-features=true] .editor-icon[aria-expanded=true]{background:var(--accent2);color:var(--accentInk)}
+:root[data-learning-features=true] .editor-tools .editor-keyboard,
+:root[data-learning-features=true] .editor-tools [data-role=keyboard]{margin-left:0;margin-right:0}
+:root[data-learning-features=true] .editor-tools .compact-help{position:relative;margin:0 0 0 auto;color:var(--muted);font-size:12px}
+:root[data-learning-features=true] .compact-help summary{display:flex;list-style:none;padding:0;width:42px;height:42px;align-items:center;justify-content:center;cursor:pointer;border-radius:8px}
+:root[data-learning-features=true] .compact-help summary::-webkit-details-marker{display:none}
+:root[data-learning-features=true] .compact-help summary:hover{background:var(--surface);color:var(--text)}
+:root[data-learning-features=true] .compact-help summary:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
+:root[data-learning-features=true] .compact-help .writing-help-content{position:absolute;z-index:40;right:0;bottom:calc(100% + 6px);width:min(310px,calc(100vw - 72px));max-width:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:0 6px 24px #0002}
+:root[data-learning-features=true] .compact-help .writing-help-content p{margin:5px 0;font-size:12px;line-height:1.55}
+:root[data-learning-features=true] .compact-help .writing-help-content kbd{font:inherit;font-weight:650}
+:root[data-learning-features=true] .compact-help:not([open]) .writing-help-content{display:none}
+:root[data-learning-features=true] .written-answer .written-tools[hidden],
+:root[data-learning-features=true] .editor-tools [hidden]{display:none!important}
+:root[data-learning-features=true] .response-expectation{padding:0!important;margin:10px 0 8px!important}
+:root[data-learning-features=true] .response-expectation-title{font-size:13px}
+:root[data-learning-features=true] .exam-hints{padding:9px 12px;margin:10px 0}
+:root[data-learning-features=true] .exam-hints .hint-math{font-size:17px;overflow-x:auto;min-width:0}
+:root[data-learning-features=true] .exam-hints .hint-math math{margin:0}
+:root[data-learning-features=true] .exam-hints .hint-math+p,:root[data-learning-features=true] .exam-hints p+.hint-math{margin-top:5px}
+:root[data-learning-features=true] .exam-practice .mp-statement{padding:12px 16px}
+:root[data-learning-features=true] .exam-practice .exam-title-row h1{font-size:19px}
+:root[data-learning-features=true] .mp-question .mp-fields{margin:8px 0}
+:root[data-learning-features=true] .mp-question .mp-prompt{margin-bottom:8px}
+:root[data-learning-features=true] .mp-question .mp-math-line{padding-bottom:8px}
+:root[data-learning-features=true] .mp-question .mp-actions{margin-top:12px}
 @media(max-width:450px){
- :root[data-channel=preview] .editor-tools{gap:2px}
- :root[data-channel=preview] .editor-tools .editor-icon,:root[data-channel=preview] .editor-tools .tool{min-width:38px;min-height:40px;padding:6px}
- :root[data-channel=preview] .compact-help summary{width:38px;height:40px}
+ :root[data-learning-features=true] .editor-tools{gap:2px}
+ :root[data-learning-features=true] .editor-tools .editor-icon,:root[data-learning-features=true] .editor-tools .tool{min-width:38px;min-height:40px;padding:6px}
+ :root[data-learning-features=true] .compact-help summary{width:38px;height:40px}
 }
 
-:root[data-channel=preview] .exam-practice .response-expectation-detail{display:block}
+:root[data-learning-features=true] .exam-practice .response-expectation-detail{display:block}
 
 /* One frame even when the shared math editor sits inside a written answer. */
-:root[data-channel=preview] .written-answer .reasoning-surface .workspace:has(.editor:not(.reviewed)){
+:root[data-learning-features=true] .written-answer .reasoning-surface .workspace:has(.editor:not(.reviewed)){
  border:0;background:transparent;padding:0;border-radius:0
 }
-:root[data-channel=preview] .written-answer .reasoning-surface .workspace:has(.editor:not(.reviewed)):focus-within{border:0}
-:root[data-channel=preview] .written-answer .written-prose-block[hidden]+.written-math-block{margin-top:0}
-:root[data-channel=preview] .exam-hints .hint-math{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;overflow:visible}
-:root[data-channel=preview] .hint-expression{display:block;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden}
-:root[data-channel=preview] .topic-practice .exam-title-row .btn[data-exam-action=exit]{font-size:13px;margin-left:auto}
-:root[data-channel=preview] .topic-practice .mp-statement{gap:4px}
-:root[data-channel=preview] .topic-practice .exam-question-nav{margin-top:4px}
+:root[data-learning-features=true] .written-answer .reasoning-surface .workspace:has(.editor:not(.reviewed)):focus-within{border:0}
+:root[data-learning-features=true] .written-answer .written-prose-block[hidden]+.written-math-block{margin-top:0}
+:root[data-learning-features=true] .exam-hints .hint-math{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;overflow:visible}
+:root[data-learning-features=true] .hint-expression{display:block;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden}
+:root[data-learning-features=true] .topic-practice .exam-title-row .btn[data-exam-action=exit]{font-size:13px;margin-left:auto}
+:root[data-learning-features=true] .topic-practice .mp-statement{gap:4px}
+:root[data-learning-features=true] .topic-practice .exam-question-nav{margin-top:4px}
 @media(max-width:450px){
- :root[data-channel=preview] .editor-tools .editor-keyboard{min-width:36px;width:36px;padding:5px}
- :root[data-channel=preview] .editor-tools .editor-icon,:root[data-channel=preview] .editor-tools .tool{min-width:36px;min-height:40px;padding:5px}
- :root[data-channel=preview] .compact-help summary{width:36px;height:40px}
- :root[data-channel=preview] .reasoning-surface .editor-tools,:root[data-channel=preview] .written-answer .written-tools{padding-inline:6px}
- :root[data-channel=preview] .topic-practice .exam-title-row .practice-version{order:3;flex-basis:100%}
+ :root[data-learning-features=true] .editor-tools .editor-keyboard{min-width:36px;width:36px;padding:5px}
+ :root[data-learning-features=true] .editor-tools .editor-icon,:root[data-learning-features=true] .editor-tools .tool{min-width:36px;min-height:40px;padding:5px}
+ :root[data-learning-features=true] .compact-help summary{width:36px;height:40px}
+ :root[data-learning-features=true] .reasoning-surface .editor-tools,:root[data-learning-features=true] .written-answer .written-tools{padding-inline:6px}
+ :root[data-learning-features=true] .topic-practice .exam-title-row .practice-version{order:3;flex-basis:100%}
 }

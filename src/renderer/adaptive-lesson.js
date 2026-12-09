@@ -81,7 +81,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       s=next;renderedState=next;return true;
     };
     let active=true,focusFrame=0,timer=null,writtenFields=null,lastWrittenMath=null;
-    const title='<div class="practice-head"><span class="eyebrow">Practice</span><span class="review-tag">Preview · Unscored</span>'+(course&&s?.queue?'<span class="course-session-count">'+Math.min(s.index+1,s.queue.length)+' / '+s.queue.length+'</span>':'')+btn('exit','Save and leave','ghost')+'</div>';
+    const title='<div class="practice-head"><span class="eyebrow">Practice</span><span class="review-tag">Practice · Unscored</span>'+(course&&s?.queue?'<span class="course-session-count">'+Math.min(s.index+1,s.queue.length)+' / '+s.queue.length+'</span>':'')+btn('exit','Save and leave','ghost')+'</div>';
     const wrap=html=>'<div class="train-wrap adaptive-lesson">'+title+html+'</div>';
     const notice=message=>{const el=root?.querySelector('#lesson-notice');if(el){el.textContent=message;el.hidden=!message;}};
     const persist=(next,sound)=>{if(active)save(next,()=>{if(sound)playSound(sound);});};
@@ -89,7 +89,7 @@ export function createAdaptiveLesson({getState,save,configureKeyboard,onExit,pla
       draftCache.clear();
       root.innerHTML=wrap(course?'<section class="panel"><h2>No active course session</h2><p>Choose an activity from Practice.</p></section>':'<section class="panel question lesson-intro"><h1>From signs to derivatives</h1><p>Practise negative distribution, then use it to differentiate a quotient.</p><div class="lesson-start-actions">'+btn('start','Start practice','primary')+'</div><p class="muted">Answers are recorded separately from algebra wins and rewards. A later check uses new exercises.</p></section>');
     }else if(!validLesson(s)){
-      root.innerHTML=wrap('<section class="panel"><h2>Lesson record unavailable</h2><p>This record is not compatible with this preview. Your original algebra progress has not changed.</p></section>');
+      root.innerHTML=wrap('<section class="panel"><h2>Lesson record unavailable</h2><p>This record is not compatible with this version. Your original algebra progress has not changed.</p></section>');
     }else if(s.phase==='waiting'||s.phase==='done'){
       root.innerHTML=wrap('<section class="panel lesson-intro"><h1>'+(s.phase==='waiting'?'Practice complete for now':course?'Session complete':'Delayed review complete')+'</h1><p>'+(s.phase==='waiting'?'Practise another topic or take a break. Two fresh questions will be available later.':'Here is what you practised in this session.')+'</p>'+summary(s,course)+(s.phase==='waiting'?'<p id="lesson-due" role="status"></p>'+btn('delayed','Start delayed review','primary',Date.now()<s.dueAt):'')+'<p class="muted">This practice does not add XP.</p></section>');
       if(s.phase==='waiting'){

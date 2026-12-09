@@ -38,7 +38,7 @@ async function launch(){
   application=await electron.launch({
     ...(executablePath?{executablePath}:{}),
     args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],
-    env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000,
+    env:{...process.env,EPSILON_PROFILE_DIR:temporary,EPSILON_DISABLE_UPDATE_CHECK:'1'},timeout:45000,
   });
   if(executablePath)assert.equal(await application.evaluate(({app})=>app.getVersion()),process.env.EPSILON_TEST_VERSION);
   page=await application.firstWindow();page.setDefaultTimeout(15000);

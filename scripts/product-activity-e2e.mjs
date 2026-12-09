@@ -16,7 +16,7 @@ const snapshot=()=>page.evaluate(()=>window.epsilon.bootstrap());
 async function durable(predicate){for(let i=0;i<200;i++){const s=(await snapshot()).state;if(predicate(s))return s;await new Promise(r=>setTimeout(r,40));}throw Error('Native progress did not reach expected state');}
 const idle=()=>page.waitForFunction(()=>!document.querySelector('#main')?.inert);
 async function launch(){
- app=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary},timeout:45000});
+ app=await electron.launch({...(executablePath?{executablePath}:{}),args:[...(executablePath?[]:[root]),...(process.getuid?.()===0?['--no-sandbox']:[])],env:{...process.env,EPSILON_PROFILE_DIR:temporary,EPSILON_DISABLE_UPDATE_CHECK:'1'},timeout:45000});
  if(executablePath)assert.equal(await app.evaluate(({app})=>app.getVersion()),process.env.EPSILON_TEST_VERSION);
  page=await app.firstWindow();page.setDefaultTimeout(15000);
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});

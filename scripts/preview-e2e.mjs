@@ -1,6 +1,6 @@
 import { chooseSkill } from './skill-navigation.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,8 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const temporary = await mkdtemp(join(tmpdir(), 'epsilon-preview-e2e-'));
 const container = join(temporary, 'owner-profile');
 const stableDirectory = join(container, 'data');
+const production=process.env.EPSILON_TEST_CHANNEL==='stable';
+const testProfile=production?join(temporary,'production-profile'):container;
 const results = join(root, 'test-results');
 await mkdir(stableDirectory, { recursive: true });
 await mkdir(results, { recursive: true });
@@ -37,12 +39,12 @@ async function launch() {
   application = await electron.launch({
     ...(executablePath ? { executablePath } : {}),
     args: [...(executablePath ? [] : [root]), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
-    env: { ...process.env, EPSILON_PROFILE_DIR: container }, timeout: 45000,
+    env: { ...process.env, EPSILON_PROFILE_DIR: testProfile, EPSILON_DISABLE_UPDATE_CHECK:'1' }, timeout: 45000,
   });
   const runtime = await application.evaluate(({ app }) => ({ profile: app.getPath('userData'), session: app.getPath('sessionData'), name: app.getName(), packaged: app.isPackaged, version: app.getVersion() }));
-  assert.equal(runtime.profile, join(container, 'preview'));
-  assert.equal(runtime.session, runtime.profile);
-  assert.equal(runtime.name, 'epsilon-math-preview');
+  assert.equal(await realpath(runtime.profile),await realpath(production?testProfile:join(container,'preview')));
+  if(!production)assert.equal(runtime.session,runtime.profile);
+  assert.equal(runtime.name,production?'epsilon-math':'epsilon-math-preview');
   if (executablePath) {
     assert.equal(runtime.packaged, true);
     assert.equal(runtime.version, process.env.EPSILON_TEST_VERSION);
@@ -124,18 +126,21 @@ async function theme(value) {
 
 try {
   await launch();
-  await page.getByRole('heading', { name: 'Your preview space' }).waitFor();
+  await page.getByRole('heading', { name: production?'Your progress folder':'Your preview space' }).waitFor();
   const fresh = await snapshot();
-  assert.equal(fresh.channel, 'preview');
+  assert.equal(fresh.channel,production?'stable':'preview');
+  assert.equal(fresh.learningFeatures,true);
   assert.equal(fresh.configured, false);
   assert.deepEqual(fresh.photos, {});
-  assert.equal(fresh.suggestedDirectory, join(container, 'preview/data'));
+  assert.equal(fresh.suggestedDirectory,production?join(testProfile,'data'):join(container,'preview/data'));
   const wrongFolder = await page.evaluate(async path => {
     try { await window.epsilon.setup(path); return false; } catch { return true; }
   }, stableDirectory);
   assert.equal(wrongFolder, true);
+  if(!production){
   await application.evaluate(({ dialog }) => { dialog.showOpenDialog = async () => { throw new Error('Preview opened a folder picker'); }; });
   assert.equal(await page.evaluate(() => window.epsilon.chooseDataDirectory()), fresh.suggestedDirectory);
+  }
   await page.locator('[data-action="setup-directory"]').click();
   await page.locator('.dashboard-grid').waitFor();
   await waitForNative(async () => (await window.epsilon.bootstrap()).state !== null);
@@ -149,14 +154,17 @@ try {
   await questionHasNoGraph('parabola');
   await waitForNative(async () => (await window.epsilon.bootstrap()).state !== null);
   const initial = (await snapshot()).state;
-  checks.push('Separate profile, Chromium session and fixed SQLite directory; stable folder redirection refused.');
+  checks.push(production?'Production channel and isolated test profile confirmed; archived figures accessible.':'Separate profile, Chromium session and fixed SQLite directory; stable folder redirection refused.');
 
+  if(!production){
   const updateResponses = await page.evaluate(async () => {
     await window.epsilon.confirmUpdateBoot();
     return Promise.all([window.epsilon.checkForUpdates(), window.epsilon.downloadUpdate(), window.epsilon.installUpdate()]);
   });
   assert.ok(updateResponses.every(value => value.status === 'idle' && /Preview/.test(value.message)));
   checks.push('Every manual updater operation and Mac confirmation are inert in the preview.');
+
+  }
 
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   assert.match(await page.locator('#figure-input-feedback').textContent(), /Enter both coordinates/);

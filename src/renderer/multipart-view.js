@@ -96,7 +96,7 @@ export function createMultipartPractice({getState,save,configureKeyboard,onExit,
     const surfaces=[];
     const valid=M.validMultipart(s),problem=M.problemFor(s)??PROBLEM,parts=problem.parts,facts=M.factsFor?.(s)??FACTS;
     const hasReasoning=parts.some(part=>part.kind==='reasoning');
-    const header='<div class="practice-head"><span class="eyebrow">Practice</span><span class="review-tag">Preview · Unscored</span>'+(valid?'<span class="course-session-count">'+Math.min(s.index+1,parts.length)+' / '+parts.length+'</span>':'')+btn('exit',valid&&s.phase==='done'?'Back to practice':'Save and leave','ghost')+'</div>';
+    const header='<div class="practice-head"><span class="eyebrow">Practice</span><span class="review-tag">Practice · Unscored</span>'+(valid?'<span class="course-session-count">'+Math.min(s.index+1,parts.length)+' / '+parts.length+'</span>':'')+btn('exit',valid&&s.phase==='done'?'Back to practice':'Save and leave','ghost')+'</div>';
     const wrap=html=>'<div class="train-wrap multipart-practice'+(hasReasoning?' multipart-reasoning':'')+'">'+header+html+'</div>';
     if(!valid)root.innerHTML=wrap('<section class="panel"><h2>Exercise unavailable</h2><p>The saved record is not compatible. Original progress has not changed.</p></section>');
     else {

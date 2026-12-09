@@ -1161,7 +1161,7 @@ function applyTheme() {
 function navTo(v) {
   // Even an apparent no-op draft can differ from an older in-flight write
   // after Undo. Preserve the live editor until that write settles and rebases.
-  if(appInfo.channel==="preview"&&(draftSaver.busy||draftSaver.error)&&canWrite())
+  if(appInfo.learningFeatures===true&&(draftSaver.busy||draftSaver.error)&&canWrite())
     return commitProgress(structuredClone(state),()=>navTo(v),"draft-navigation");
   if (
     session &&
@@ -1205,17 +1205,17 @@ function topicRecord() {
   if (state.previewTopicPractice === undefined) return topicEngine.newTopicPractice();
   return topicEngine.validTopicPractice(state.previewTopicPractice) ? state.previewTopicPractice : null;
 }
-function sciencesPoSelected() { return appInfo.channel === "preview" && courseRecord()?.selection === "sciences-po"; }
+function sciencesPoSelected() { return appInfo.learningFeatures===true && courseRecord()?.selection === "sciences-po"; }
 function renderOverview() {
   if (sciencesPoSelected()) { root.innerHTML = renderCourseHome(courseRecord(),state.previewAdaptive,topicRecord()); bindSkillBrowser(root); return; }
   let o = overall(),
     l = levelInfo(),
     available = o.due + o.new;
-  root.innerHTML = (appInfo.channel === "preview" ? coursePicker(courseRecord()) : "") + `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}</div>${warning()}`;
+  root.innerHTML = (appInfo.learningFeatures===true ? coursePicker(courseRecord()) : "") + `<div class="dashboard-grid"><section class="panel startpanel"><div class="hero-heading"><h1>Train</h1><span class="daily-streak" title="Daily streak">${gameIcon("flame")} <strong>${streak()}</strong><small>${streak() === 1 ? "day" : "days"}</small></span></div><div class="duecounts"><div><strong>${o.due}</strong><span>Due</span></div><div><strong>${o.new}</strong><span>New</span></div><div><strong>${o.mistakes}</strong><span>Relearn</span></div></div>${dailyGoalPanel()}<div class="start-actions">${btn(gameIcon("play") + (session && screenMode === "practice" ? "Resume" : available ? "Start practice" : "Practice early"), session && screenMode === "practice" ? "resume" : available ? "recommended" : "early")} ${btn("Choose", "setup", "secondary")}</div></section><section class="panel levelpanel">${rankPanel(l)}${nextPrizeLink()}</section></div><div class="statsrow"><div class="stat"><div class="caption">${gameIcon("target")} Mastery</div><div class="value">${o.mastery}%</div>${bar(o.mastery)}</div><div class="stat"><div class="caption">${gameIcon("check")} Accuracy</div><div class="value">${o.accuracy === null ? "–" : o.accuracy + "%"}</div><div class="caption">${state.independent}/${state.attempts} correct</div></div><div class="stat"><div class="caption">${gameIcon("clock")} Next review</div><div class="value review-value">${o.due ? "Now" : e(nextReview().replace("Not scheduled yet", "–").replace(/^in /, ""))}</div><div class="caption">${o.seen}/${BANK.length} introduced</div></div></div><div class="section-head"><h2>Skills</h2><p>${CATEGORIES.length} categories</p></div><div class="category-grid">${CATEGORIES.map(categoryHTML).join("")}</div>${warning()}`;
 }
 const TEST_FIGURE_SKILLS = Object.freeze({"test-quadratics":"parabola","test-sequences":"sequence","test-tangents":"tangent"});
 function testSkillCards() {
-  if (appInfo.channel !== "preview") return "";
+  if (appInfo.learningFeatures!==true) return "";
   const lesson = state.previewAdaptive;
   const status = !lesson ? "New" : lesson.phase === "done" ? "Review complete" : lesson.phase === "waiting" ? (Date.now() >= lesson.dueAt ? "Review due" : "Review later") : "Resume";
   const skills = [
@@ -1460,7 +1460,7 @@ function renderSetup() {
   if (sciencesPoSelected()) { root.innerHTML = renderCourseSetup(courseRecord(),state.previewAdaptive,topicRecord()); bindSkillBrowser(root); return; }
   let o = overall();
   root.innerHTML =
-    pageTitle("Practice") + (appInfo.channel === "preview" ? coursePicker(courseRecord()) : "") +
+    pageTitle("Practice") + (appInfo.learningFeatures===true ? coursePicker(courseRecord()) : "") +
     `<div class="train-wrap"><section class="panel" style="display:grid;gap:15px"><div><label class="field-label" for="session-size">Session length</label><select id="session-size" class="select"><option value="6" ${state.settings.size === 6 ? "selected" : ""}>6 exercises</option><option value="12" ${state.settings.size === 12 ? "selected" : ""}>12 exercises</option><option value="20" ${state.settings.size === 20 ? "selected" : ""}>20 exercises</option></select></div><div class="divider"></div><div class="summary-line"><div><h3>Recommended</h3><small>${o.due} due · ${o.new} new</small></div>${btn("Start", "recommended", "primary", o.due + o.new ? "" : "disabled")}</div><div class="summary-line"><div><h3>Relearn mistakes</h3><small>${o.mistakes} to relearn</small></div>${btn("Start", "mistakes", "secondary", o.mistakes ? "" : "disabled")}</div><div class="summary-line"><div><h3>Mixed practice</h3><small>All exercises</small></div>${btn("Start", "all", "secondary")}</div><div class="summary-line" style="border:0"><div><h3>Early review</h3><small>No XP or mastery</small></div>${btn("Start", "early", "secondary", o.seen - o.due ? "" : "disabled")}</div>${session && session.index < session.queue.length ? btn("Resume", "resume", "secondary") : ""}</section><div class="section-head" style="margin-top:23px"><h2>Skills</h2></div><div class="category-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${CATEGORIES.map(categoryHTML).join("")}</div></div>${warning()}`;
 }
 function currentQ() {
@@ -1482,7 +1482,7 @@ function renderPractice() {
   let cat = CMAP[q.cat],
     type = taskType(q),
     done = session.results.length;
-  root.innerHTML = `<div class="train-wrap"><div class="practice-head"><div class="session-hud" id="session-hud">${hud()}</div><div class="session-counter">${Math.min(session.index + 1, session.queue.length)} / ${session.queue.length}</div>${btn("Finish", "finish", "ghost")}</div><div class="practice-progress" id="session-progress">${sessionSegments()}</div><section class="panel question"><div class="question-head"><span class="category-pill">${e(cat.name)}</span><span class="review-tag">${session.followUpIndex === session.index ? "Follow-up" : kind}</span></div><div class="given-area"><div class="eyebrow">Given</div><div class="given" id="given"></div><div class="condition" id="condition"></div></div><div class="prompt-area"><div class="eyebrow">${type === "expand" ? "Expand and simplify" : type === "evaluate" ? "Evaluate" : "Substitute and simplify"}</div><div class="prompt" id="prompt"></div></div>${appInfo.channel === "preview" ? renderResponseExpectation(courseResponseExpectation({prompt:q.prompt,answer:q.answer}),{id:"answer-expectation"}) : ""}<form class="answer-form" id="answer-form" autocomplete="off"><label for="answer" class="visually-hidden">Your answer</label><input id="answer" class="answer-field" placeholder="Answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="220" aria-describedby="syntax"><button id="submit" class="btn primary check-button" type="submit" aria-label="Check answer">Check</button></form><div class="editor-tools"><button type="button" class="key-toggle" id="keyboard-toggle" data-action="keyboard" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 13h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg>Keyboard</button><button type="button" class="key-toggle" id="backup-keyboard" data-action="backup-keyboard" aria-expanded="false" hidden>Keypad</button><button type="button" class="key-toggle" id="undefined-answer" data-action="undefined">Undefined</button><span class="editor-status visually-hidden" id="editor-status" role="status">Loading…</span></div><div class="fallback-keys" id="fallback-keys" hidden></div><div class="preview" id="preview" aria-live="off"></div><div class="form-feedback" id="form-feedback" role="status" hidden></div><div class="practice-tools"><span class="syntax" id="syntax"></span><div class="tool-buttons">${btn("Syntax", "help", "ghost")}${btn("Hint", "hint", "ghost")}${btn("Reveal", "reveal", "ghost")}</div></div><div id="hint" class="hint" hidden></div><div id="feedback" class="feedback" aria-live="polite" hidden></div></section></div>`;
+  root.innerHTML = `<div class="train-wrap"><div class="practice-head"><div class="session-hud" id="session-hud">${hud()}</div><div class="session-counter">${Math.min(session.index + 1, session.queue.length)} / ${session.queue.length}</div>${btn("Finish", "finish", "ghost")}</div><div class="practice-progress" id="session-progress">${sessionSegments()}</div><section class="panel question"><div class="question-head"><span class="category-pill">${e(cat.name)}</span><span class="review-tag">${session.followUpIndex === session.index ? "Follow-up" : kind}</span></div><div class="given-area"><div class="eyebrow">Given</div><div class="given" id="given"></div><div class="condition" id="condition"></div></div><div class="prompt-area"><div class="eyebrow">${type === "expand" ? "Expand and simplify" : type === "evaluate" ? "Evaluate" : "Substitute and simplify"}</div><div class="prompt" id="prompt"></div></div>${appInfo.learningFeatures===true ? renderResponseExpectation(courseResponseExpectation({prompt:q.prompt,answer:q.answer}),{id:"answer-expectation"}) : ""}<form class="answer-form" id="answer-form" autocomplete="off"><label for="answer" class="visually-hidden">Your answer</label><input id="answer" class="answer-field" placeholder="Answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="220" aria-describedby="syntax"><button id="submit" class="btn primary check-button" type="submit" aria-label="Check answer">Check</button></form><div class="editor-tools"><button type="button" class="key-toggle" id="keyboard-toggle" data-action="keyboard" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 13h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg>Keyboard</button><button type="button" class="key-toggle" id="backup-keyboard" data-action="backup-keyboard" aria-expanded="false" hidden>Keypad</button><button type="button" class="key-toggle" id="undefined-answer" data-action="undefined">Undefined</button><span class="editor-status visually-hidden" id="editor-status" role="status">Loading…</span></div><div class="fallback-keys" id="fallback-keys" hidden></div><div class="preview" id="preview" aria-live="off"></div><div class="form-feedback" id="form-feedback" role="status" hidden></div><div class="practice-tools"><span class="syntax" id="syntax"></span><div class="tool-buttons">${btn("Syntax", "help", "ghost")}${btn("Hint", "hint", "ghost")}${btn("Reveal", "reveal", "ghost")}</div></div><div id="hint" class="hint" hidden></div><div id="feedback" class="feedback" aria-live="polite" hidden></div></section></div>`;
   let g = $("#given");
   q.given.forEach((s) => g.append(math(s)));
   $("#prompt").append(math(q.prompt + "="));
@@ -1721,15 +1721,15 @@ function renderSettings() {
     button: btn,
     intervals: ["2 min", "10 min", "1 day", "3 days", "7 days", "14 days", "30 days"],
     weights: WEIGHTS,
-    activity:appInfo.channel==="preview",
+    activity:appInfo.learningFeatures===true,
   });
-  if(appInfo.channel==="preview"){$("#reset-dialog h2").textContent="Reset learning progress?";$("#reset-dialog p").textContent="A recovery backup will be created. Your local history and comments will be kept.";}
-  if (appInfo.channel === "preview") root.insertAdjacentHTML("beforeend", '<details id="practice-archive" class="panel practice-archive"><summary>Practice archive</summary><p class="mp-note">Earlier exercise examples remain available here. The exam preparation path is on Home.</p><div class="category-grid">'+testSkillCards()+'</div></details>');
+  if(appInfo.learningFeatures===true){$("#reset-dialog h2").textContent="Reset learning progress?";$("#reset-dialog p").textContent="A recovery backup will be created. Your local history and comments will be kept.";}
+  if (appInfo.learningFeatures===true) root.insertAdjacentHTML("beforeend", '<details id="practice-archive" class="panel practice-archive"><summary>Practice archive</summary><p class="mp-note">Earlier exercise examples remain available here. The exam preparation path is on Home.</p><div class="category-grid">'+testSkillCards()+'</div></details>');
   for (const id of open) {
     const disclosure = document.getElementById(id);
     if (disclosure) disclosure.open = true;
   }
-  if(appInfo.channel==="preview")bindActivitySettings();
+  if(appInfo.learningFeatures===true)bindActivitySettings();
 }
 const figurePreview = createFigurePreview({
   playSound: name => gameSound.play(name),
@@ -1739,7 +1739,7 @@ const figurePreview = createFigurePreview({
 const adaptiveLesson = createAdaptiveLesson({
   getState: () => state.previewAdaptive ?? null,
   save: (lesson, after) => {
-    if (appInfo.channel !== "preview") return;
+    if (appInfo.learningFeatures!==true) return;
     const candidate = structuredClone(state);
     candidate.previewAdaptive = lesson;
     return commitProgress(candidate, () => { render(); after?.(); }, "adaptive");
@@ -1869,10 +1869,10 @@ async function openCourseActivity(kind,skill=null) {
   }catch(error){toast(error.message);}
 }
 
-const practiceClock=createPracticeClock({eligible:()=>appInfo.channel==="preview"&&appInfo.configured&&view==="train"&&document.visibilityState==="visible"&&document.hasFocus()&&!document.querySelector("dialog[open]")&&!root.inert});
+const practiceClock=createPracticeClock({eligible:()=>appInfo.learningFeatures===true&&appInfo.configured&&view==="train"&&document.visibilityState==="visible"&&document.hasFocus()&&!document.querySelector("dialog[open]")&&!root.inert});
 let activityFlush=Promise.resolve(),activityWarned=false,historyOffset=0,reportRef=null,reportSaving=null;
 function activityQuestion(){
- if(view!=="train"||appInfo.channel!=="preview")return null;
+ if(view!=="train"||appInfo.learningFeatures!==true)return null;
  const card=root.querySelector("#exam-current,#mp-current,[data-lesson-item],.figure-review .question,.train-wrap .question");
  if(!card)return null;
  if(card.dataset.examPart)return {card,questionId:card.dataset.examPart,paperId:card.dataset.activityPaper,context:card.dataset.activityContext,editable:card.dataset.activityEditable==="true"};
@@ -1892,7 +1892,7 @@ function activityQuestion(){
  return null;
 }
 function syncQuestionActivity(){
- if(appInfo.channel!=="preview")return;
+ if(appInfo.learningFeatures!==true)return;
  const ref=activityQuestion();
  practiceClock.select(ref?.editable?ref.context:null);
  if(ref&&!ref.card.querySelector(".question-report")){
@@ -1901,7 +1901,7 @@ function syncQuestionActivity(){
  }
 }
 async function flushPracticeTime(){
- if(appInfo.channel!=="preview"||!appInfo.configured)return true;
+ if(appInfo.learningFeatures!==true||!appInfo.configured)return true;
  const entries=practiceClock.snapshot();
  if(!entries.length)return true;
  const next=activityFlush.catch(()=>{}).then(async()=>{
@@ -2032,8 +2032,8 @@ function render() {
       else if (sciencesPoSelected() && screenMode === "reasoning-practice") reasoningPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "multipart-practice") multipartPractice.render(root);
       else if (sciencesPoSelected() && screenMode === "course-practice") coursePractice.render(root);
-      else if (appInfo.channel === "preview" && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
-      else if (appInfo.channel === "preview" && screenMode === "figure-preview") figurePreview.render(root);
+      else if (appInfo.learningFeatures===true && screenMode === "adaptive-lesson") adaptiveLesson.render(root);
+      else if (appInfo.learningFeatures===true && screenMode === "figure-preview") figurePreview.render(root);
       else if (screenMode === "practice" && session) renderPractice();
       else if (screenMode === "summary" && session) renderSummary();
       else renderSetup();
@@ -2134,7 +2134,7 @@ document.addEventListener("click", async (ev) => {
       start(action);
       break;
     case "course-select": {
-      if(appInfo.channel!=="preview"||!courseRecord())break;
+      if(appInfo.learningFeatures!==true||!courseRecord())break;
       try {
         const next=courseEngine.selectCourse(courseRecord(),target.dataset.course);
         if(next.selection===courseRecord().selection)break;
@@ -2178,7 +2178,7 @@ document.addEventListener("click", async (ev) => {
         const open=()=>{screenMode="multipart-practice";navTo("train");};
         if(state.previewMultipart!==undefined)open();
         else{const candidate=structuredClone(state);candidate.previewMultipart=multipartEngine.newMultipart();await commitProgress(candidate,open,"multipart");}
-      } else if (appInfo.channel === "preview" && cat === "test-distribution-derivative") {
+      } else if (appInfo.learningFeatures===true && cat === "test-distribution-derivative") {
         const open = () => { screenMode = "adaptive-lesson"; navTo("train"); };
         if (state.previewAdaptive) open();
         else {
@@ -2186,7 +2186,7 @@ document.addEventListener("click", async (ev) => {
           candidate.previewAdaptive = newLesson();
           await commitProgress(candidate, open, "adaptive");
         }
-      } else if (appInfo.channel === "preview" && Object.hasOwn(TEST_FIGURE_SKILLS, cat)) {
+      } else if (appInfo.learningFeatures===true && Object.hasOwn(TEST_FIGURE_SKILLS, cat)) {
         if (figurePreview.select(TEST_FIGURE_SKILLS[cat])) { screenMode = "figure-preview"; navTo("train"); }
       } else if (Object.hasOwn(CMAP, cat)) start("category", cat);
       break;
@@ -2329,8 +2329,8 @@ function acknowledgeSavedDrafts(){
   adaptiveLesson.acceptSavedDraft(state.previewAdaptive);
 }
 const draftSaver=createDraftSaveController({
-  enabled:()=>appInfo.channel==="preview"&&canWrite(),
-  capture:()=>appInfo.channel==="preview"?pendingExerciseDraft():null,
+  enabled:()=>appInfo.learningFeatures===true&&canWrite(),
+  capture:()=>appInfo.learningFeatures===true?pendingExerciseDraft():null,
   write:async pending=>{
     const candidate=structuredClone(state);candidate[pending.key]=pending.draft;
     await progressStore.save(candidate);return candidate;
@@ -2344,7 +2344,7 @@ const draftSaver=createDraftSaveController({
 // Buttons can add/remove reasoning rows or table points without a native input
 // event. Capturing these events schedules only a draft comparison after idle.
 for(const event of ["input","change","click"])
-  root.addEventListener(event,()=>{if(appInfo.channel==="preview")draftSaver.signal();},true);
+  root.addEventListener(event,()=>{if(appInfo.learningFeatures===true)draftSaver.signal();},true);
 
 function readProgress(saved) {
   const defaults = newState();
@@ -2407,7 +2407,7 @@ function setBusy() {
   const busy = writing || nativeBusy || !!pendingSave || preparingClose;
   root.inert = busy;
   root.setAttribute("aria-busy", String(writing || nativeBusy));
-  if(appInfo.channel==="preview")practiceClock.sample();
+  if(appInfo.learningFeatures===true)practiceClock.sample();
   document.querySelector(".header").inert = busy;
   document.body.classList.toggle("saving-progress", writing);
 }
@@ -2444,14 +2444,14 @@ function saveNotice(error, draft = false) {
 function commitProgress(candidate, onCommit, kind = "answer", activity = null) {
   if (!canWrite()) return Promise.resolve(false);
   pendingSave = { state: structuredClone(candidate), intent:structuredClone(candidate), base:structuredClone(state), onCommit, kind,
-    activity:appInfo.channel==="preview"?{...(activity??{}),kind,timings:practiceClock.snapshot()}:undefined,
-    releaseDraft:appInfo.channel==="preview"?draftSaver.pause():()=>{} };
+    activity:appInfo.learningFeatures===true?{...(activity??{}),kind,timings:practiceClock.snapshot()}:undefined,
+    releaseDraft:appInfo.learningFeatures===true?draftSaver.pause():()=>{} };
   return retrySave();
 }
 
 function retrySave() {
   if(!pendingSave){
-    if(appInfo.channel==="preview"&&draftSaver.error)return draftSaver.flush();
+    if(appInfo.learningFeatures===true&&draftSaver.error)return draftSaver.flush();
     return inFlightSave;
   }
   if(writing)return inFlightSave;
@@ -2464,7 +2464,7 @@ function retrySave() {
   if (submit && transaction.kind === "answer") submit.textContent = "Saving…";
   inFlightSave = (async () => {
     try {
-      if(appInfo.channel==="preview"){
+      if(appInfo.learningFeatures===true){
         await draftSaver.settle();
         const latest=structuredClone(state),changed=changedProgressKeys(transaction.base,transaction.intent);
         const pending=pendingExerciseDraft();
@@ -2481,7 +2481,7 @@ function retrySave() {
       return false;
     }
     state = transaction.state;
-    if(appInfo.channel==="preview"){draftSaver.reset();acknowledgeSavedDrafts();}
+    if(appInfo.learningFeatures===true){draftSaver.reset();acknowledgeSavedDrafts();}
     pendingSave = null;
     transaction.releaseDraft();
     writing = false;
@@ -2522,12 +2522,12 @@ async function changePreferences(changes, after) {
 async function nativeAction(action) {
   if (!canWrite()) return;
   nativeBusy = true;
-  const releaseDraft=appInfo.channel==="preview"?draftSaver.pause():()=>{};
+  const releaseDraft=appInfo.learningFeatures===true?draftSaver.pause():()=>{};
   hideMathKeyboard();
   setBusy();
   nativeOperation = (async () => {
     try {
-      if(appInfo.channel==="preview"){if(!await draftSaver.flush())return;await flushPracticeTime();}
+      if(appInfo.learningFeatures===true){if(!await draftSaver.flush())return;await flushPracticeTime();}
       return await action();
     } catch (error) {
       toast(error.message || "This action could not be completed.");
@@ -2631,6 +2631,7 @@ async function setupDirectory() {
 async function activateDesktop(snapshot) {
   appInfo = snapshot;
   document.documentElement.dataset.channel=appInfo.channel;
+  document.documentElement.dataset.learningFeatures=String(appInfo.learningFeatures===true);
   if (snapshot.channel === "preview") {
     document.title = "ε-math Preview";
     if (!document.querySelector(".preview-badge")) document.querySelector(".brand").insertAdjacentHTML("beforeend", '<span class="preview-badge">Preview</span>');
@@ -2774,7 +2775,7 @@ if (desktop) {
     const reportSaved=reportSaving?await reportSaving:true;
     await inFlightSave;
     let draftSaved=true;
-    if(!pendingSave&&!writing&&appInfo.channel==="preview") {
+    if(!pendingSave&&!writing&&appInfo.learningFeatures===true) {
       try {draftSaved=await draftSaver.flush();}
       catch(error){draftSaved=false;toast("Could not save your exercise draft. "+error.message);}
     }
@@ -2796,8 +2797,8 @@ if (desktop) {
 new MutationObserver(syncQuestionActivity).observe(root,{childList:true,subtree:true});
 for(const event of ["focus","blur","visibilitychange"])window.addEventListener(event,()=>{practiceClock.sample();});
 document.addEventListener("visibilitychange",()=>{practiceClock.sample();void flushPracticeTime();});
-setInterval(()=>{if(appInfo.channel==="preview"){practiceClock.sample();if(canWrite())void flushPracticeTime();}},10000);
-setInterval(()=>{if(appInfo.channel==="preview")practiceClock.sample();},1000);
+setInterval(()=>{if(appInfo.learningFeatures===true){practiceClock.sample();if(canWrite())void flushPracticeTime();}},10000);
+setInterval(()=>{if(appInfo.learningFeatures===true)practiceClock.sample();},1000);
 // Prevent a dropped file outside the explicit migration target from opening
 // in the renderer; local File bytes are read only by the drop-zone handler.
 document.addEventListener("dragover",event=>{if(event.dataTransfer?.types.includes("Files"))event.preventDefault();});

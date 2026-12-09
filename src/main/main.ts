@@ -51,7 +51,7 @@ function readConfig(): void {
     throw new Error('The data directory configuration is invalid. Your progress has not been changed.');
   }
   directory = previewBuild ? requirePreviewDirectory(app.getPath('userData'), config.directory) : config.directory;
-  store = new ProgressStore(directory,previewBuild);
+  store = new ProgressStore(directory,true);
 }
 
 function localPhotos(): Record<string, string> {
@@ -72,7 +72,7 @@ function localPhotos(): Record<string, string> {
 function bootstrap() {
   return {
     configured: Boolean(store), directory, suggestedDirectory,
-    version: app.getVersion(), channel: previewBuild ? 'preview' : 'stable',
+    version: app.getVersion(), channel: previewBuild ? 'preview' : 'stable', learningFeatures:true,
     ...(store?.load() ?? { revision: 0, state: null }), photos: localPhotos(),
   };
 }
@@ -120,7 +120,7 @@ function registerIpc(): void {
     const nextDirectory = previewBuild
       ? requirePreviewDirectory(app.getPath('userData'), requested || suggestedDirectory)
       : requested || suggestedDirectory;
-    const candidate = new ProgressStore(nextDirectory,previewBuild);
+    const candidate = new ProgressStore(nextDirectory,true);
     try { writeAtomicJson(configFile, { version: 1, directory: nextDirectory }); }
     catch (error) { candidate.close(); throw error; }
     store = candidate;
@@ -129,7 +129,7 @@ function registerIpc(): void {
   });
   handle('data:save', (request: { state: unknown; revision: number; activity?:unknown }) => {
     if (!request || typeof request !== 'object') throw new Error('Invalid save request.');
-    return requireStore().save(request.state, request.revision,previewBuild?{...(typeof request.activity==='object'&&request.activity?request.activity:{}),version:app.getVersion()}:undefined);
+    return requireStore().save(request.state, request.revision,{...(typeof request.activity==='object'&&request.activity?request.activity:{}),version:app.getVersion()});
   });
   handle('data:backup', () => requireStore().backup());
   handle('activity:timing',(entries:unknown)=>requireStore().saveTiming(entries));
@@ -163,7 +163,6 @@ function registerIpc(): void {
     return true;
   });
   handle('data:migrate-web', async (text?:unknown) => {
-    if(!previewBuild)throw Error('Web migration is not available in this build.');
     const current=requireStore(),before=current.load();
     if(text===undefined){
       const selection=await dialog.showOpenDialog(window!,{title:'Import web progress',properties:['openFile'],filters:[{name:'Progress JSON',extensions:['json']}]});
