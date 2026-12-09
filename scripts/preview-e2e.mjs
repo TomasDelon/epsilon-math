@@ -230,7 +230,7 @@ try {
   await setAnswer(String.raw`\frac{3}{16}`);
   const draft = await page.locator('#figure-answer').evaluate(field => field.getValue('latex'));
   await page.locator('[data-nav="settings"]').click();
-  assert.equal(await page.locator('[data-action="check-updates"]').count(), 0);
+  assert.equal(await page.locator('[data-action="check-updates"]').count(), production?1:0);
   await page.locator('[data-nav="train"]').click();
   await ready('sequence');
   await questionHasNoGraph('sequence');
